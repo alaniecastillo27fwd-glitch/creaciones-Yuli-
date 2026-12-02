@@ -1,109 +1,183 @@
-import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
-import Navbar from '../components/Navbar';
-import Footer from '../components/Footer';
-import Button from '../components/Button';
-import FeedbackBanner from '../components/FeedbackBanner';
-import { useAuth } from '../context/AuthContext';
+import { useState } from'react';
+import { Link, useNavigate } from'react-router-dom';
+import Navbar from'../components/Navbar';
+import BuntingGarland from'../components/BuntingGarland';
+import Footer from'../components/Footer';
+import FeedbackBanner from'../components/FeedbackBanner';
+import { useAuth } from'../context/AuthContext';
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const PASSWORD_REGEX = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).{8,}$/;
 
 export default function LoginPage() {
-  const { login } = useAuth();
+  const { login, register } = useAuth();
   const navigate = useNavigate();
 
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
+  // Dos modos limpios y seguros:'login' (todos los roles: Cliente, Admin, Colaborador, Auditor) |'registro' (nuevo Cliente)
+  const [modo, setModo] = useState('login');
+
+  // Campos de inicio de sesión
+  const [emailLogin, setEmailLogin] = useState('');
+  const [passwordLogin, setPasswordLogin] = useState('');
+
+  // Campos de registro de nuevo usuario (casillas Ley N.º 8968 desmarcadas por defecto: opt-in expreso)
+  const [nombreCompleto, setNombreCompleto] = useState('');
+  const [emailReg, setEmailReg] = useState('');
+  const [telefono, setTelefono] = useState('');
+  const [passwordReg, setPasswordReg] = useState('');
+  const [aceptaPrivacidad, setAceptaPrivacidad] = useState(false);
+  const [aceptaTerminos, setAceptaTerminos] = useState(false);
+
   const [enviando, setEnviando] = useState(false);
   const [feedback, setFeedback] = useState(null);
-  const [mostrarRecuperacion, setMostrarRecuperacion] = useState(false);
 
-  const validarFormulario = () => {
-    if (!EMAIL_REGEX.test(email.trim())) {
-      setFeedback({
-        tipo: 'aviso',
-        titulo: 'Revisa tu correo electrónico',
-        mensaje: 'Por favor escribe un correo válido (por ejemplo: tu-nombre@correo.cr).'
-      });
-      return false;
-    }
-
-    if (!password || password.trim().length < 4) {
-      setFeedback({
-        tipo: 'aviso',
-        titulo: 'Falta tu contraseña',
-        mensaje: 'Escribe tu contraseña para entrar a tu cuenta de Creaciones Yuli.'
-      });
-      return false;
-    }
-
-    return true;
+  const redirigirPorRol = (rol) => {
+    if (rol ==='Administrador') navigate('/admin');
+    else if (rol ==='Colaborador') navigate('/colaborador');
+    else if (rol ==='Auditor') navigate('/auditor');
+    else navigate('/cliente');
   };
 
-  const handleSubmit = async (e) => {
+  const handleLogin = async (e) => {
     e.preventDefault();
     setFeedback(null);
 
-    if (!validarFormulario()) return;
+    if (!EMAIL_REGEX.test(emailLogin.trim()) ||!passwordLogin) {
+      setFeedback({
+        tipo:'aviso',
+        titulo:'Revisa tus credenciales',
+        mensaje:'Ingresa un correo electrónico válido y tu contraseña.'
+      });
+      return;
+    }
 
     setEnviando(true);
     try {
-      const usuarioAutenticado = await login(email.trim(), password);
-
-      if (usuarioAutenticado.rol === 'Administrador') {
-        navigate('/admin');
-      } else if (usuarioAutenticado.rol === 'Colaborador') {
-        navigate('/colaborador');
-      } else if (usuarioAutenticado.rol === 'Auditor') {
-        navigate('/auditor');
-      } else {
-        navigate('/cliente');
-      }
+      const usuarioAutenticado = await login(emailLogin.trim(), passwordLogin);
+      redirigirPorRol(usuarioAutenticado.rol);
     } catch (error) {
-      const msgServidor =
+      const msg =
         error.response?.data?.mensaje ||
-        'No pudimos iniciar sesión con esos datos. Verifica tu correo y contraseña.';
+'Correo o contraseña incorrectos. Verifica tus datos e intenta de nuevo.';
       setFeedback({
-        tipo: 'error',
-        titulo: 'No logramos abrir tu cuenta',
-        mensaje: msgServidor
+        tipo:'error',
+        titulo:'No se pudo iniciar sesión',
+        mensaje: msg
       });
     } finally {
       setEnviando(false);
     }
   };
 
-  const inputStyle = {
-    width: '100%',
-    padding: '0.7rem 0.9rem',
-    borderRadius: 'var(--radius-sm)',
-    border: '1px solid var(--color-beige-arena)',
-    backgroundColor: 'var(--color-beige-crema)',
-    color: 'var(--color-carbon-calido)',
-    fontFamily: 'var(--font-body)',
-    fontSize: 'var(--text-body)',
-    marginTop: '0.35rem'
+  const handleRegistro = async (e) => {
+    e.preventDefault();
+    setFeedback(null);
+
+    if (!nombreCompleto.trim() || nombreCompleto.trim().length < 3) {
+      setFeedback({
+        tipo:'aviso',
+        titulo:'Nombre incompleto',
+        mensaje:'El nombre completo debe tener al menos 3 caracteres.'
+      });
+      return;
+    }
+
+    if (!EMAIL_REGEX.test(emailReg.trim())) {
+      setFeedback({
+        tipo:'aviso',
+        titulo:'Correo inválido',
+        mensaje:'Escribe un correo electrónico válido.'
+      });
+      return;
+    }
+
+    if (!PASSWORD_REGEX.test(passwordReg)) {
+      setFeedback({
+        tipo:'aviso',
+        titulo:'Contraseña insegura',
+        mensaje:
+'La contraseña debe tener mínimo 8 caracteres, incluyendo al menos una mayúscula, una minúscula y un número.'
+      });
+      return;
+    }
+
+    if (!aceptaPrivacidad ||!aceptaTerminos) {
+      setFeedback({
+        tipo:'aviso',
+        titulo:'Consentimiento informado requerido (Ley N.º 8968)',
+        mensaje:
+'Debes marcar explícitamente ambas casillas de Política de Privacidad y Términos y Condiciones.'
+      });
+      return;
+    }
+
+    setEnviando(true);
+    try {
+      const resultado = await register({
+        nombre_completo: nombreCompleto.trim(),
+        email: emailReg.trim(),
+        telefono: telefono.trim(),
+        password: passwordReg,
+        acepta_privacidad: aceptaPrivacidad,
+        acepta_terminos: aceptaTerminos
+      });
+      redirigirPorRol(resultado.usuario?.rol ||'Cliente');
+    } catch (error) {
+      const errores = error.response?.data?.errores;
+      const msg = Array.isArray(errores)
+       ? errores.join('')
+        : error.response?.data?.mensaje ||'No se pudo completar el registro.';
+      setFeedback({
+        tipo:'error',
+        titulo:'Error al crear la cuenta',
+        mensaje: msg
+      });
+    } finally {
+      setEnviando(false);
+    }
   };
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', minHeight: '100vh' }}>
+    <div className="flex flex-col min-h-screen bg-surface">
       <Navbar />
+      <BuntingGarland mensaje="Acceso Privado y Seguro • Protección de Datos Ley N.º 8968 CR" />
 
-      <main
-        className="container"
-        style={{
-          flex: 1,
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          padding: 'var(--space-lg) var(--space-md)'
-        }}
-      >
-        <section className="card" style={{ width: '100%', maxWidth: '480px', padding: 'var(--space-lg)' }}>
-          <h1 style={{ textAlign: 'center' }}>¡Qué gusto verte de nuevo!</h1>
-          <p style={{ textAlign: 'center', marginBottom: 'var(--space-md)' }}>
-            Ingresa a tu espacio en Creaciones Yuli para revisar tus cotizaciones y pedidos.
-          </p>
+      <main className="flex-1 max-w-7xl w-full mx-auto px-4 py-10 flex items-center justify-center">
+        <section className="bg-surface-container-lowest rounded-2xl border border-outline-variant shadow-lg w-full max-w-lg p-6 sm:p-8">
+          {/* Selector de Pestaña: Iniciar Sesión vs Crear Cuenta */}
+          <div className="grid grid-cols-2 gap-2 p-1.5 rounded-full bg-surface-container mb-6">
+            <button
+              type="button"
+              onClick={() => {
+                setModo('login');
+                setFeedback(null);
+              }}
+              className={`py-2.5 px-4 rounded-full text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
+                modo ==='login'
+                 ?'bg-primary text-on-primary shadow-sm'
+                  :'text-on-surface-variant hover:text-on-surface'
+              }`}
+            >
+              <span className="material-symbols-outlined text-base">login</span>
+              <span>Iniciar Sesión</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                setModo('registro');
+                setFeedback(null);
+              }}
+              className={`py-2.5 px-4 rounded-full text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
+                modo ==='registro'
+                 ?'bg-secondary text-on-secondary shadow-sm'
+                  :'text-on-surface-variant hover:text-on-surface'
+              }`}
+            >
+              <span className="material-symbols-outlined text-base">person_add</span>
+              <span>Crear Cuenta</span>
+            </button>
+          </div>
 
           {feedback && (
             <FeedbackBanner
@@ -114,79 +188,182 @@ export default function LoginPage() {
             />
           )}
 
-          <form onSubmit={handleSubmit} noValidate>
-            <div style={{ marginBottom: 'var(--space-md)' }}>
-              <label htmlFor="login-email" style={{ fontWeight: 'var(--weight-semibold)' }}>
-                Correo electrónico
-              </label>
-              <input
-                id="login-email"
-                type="email"
-                placeholder="ejemplo@correo.cr"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                required
-                style={inputStyle}
-              />
-            </div>
+          {modo ==='login'? (
+            <>
+              <div className="text-center mb-6">
+                <h1 className="font-display text-3xl text-on-surface mb-1">
+                  Ingreso a Creaciones Yuli
+                </h1>
+                <p className="text-sm text-on-surface-variant mb-0">
+                  Inicia sesión con tu cuenta de Usuario, Administradora (Dueña), Colaborador o Auditor para acceder a tu panel correspondiente.
+                </p>
+              </div>
 
-            <div style={{ marginBottom: 'var(--space-sm)' }}>
-              <label htmlFor="login-password" style={{ fontWeight: 'var(--weight-semibold)' }}>
-                Contraseña
-              </label>
-              <input
-                id="login-password"
-                type="password"
-                placeholder="••••••••"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                required
-                style={inputStyle}
-              />
-            </div>
+              <form onSubmit={handleLogin} noValidate className="space-y-4">
+                <div>
+                  <label htmlFor="login-email" className="block text-sm font-bold text-on-surface mb-1">
+                    Correo electrónico *
+                  </label>
+                  <input
+                    id="login-email"
+                    type="email"
+                    value={emailLogin}
+                    onChange={(e) => setEmailLogin(e.target.value)}
+                    placeholder="anacletalapeliroja@gmail.com"
+                    required
+                    className="w-full px-4 py-3 rounded-xl border border-outline-variant bg-surface text-sm text-on-surface focus:outline-none focus:border-primary"
+                  />
+                </div>
 
-            {/* Enlace a recuperación de contraseña */}
-            <div style={{ textAlign: 'right', marginBottom: 'var(--space-md)' }}>
-              <button
-                type="button"
-                onClick={() => setMostrarRecuperacion((prev) => !prev)}
-                style={{
-                  background: 'none',
-                  border: 'none',
-                  color: 'var(--color-turquesa-principal)',
-                  fontFamily: 'var(--font-body)',
-                  fontSize: 'var(--text-legal)',
-                  fontWeight: 'var(--weight-semibold)',
-                  cursor: 'pointer',
-                  textDecoration: 'underline'
-                }}
-              >
-                ¿Olvidaste tu contraseña?
-              </button>
-            </div>
+                <div>
+                  <label htmlFor="login-password" className="block text-sm font-bold text-on-surface mb-1">
+                    Contraseña *
+                  </label>
+                  <input
+                    id="login-password"
+                    type="password"
+                    value={passwordLogin}
+                    onChange={(e) => setPasswordLogin(e.target.value)}
+                    placeholder="••••••••"
+                    required
+                    className="w-full px-4 py-3 rounded-xl border border-outline-variant bg-surface text-sm text-on-surface focus:outline-none focus:border-primary"
+                  />
+                </div>
 
-            {mostrarRecuperacion && (
-              <FeedbackBanner
-                tipo="info"
-                titulo="Recuperación asistida de cuenta"
-                mensaje="Para proteger tu cuenta, escríbenos desde tu número registrado al WhatsApp oficial 5714-7889 indicando tu correo y te enviaremos un enlace seguro de restablecimiento."
-                onClose={() => setMostrarRecuperacion(false)}
-              />
-            )}
+                <button
+                  type="submit"
+                  disabled={enviando}
+                  className="w-full py-3.5 px-6 rounded-full bg-primary hover:bg-primary-container font-bold text-sm text-white shadow-md transition-all cursor-pointer"
+                >
+                  {enviando?'Verificando acceso...' :'Iniciar Sesión'}
+                </button>
+              </form>
+            </>
+          ) : (
+            <>
+              <div className="text-center mb-6">
+                <h1 className="font-display text-3xl text-secondary mb-1">
+                  Crear Cuenta de Usuario
+                </h1>
+                <p className="text-sm text-on-surface-variant mb-0">
+                  Regístrate para explorar el muro de trabajos realizados y solicitar pedidos personalizados con fotos.
+                </p>
+              </div>
 
-            <Button type="submit" variant="primary" fullWidth disabled={enviando}>
-              {enviando ? 'Ingresando al taller...' : 'Iniciar sesión'}
-            </Button>
-          </form>
+              <form onSubmit={handleRegistro} noValidate className="space-y-3.5">
+                <div>
+                  <label htmlFor="reg-nombre" className="block text-sm font-bold text-on-surface mb-1">
+                    Nombre completo *
+                  </label>
+                  <input
+                    id="reg-nombre"
+                    type="text"
+                    value={nombreCompleto}
+                    onChange={(e) => setNombreCompleto(e.target.value)}
+                    placeholder="Ej. Alanie Castillo"
+                    required
+                    className="w-full px-4 py-2.5 rounded-xl border border-outline-variant bg-surface text-sm"
+                  />
+                </div>
 
-          <hr className="divider" />
+                <div>
+                  <label htmlFor="reg-email" className="block text-sm font-bold text-on-surface mb-1">
+                    Correo electrónico *
+                  </label>
+                  <input
+                    id="reg-email"
+                    type="email"
+                    value={emailReg}
+                    onChange={(e) => setEmailReg(e.target.value)}
+                    placeholder="correo@ejemplo.cr"
+                    required
+                    className="w-full px-4 py-2.5 rounded-xl border border-outline-variant bg-surface text-sm"
+                  />
+                </div>
 
-          <p style={{ textAlign: 'center', marginBottom: 0 }}>
-            ¿Aún no tienes cuenta?{' '}
-            <Link to="/registro" style={{ color: 'var(--color-fucsia-vibrante)' }}>
-              Regístrate aquí con amor
-            </Link>
-          </p>
+                <div>
+                  <label htmlFor="reg-tel" className="block text-sm font-bold text-on-surface mb-1">
+                    Teléfono / WhatsApp
+                  </label>
+                  <input
+                    id="reg-tel"
+                    type="tel"
+                    value={telefono}
+                    onChange={(e) => setTelefono(e.target.value)}
+                    placeholder="+506 8888-8888"
+                    className="w-full px-4 py-2.5 rounded-xl border border-outline-variant bg-surface text-sm"
+                  />
+                </div>
+
+                <div>
+                  <label htmlFor="reg-pass" className="block text-sm font-bold text-on-surface mb-1">
+                    Contraseña segura *
+                  </label>
+                  <input
+                    id="reg-pass"
+                    type="password"
+                    value={passwordReg}
+                    onChange={(e) => setPasswordReg(e.target.value)}
+                    placeholder="Mínimo 8 caracteres, 1 mayúscula, 1 minúscula y 1 número"
+                    required
+                    className="w-full px-4 py-2.5 rounded-xl border border-outline-variant bg-surface text-sm"
+                  />
+                </div>
+
+                {/* Consentimiento informado opt-in (desmarcado por defecto, Ley N.º 8968 CR) */}
+                <div className="p-4 rounded-xl bg-primary-fixed/50 border border-primary/30 space-y-2 text-xs">
+                  <p className="font-bold text-primary-container mb-1">
+                    Consentimiento Informado — Ley N.º 8968 (Costa Rica)
+                  </p>
+                  <label htmlFor="chk-priv" className="flex items-start gap-2 cursor-pointer">
+                    <input
+                      id="chk-priv"
+                      type="checkbox"
+                      checked={aceptaPrivacidad}
+                      onChange={(e) => setAceptaPrivacidad(e.target.checked)}
+                      className="mt-0.5"
+                    />
+                    <span>
+                      He leído y acepto la{''}
+                      <Link to="/privacidad" className="text-primary underline font-bold">
+                        Política de Privacidad
+                      </Link>{''}
+                      para el tratamiento de mis datos. *
+                    </span>
+                  </label>
+
+                  <label htmlFor="chk-term" className="flex items-start gap-2 cursor-pointer">
+                    <input
+                      id="chk-term"
+                      type="checkbox"
+                      checked={aceptaTerminos}
+                      onChange={(e) => setAceptaTerminos(e.target.checked)}
+                      className="mt-0.5"
+                    />
+                    <span>
+                      Acepto los{''}
+                      <Link to="/terminos" className="text-primary underline font-bold">
+                        Términos y Condiciones
+                      </Link>{''}
+                      de Creaciones Yuli. *
+                    </span>
+                  </label>
+                </div>
+
+                <button
+                  type="submit"
+                  disabled={enviando ||!aceptaPrivacidad ||!aceptaTerminos}
+                  className="w-full py-3.5 px-6 rounded-full bg-secondary hover:bg-[#A3125B] disabled:opacity-60 font-bold text-sm text-white shadow-md transition-all cursor-pointer"
+                >
+                  {enviando
+                   ?'Creando tu cuenta...'
+                    : aceptaPrivacidad && aceptaTerminos
+                     ?'Crear Cuenta e Ingresar'
+                      :'Marca las 2 casillas legales para continuar'}
+                </button>
+              </form>
+            </>
+          )}
         </section>
       </main>
 

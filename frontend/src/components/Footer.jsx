@@ -62,7 +62,7 @@ export default function Footer() {
             <ul className="text-sm text-on-surface-variant space-y-1.5 list-none">
               <li className="flex items-start gap-1.5">
                 <span className="material-symbols-outlined text-primary text-base">local_shipping</span>
-                <span>Entregas seguras y punto de retiro en taller artesanal</span>
+                <span>Barranca, Puntarenas • Delivery disponible y retiro en taller</span>
               </li>
               <li className="flex items-start gap-1.5">
                 <span className="material-symbols-outlined text-primary text-base">shield_lock</span>
@@ -100,11 +100,20 @@ export default function Footer() {
                 <span className="material-symbols-outlined text-primary text-lg">thumb_up</span>
                 <a
                   className="hover:text-primary transition-colors font-semibold text-on-surface"
-                  href="https://www.facebook.com"
+                  href="https://www.facebook.com/share/1FZeAco7gw/"
                   target="_blank"
                   rel="noopener noreferrer"
                 >
                   Facebook: Creaciones Yuli
+                </a>
+              </li>
+              <li className="flex items-center gap-2">
+                <span className="material-symbols-outlined text-secondary text-lg">mail</span>
+                <a
+                  className="hover:text-primary transition-colors text-on-surface"
+                  href="mailto:yuli.rv@hotmail.com"
+                >
+                  yuli.rv@hotmail.com
                 </a>
               </li>
             </ul>

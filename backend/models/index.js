@@ -3,14 +3,30 @@ import { sequelize } from '../config/database.js';
 import { Rol } from './Rol.js';
 import { Usuario } from './Usuario.js';
 import { ConsentimientoLegal } from './ConsentimientoLegal.js';
+import { SolicitudEliminacion } from './SolicitudEliminacion.js';
 import { Categoria } from './Categoria.js';
 import { Producto } from './Producto.js';
 import { Cotizacion } from './Cotizacion.js';
 import { Pedido } from './Pedido.js';
 import { DetallePedido } from './DetallePedido.js';
+import { Proveedor } from './Proveedor.js';
 import { InsumoInventario } from './InsumoInventario.js';
+import { HistorialTipoCambio } from './HistorialTipoCambio.js';
+import { FacturaGasto } from './FacturaGasto.js';
+import { BitacoraAgenteIA } from './BitacoraAgenteIA.js';
+import { Publicacion } from './Publicacion.js';
+import { ComentarioPublicacion } from './ComentarioPublicacion.js';
+import { FacebookSyncConfig } from './FacebookSyncConfig.js';
+import {
+  GestionSucursal,
+  GestionProductoPos,
+  GestionTransaccion,
+  GestionDeuda,
+  GestionCierreCaja,
+  GestionEmpleadoPermiso,
+  GestionClienteCrm
+} from './GestionNegocio.js';
 
-// Tabla intermedia explícita para relación N:M Usuario <-> Rol
 export const UsuarioRol = sequelize.define(
   'UsuarioRol',
   {
@@ -32,127 +48,92 @@ export const UsuarioRol = sequelize.define(
   }
 );
 
-// =============================================================================
-// 1. RELACIÓN N:M -> Usuario <-> Rol (a través de usuario_roles)
-// =============================================================================
-Usuario.belongsToMany(Rol, {
-  through: UsuarioRol,
-  foreignKey: 'id_usuario',
-  otherKey: 'id_rol',
-  as: 'roles'
-});
+// 1. Seguridad: Usuario N:M Rol
+Usuario.belongsToMany(Rol, { through: UsuarioRol, foreignKey: 'id_usuario', otherKey: 'id_rol', as: 'roles' });
+Rol.belongsToMany(Usuario, { through: UsuarioRol, foreignKey: 'id_rol', otherKey: 'id_usuario', as: 'usuarios' });
 
-Rol.belongsToMany(Usuario, {
-  through: UsuarioRol,
-  foreignKey: 'id_rol',
-  otherKey: 'id_usuario',
-  as: 'usuarios'
-});
+// 2. Gobernanza Ley 8968: Usuario -> ConsentimientoLegal y SolicitudEliminacion
+Usuario.hasMany(ConsentimientoLegal, { foreignKey: 'id_usuario', as: 'consentimientos' });
+ConsentimientoLegal.belongsTo(Usuario, { foreignKey: 'id_usuario', as: 'usuario' });
 
-// =============================================================================
-// 2. RELACIÓN 1:N -> Usuario -> ConsentimientoLegal (Ley N.º 8968 CR)
-// =============================================================================
-Usuario.hasMany(ConsentimientoLegal, {
-  foreignKey: 'id_usuario',
-  as: 'consentimientos'
-});
+Usuario.hasMany(SolicitudEliminacion, { foreignKey: 'id_usuario', as: 'solicitudes_eliminacion' });
+SolicitudEliminacion.belongsTo(Usuario, { foreignKey: 'id_usuario', as: 'usuario' });
 
-ConsentimientoLegal.belongsTo(Usuario, {
-  foreignKey: 'id_usuario',
-  as: 'usuario'
-});
+// 3. Catálogo: Categoria -> Producto
+Categoria.hasMany(Producto, { foreignKey: 'id_categoria', as: 'productos' });
+Producto.belongsTo(Categoria, { foreignKey: 'id_categoria', as: 'categoria' });
 
-// =============================================================================
-// 3. RELACIÓN 1:N -> Categoria -> Producto
-// =============================================================================
-Categoria.hasMany(Producto, {
-  foreignKey: 'id_categoria',
-  as: 'productos'
-});
+// 4. Cotizaciones: Usuario/Producto -> Cotizacion
+Usuario.hasMany(Cotizacion, { foreignKey: 'id_usuario', as: 'cotizaciones' });
+Cotizacion.belongsTo(Usuario, { foreignKey: 'id_usuario', as: 'cliente' });
 
-Producto.belongsTo(Categoria, {
-  foreignKey: 'id_categoria',
-  as: 'categoria'
-});
+Producto.hasMany(Cotizacion, { foreignKey: 'id_producto', as: 'cotizaciones' });
+Cotizacion.belongsTo(Producto, { foreignKey: 'id_producto', as: 'producto_base' });
 
-// =============================================================================
-// 4. RELACIÓN 1:N -> Usuario -> Cotizacion y Producto -> Cotizacion
-// =============================================================================
-Usuario.hasMany(Cotizacion, {
-  foreignKey: 'id_usuario',
-  as: 'cotizaciones'
-});
+// 5. Pedidos: Usuario/Cotizacion/HistorialTipoCambio -> Pedido -> DetallePedido
+Usuario.hasMany(Pedido, { foreignKey: 'id_usuario', as: 'pedidos' });
+Pedido.belongsTo(Usuario, { foreignKey: 'id_usuario', as: 'cliente' });
 
-Cotizacion.belongsTo(Usuario, {
-  foreignKey: 'id_usuario',
-  as: 'cliente'
-});
+Cotizacion.hasOne(Pedido, { foreignKey: 'id_cotizacion', as: 'pedido' });
+Pedido.belongsTo(Cotizacion, { foreignKey: 'id_cotizacion', as: 'cotizacion' });
 
-Producto.hasMany(Cotizacion, {
-  foreignKey: 'id_producto',
-  as: 'cotizaciones'
-});
+HistorialTipoCambio.hasMany(Pedido, { foreignKey: 'id_tipo_cambio', as: 'pedidos' });
+Pedido.belongsTo(HistorialTipoCambio, { foreignKey: 'id_tipo_cambio', as: 'tipo_cambio' });
 
-Cotizacion.belongsTo(Producto, {
-  foreignKey: 'id_producto',
-  as: 'producto_base'
-});
+Pedido.hasMany(DetallePedido, { foreignKey: 'id_pedido', as: 'detalles' });
+DetallePedido.belongsTo(Pedido, { foreignKey: 'id_pedido', as: 'pedido' });
 
-// =============================================================================
-// 5. RELACIÓN 1:N -> Usuario -> Pedido y 1:1 -> Cotizacion <-> Pedido
-// =============================================================================
-Usuario.hasMany(Pedido, {
-  foreignKey: 'id_usuario',
-  as: 'pedidos'
-});
+Producto.hasMany(DetallePedido, { foreignKey: 'id_producto', as: 'detalles_pedido' });
+DetallePedido.belongsTo(Producto, { foreignKey: 'id_producto', as: 'producto' });
 
-Pedido.belongsTo(Usuario, {
-  foreignKey: 'id_usuario',
-  as: 'cliente'
-});
+// 6. Proveedores, Inventario y Gastos
+Proveedor.hasMany(InsumoInventario, { foreignKey: 'id_proveedor', as: 'insumos' });
+InsumoInventario.belongsTo(Proveedor, { foreignKey: 'id_proveedor', as: 'proveedor' });
 
-Cotizacion.hasOne(Pedido, {
-  foreignKey: 'id_cotizacion',
-  as: 'pedido'
-});
+Proveedor.hasMany(FacturaGasto, { foreignKey: 'id_proveedor', as: 'facturas' });
+FacturaGasto.belongsTo(Proveedor, { foreignKey: 'id_proveedor', as: 'proveedor' });
 
-Pedido.belongsTo(Cotizacion, {
-  foreignKey: 'id_cotizacion',
-  as: 'cotizacion'
-});
+HistorialTipoCambio.hasMany(FacturaGasto, { foreignKey: 'id_tipo_cambio', as: 'facturas' });
+FacturaGasto.belongsTo(HistorialTipoCambio, { foreignKey: 'id_tipo_cambio', as: 'tipo_cambio' });
 
-// =============================================================================
-// 6. RELACIÓN 1:N -> Pedido -> DetallePedido y Producto -> DetallePedido
-// =============================================================================
-Pedido.hasMany(DetallePedido, {
-  foreignKey: 'id_pedido',
-  as: 'detalles'
-});
+// 7. Bitácora IA
+Usuario.hasMany(BitacoraAgenteIA, { foreignKey: 'id_usuario', as: 'eventos_ia' });
+BitacoraAgenteIA.belongsTo(Usuario, { foreignKey: 'id_usuario', as: 'usuario' });
 
-DetallePedido.belongsTo(Pedido, {
-  foreignKey: 'id_pedido',
-  as: 'pedido'
-});
+// 8. Muro de Publicaciones y Comentarios
+Usuario.hasMany(Publicacion, { foreignKey: 'id_usuario', as: 'publicaciones' });
+Publicacion.belongsTo(Usuario, { foreignKey: 'id_usuario', as: 'autor_admin' });
 
-Producto.hasMany(DetallePedido, {
-  foreignKey: 'id_producto',
-  as: 'detalles_pedido'
-});
+Publicacion.hasMany(ComentarioPublicacion, { foreignKey: 'id_publicacion', as: 'comentarios' });
+ComentarioPublicacion.belongsTo(Publicacion, { foreignKey: 'id_publicacion', as: 'publicacion' });
 
-DetallePedido.belongsTo(Producto, {
-  foreignKey: 'id_producto',
-  as: 'producto'
-});
+Usuario.hasMany(ComentarioPublicacion, { foreignKey: 'id_usuario', as: 'comentarios' });
+ComentarioPublicacion.belongsTo(Usuario, { foreignKey: 'id_usuario', as: 'usuario' });
 
 export {
   sequelize,
   Rol,
   Usuario,
   ConsentimientoLegal,
+  SolicitudEliminacion,
   Categoria,
   Producto,
   Cotizacion,
   Pedido,
   DetallePedido,
-  InsumoInventario
+  Proveedor,
+  InsumoInventario,
+  HistorialTipoCambio,
+  FacturaGasto,
+  BitacoraAgenteIA,
+  Publicacion,
+  ComentarioPublicacion,
+  FacebookSyncConfig,
+  GestionSucursal,
+  GestionProductoPos,
+  GestionTransaccion,
+  GestionDeuda,
+  GestionCierreCaja,
+  GestionEmpleadoPermiso,
+  GestionClienteCrm
 };

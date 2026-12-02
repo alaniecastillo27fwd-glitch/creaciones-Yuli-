@@ -29,16 +29,23 @@ export const Pedido = sequelize.define(
     porcentaje_adelanto: {
       type: DataTypes.DECIMAL(5, 2),
       allowNull: false,
-      defaultValue: 50.0
+      defaultValue: 50.0,
+      validate: { min: 0, max: 100 }
     },
     estado_pedido: {
-      type: DataTypes.ENUM('pendiente_adelanto', 'en_produccion', 'listo_entrega', 'entregado', 'cancelado'),
+      type: DataTypes.STRING(30),
       allowNull: false,
-      defaultValue: 'pendiente_adelanto'
+      defaultValue: 'pendiente_adelanto',
+      validate: {
+        isIn: [['pendiente_adelanto', 'en_produccion', 'listo_entrega', 'entregado', 'cancelado']]
+      }
     },
     metodo_pago: {
-      type: DataTypes.ENUM('sinpe_movil', 'transferencia', 'efectivo', 'tarjeta'),
-      allowNull: false
+      type: DataTypes.STRING(30),
+      allowNull: false,
+      validate: {
+        isIn: [['sinpe_movil', 'transferencia', 'efectivo', 'tarjeta']]
+      }
     }
   },
   {

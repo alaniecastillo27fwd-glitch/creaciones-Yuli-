@@ -1,20 +1,20 @@
-import { useEffect, useState } from 'react';
-import { useSearchParams, useNavigate } from 'react-router-dom';
-import Navbar from '../components/Navbar';
-import BuntingGarland from '../components/BuntingGarland';
-import Footer from '../components/Footer';
-import ProductCard from '../components/ProductCard';
-import FeedbackBanner from '../components/FeedbackBanner';
-import { useAuth } from '../context/AuthContext';
-import api from '../services/api';
+import { useEffect, useState } from'react';
+import { useSearchParams, useNavigate } from'react-router-dom';
+import Navbar from'../components/Navbar';
+import BuntingGarland from'../components/BuntingGarland';
+import Footer from'../components/Footer';
+import ProductCard from'../components/ProductCard';
+import FeedbackBanner from'../components/FeedbackBanner';
+import { useAuth } from'../context/AuthContext';
+import api from'../services/api';
 
 const CATEGORIAS_BASE = [
-  { id_categoria: 1, nombre: 'Piñatas' },
-  { id_categoria: 2, nombre: 'Toppers' },
-  { id_categoria: 3, nombre: 'Centros de mesa' },
-  { id_categoria: 4, nombre: 'Decoraciones para fiestas' },
-  { id_categoria: 5, nombre: 'Maquetas escolares/universitarias' },
-  { id_categoria: 6, nombre: 'Decoración para el hogar' }
+  { id_categoria: 1, nombre:'Piñatas' },
+  { id_categoria: 2, nombre:'Toppers' },
+  { id_categoria: 3, nombre:'Centros de mesa' },
+  { id_categoria: 4, nombre:'Decoraciones para fiestas' },
+  { id_categoria: 5, nombre:'Maquetas escolares/universitarias' },
+  { id_categoria: 6, nombre:'Decoración para el hogar' }
 ];
 
 export default function CatalogPage() {
@@ -23,7 +23,7 @@ export default function CatalogPage() {
   const { estaAutenticado } = useAuth();
 
   const categoriaInicial = searchParams.get('categoria')
-    ? Number(searchParams.get('categoria'))
+   ? Number(searchParams.get('categoria'))
     : null;
 
   const [categorias, setCategorias] = useState(CATEGORIAS_BASE);
@@ -35,35 +35,35 @@ export default function CatalogPage() {
 
   useEffect(() => {
     api
-      .get('/categorias')
-      .then((res) => {
+     .get('/categorias')
+     .then((res) => {
         if (Array.isArray(res.data?.data) && res.data.data.length > 0) {
           setCategorias(res.data.data);
         }
       })
-      .catch(() => {});
+     .catch(() => {});
   }, []);
 
   useEffect(() => {
     setCargando(true);
     setAviso(null);
 
-    const params = categoriaActiva ? { id_categoria: categoriaActiva } : {};
+    const params = categoriaActiva? { id_categoria: categoriaActiva } : {};
 
     api
-      .get('/productos', { params })
-      .then((res) => {
+     .get('/productos', { params })
+     .then((res) => {
         setProductos(res.data?.data || []);
       })
-      .catch(() => {
+     .catch(() => {
         setAviso({
-          tipo: 'aviso',
-          titulo: 'Estamos acomodando la vitrina del taller',
+          tipo:'aviso',
+          titulo:'Estamos acomodando la vitrina del taller',
           mensaje:
-            'En este momento no pudimos cargar los productos desde el servidor. Verifica que el backend esté encendido en el puerto 4000 o escríbenos al WhatsApp 5714-7889.'
+'En este momento no pudimos cargar los productos del catálogo. Intenta nuevamente en unos segundos o escríbenos al WhatsApp 5714-7889.'
         });
       })
-      .finally(() => {
+     .finally(() => {
         setCargando(false);
       });
   }, [categoriaActiva]);
@@ -80,10 +80,10 @@ export default function CatalogPage() {
   const handleCotizarProducto = (producto) => {
     if (!estaAutenticado) {
       setAviso({
-        tipo: 'info',
+        tipo:'info',
         titulo: `¡Excelente elección: ${producto.nombre}!`,
         mensaje:
-          'Para guardar tu solicitud personalizada y darle seguimiento en el taller, inicia sesión o crea tu cuenta en un minuto.'
+'Para guardar tu solicitud personalizada y darle seguimiento en el taller, inicia sesión o crea tu cuenta en un minuto.'
       });
       setTimeout(() => navigate('/login'), 1600);
       return;
@@ -106,7 +106,7 @@ export default function CatalogPage() {
   return (
     <div className="flex flex-col min-h-screen bg-surface">
       <Navbar />
-      <BuntingGarland mensaje="✨ Catálogo Artesanal • Cada pieza se personaliza con tus colores y personaje favorito" />
+      <BuntingGarland mensaje="Catálogo Artesanal • Cada pieza se personaliza con tus colores y personaje favorito" />
 
       <main className="flex-1 max-w-7xl w-full mx-auto px-6 lg:px-14 py-10">
         {/* Cabecera Stitch */}
@@ -160,8 +160,8 @@ export default function CatalogPage() {
             onClick={() => seleccionarCategoria(null)}
             className={
               categoriaActiva === null
-                ? 'px-4 py-2 rounded-full bg-secondary text-on-secondary text-xs font-bold shadow-sm flex items-center gap-1.5 cursor-pointer'
-                : 'px-4 py-2 rounded-full bg-surface-container-lowest border border-outline-variant text-on-surface-variant hover:border-primary hover:text-primary text-xs font-bold transition-colors cursor-pointer'
+               ?'px-4 py-2 rounded-full bg-secondary text-on-secondary text-xs font-bold shadow-sm flex items-center gap-1.5 cursor-pointer'
+                :'px-4 py-2 rounded-full bg-surface-container-lowest border border-outline-variant text-on-surface-variant hover:border-primary hover:text-primary text-xs font-bold transition-colors cursor-pointer'
             }
           >
             <span className="material-symbols-outlined text-sm">apps</span>
@@ -175,8 +175,8 @@ export default function CatalogPage() {
               onClick={() => seleccionarCategoria(cat.id_categoria)}
               className={
                 categoriaActiva === cat.id_categoria
-                  ? 'px-4 py-2 rounded-full bg-primary text-on-primary text-xs font-bold shadow-sm cursor-pointer'
-                  : 'px-4 py-2 rounded-full bg-surface-container-lowest border border-outline-variant text-on-surface-variant hover:border-primary hover:text-primary text-xs font-bold transition-colors cursor-pointer'
+                 ?'px-4 py-2 rounded-full bg-primary text-on-primary text-xs font-bold shadow-sm cursor-pointer'
+                  :'px-4 py-2 rounded-full bg-surface-container-lowest border border-outline-variant text-on-surface-variant hover:border-primary hover:text-primary text-xs font-bold transition-colors cursor-pointer'
               }
             >
               {cat.nombre}
@@ -185,7 +185,7 @@ export default function CatalogPage() {
         </section>
 
         {/* Cuadrícula de Productos */}
-        {cargando ? (
+        {cargando? (
           <div className="bg-surface-container-lowest rounded-xl border border-outline-variant p-12 text-center shadow-sm">
             <span className="material-symbols-outlined text-4xl text-primary animate-spin">
               progress_activity
@@ -194,7 +194,7 @@ export default function CatalogPage() {
               Preparando las creaciones del taller para ti...
             </p>
           </div>
-        ) : productosFiltrados.length === 0 ? (
+        ) : productosFiltrados.length === 0? (
           <div className="bg-surface-container-lowest rounded-xl border border-outline-variant p-10 text-center shadow-sm">
             <h3 className="text-lg font-bold text-on-surface mb-1">
               No encontramos resultados con ese filtro

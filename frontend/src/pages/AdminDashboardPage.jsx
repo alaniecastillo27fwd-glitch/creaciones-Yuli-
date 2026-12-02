@@ -1,184 +1,959 @@
-import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
-import Navbar from '../components/Navbar';
-import Footer from '../components/Footer';
-import Button from '../components/Button';
-import FeedbackBanner from '../components/FeedbackBanner';
-import api from '../services/api';
+import { useState } from'react';
+import Navbar from'../components/Navbar';
+import BuntingGarland from'../components/BuntingGarland';
+import Footer from'../components/Footer';
+import FeedbackBanner from'../components/FeedbackBanner';
+import MaterialsManager from'../components/MaterialsManager';
+import ConfirmDeleteModal from'../components/ConfirmDeleteModal';
+import FacebookSyncPanel from'../components/FacebookSyncPanel';
+import TreintaGestionHub from'../components/gestion/TreintaGestionHub';
+import { useWorkshop, CATEGORIAS_PEDIDO } from'../context/WorkshopContext';
+import { consultarAsistentePersonal } from'../services/aiService';
 
-const tableHeaderStyle = {
-  backgroundColor: 'var(--color-turquesa-profundo)',
-  color: 'var(--color-beige-crema)',
-  textAlign: 'left',
-  padding: '0.75rem 1rem'
-};
+const ALLOWED_IMAGE_MIMES = ['image/jpeg','image/png','image/webp'];
+const MAX_IMAGE_BYTES = 2 * 1024 * 1024; // 2 MB
 
-const tableCellStyle = {
-  padding: '0.75rem 1rem',
-  borderBottom: '1px solid var(--color-beige-arena)'
+// Normaliza teléfonos de Costa Rica a formato E.164 (sin duplicar 506 ni generar enlaces vacíos)
+const formatWhatsAppCR = (rawPhone) => {
+  const digits = String(rawPhone ||'').replace(/\D/g,'');
+  if (digits.length === 8) return `506${digits}`;
+  if (digits.length === 11 && digits.startsWith('506')) return digits;
+  return null;
 };
 
 export default function AdminDashboardPage() {
-  const [pedidos, setPedidos] = useState([]);
-  const [insumos, setInsumos] = useState([]);
-  const [productos, setProductos] = useState([]);
-  const [aviso, setAviso] = useState(null);
+  const {
+    publicaciones,
+    cotizaciones,
+    cargarPublicaciones,
+    crearPublicacion,
+    editarPublicacion,
+    eliminarPublicacion,
+    editarComentario,
+    eliminarComentario,
+    resolverCotizacionAdmin,
+    eliminarCotizacionAdmin
+  } = useWorkshop();
 
-  useEffect(() => {
-    Promise.allSettled([
-      api.get('/pedidos'),
-      api.get('/inventario'),
-      api.get('/productos')
-    ]).then(([resPedidos, resInventario, resProductos]) => {
-      if (resPedidos.status === 'fulfilled') {
-        setPedidos(resPedidos.value.data?.data || []);
+  const [tabActiva, setTabActiva] = useState('cotizaciones');
+  const [feedback, setFeedback] = useState(null);
+
+  // Estado de alerta de seguridad para eliminaciones del administrador
+  const [alertaEliminacion, setAlertaEliminacion] = useState(null);
+  const [eliminandoRegistro, setEliminandoRegistro] = useState(false);
+
+  const confirmarEliminacionAdmin = async () => {
+    if (!alertaEliminacion) return;
+    setFeedback(null);
+    setEliminandoRegistro(true);
+    try {
+      if (alertaEliminacion.tipo ==='cotizacion') {
+        await eliminarCotizacionAdmin(alertaEliminacion.payload.id_pedido);
+        setFeedback({
+          tipo:'info',
+          titulo: `Pedido #${alertaEliminacion.payload.id_pedido} eliminado`,
+          mensaje: `Se eliminó la cotización "${alertaEliminacion.payload.titulo_pedido}".`
+        });
+      } else if (alertaEliminacion.tipo ==='publicacion') {
+        await eliminarPublicacion(alertaEliminacion.payload.id);
+        if (editandoPubId === alertaEliminacion.payload.id) {
+          cancelarEdicionPublicacion();
+        }
+        setFeedback({
+          tipo:'info',
+          titulo:'Publicación eliminada',
+          mensaje: `Se eliminó "${alertaEliminacion.payload.titulo}" y sus comentarios asociados.`
+        });
+      } else if (alertaEliminacion.tipo ==='comentario') {
+        await eliminarComentario(
+          alertaEliminacion.payload.idPublicacion,
+          alertaEliminacion.payload.idComentario
+        );
+        if (editandoComId === alertaEliminacion.payload.idComentario) {
+          setEditandoComId(null);
+        }
+        setFeedback({
+          tipo:'info',
+          titulo:'Comentario eliminado',
+          mensaje: `Se eliminó el comentario de ${alertaEliminacion.payload.autor}.`
+        });
       }
-      if (resInventario.status === 'fulfilled') {
-        setInsumos(resInventario.value.data?.data || []);
+      setAlertaEliminacion(null);
+    } catch (error) {
+      setFeedback({
+        tipo:'error',
+        titulo:'No se pudo completar la eliminación',
+        mensaje:
+          error.response?.data?.mensaje ||
+'Ocurrió un error al intentar eliminar el elemento.'
+      });
+    } finally {
+      setEliminandoRegistro(false);
+    }
+  };
+
+  // Estado de Cotizaciones
+  const [notasRespuesta, setNotasRespuesta] = useState({});
+  const [montosCotizados, setMontosCotizados] = useState({});
+
+  const handleDecisionCotizacion = async (pedido, decision) => {
+    setFeedback(null);
+    const nota =
+      notasRespuesta[pedido.id_pedido] ||
+      (decision ==='aceptado'
+       ? `¡Hola ${pedido.cliente_nombre}! Con mucho gusto aceptamos tu pedido de ${pedido.categoria}. Ya puedes escribirnos por WhatsApp al 5714-7889 para coordinar los detalles.`
+        : `Hola ${pedido.cliente_nombre}, en la fecha solicitada tenemos la agenda llena, pero podemos coordinar otra fecha si gustas.`);
+
+    const monto = montosCotizados[pedido.id_pedido]?? pedido.presupuesto_estimado_crc;
+
+    try {
+      await resolverCotizacionAdmin(pedido.id_pedido, decision, nota, monto);
+      setFeedback({
+        tipo: decision ==='aceptado'?'exito' :'aviso',
+        titulo:
+          decision ==='aceptado'
+           ? `Pedido #${pedido.id_pedido} ACEPTADO`
+            : `Pedido #${pedido.id_pedido} marcado como No Aceptado`,
+        mensaje:
+          decision ==='aceptado'
+           ? `El cliente ${pedido.cliente_nombre} ya tiene habilitado el aviso y el botón directo para conversar por WhatsApp.`
+            :'Se actualizó el estado de la cotización.'
+      });
+    } catch (error) {
+      setFeedback({
+        tipo:'error',
+        titulo:'No se pudo actualizar el pedido',
+        mensaje: error.response?.data?.mensaje ||'Ocurrió un error al actualizar el estado.'
+      });
+    }
+  };
+
+  // Estado CRUD de Publicaciones y Comentarios
+  const [editandoPubId, setEditandoPubId] = useState(null);
+  const [tituloPub, setTituloPub] = useState('');
+  const [categoriaPub, setCategoriaPub] = useState('Piñata');
+  const [clienteRefPub, setClienteRefPub] = useState('');
+  const [precioRefPub, setPrecioRefPub] = useState('');
+  const [descripcionPub, setDescripcionPub] = useState('');
+  const [imagenPub, setImagenPub] = useState('');
+
+  const [editandoComId, setEditandoComId] = useState(null);
+  const [textoComEditado, setTextoComEditado] = useState('');
+
+  const handleSubirImagenPublicacion = (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    if (!ALLOWED_IMAGE_MIMES.includes(file.type)) {
+      setFeedback({
+        tipo:'aviso',
+        titulo:'Formato de imagen no válido',
+        mensaje:'Solo se permiten imágenes JPEG, PNG o WebP.'
+      });
+      return;
+    }
+
+    if (file.size > MAX_IMAGE_BYTES) {
+      setFeedback({
+        tipo:'aviso',
+        titulo:'Imagen demasiado grande',
+        mensaje:'La imagen no debe superar los 2 MB.'
+      });
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      if (ev.target?.result) setImagenPub(ev.target.result);
+    };
+    reader.readAsDataURL(file);
+  };
+
+  const iniciarEdicionPublicacion = (pub) => {
+    setEditandoPubId(pub.id);
+    setTituloPub(pub.titulo);
+    setCategoriaPub(pub.categoria);
+    setClienteRefPub(pub.cliente_referencia);
+    setPrecioRefPub(pub.precio_referencia_crc ||'');
+    setDescripcionPub(pub.descripcion);
+    setImagenPub(pub.imagen);
+    window.scrollTo({ top: 180, behavior:'smooth' });
+  };
+
+  const cancelarEdicionPublicacion = () => {
+    setEditandoPubId(null);
+    setTituloPub('');
+    setCategoriaPub('Piñata');
+    setClienteRefPub('');
+    setPrecioRefPub('');
+    setDescripcionPub('');
+    setImagenPub('');
+  };
+
+  const handleGuardarPublicacion = async (e) => {
+    e.preventDefault();
+    if (!tituloPub.trim() ||!descripcionPub.trim()) return;
+
+    try {
+      if (editandoPubId) {
+        await editarPublicacion(editandoPubId, {
+          titulo: tituloPub,
+          categoria: categoriaPub,
+          cliente_referencia: clienteRefPub,
+          precio_referencia_crc: precioRefPub,
+          descripcion: descripcionPub,
+          imagen: imagenPub
+        });
+        setFeedback({
+          tipo:'exito',
+          titulo:'Publicación actualizada',
+          mensaje:'Los cambios ya se reflejan en la galería de trabajos.'
+        });
+      } else {
+        await crearPublicacion({
+          titulo: tituloPub,
+          categoria: categoriaPub,
+          cliente_referencia: clienteRefPub,
+          precio_referencia_crc: precioRefPub,
+          descripcion: descripcionPub,
+          imagen: imagenPub
+        });
+        setFeedback({
+          tipo:'exito',
+          titulo:'Nueva creación publicada',
+          mensaje:'Todos los usuarios ya pueden ver y comentar esta publicación.'
+        });
       }
-      if (resProductos.status === 'fulfilled') {
-        setProductos(resProductos.value.data?.data || []);
-      }
+      cancelarEdicionPublicacion();
+    } catch (error) {
+      setFeedback({
+        tipo:'error',
+        titulo:'No se pudo guardar la publicación',
+        mensaje: error.response?.data?.mensaje ||'Revisa los campos e inténtalo de nuevo.'
+      });
+    }
+  };
+
+  // Estado del Asistente IA Personal (delegado a services/aiService.js)
+  const [consultaIA, setConsultaIA] = useState('');
+  const [historialIA, setHistorialIA] = useState([
+    {
+      emisor:'ia',
+      texto:
+'¡Hola Yuli! Soy tu Asistente IA Personal de Creaciones Yuli. Puedo ayudarte con cálculos de costos, borradores para tus publicaciones o un resumen rápido de tu agenda.'
+    }
+  ]);
+
+  const handleConsultarIA = async (e, promptDirecto = null) => {
+    if (e) e.preventDefault();
+    const textoUsuario = promptDirecto || consultaIA;
+    if (!textoUsuario.trim()) return;
+
+    const pendientes = cotizaciones.filter((c) => c.estado ==='pendiente').length;
+    const respuesta = await consultarAsistentePersonal(textoUsuario, {
+      totalCotizaciones: cotizaciones.length,
+      pendientes
     });
-  }, []);
 
-  const insumosCriticos = insumos.filter((i) => i.alerta_stock_bajo);
+    setHistorialIA((prev) => [
+     ...prev,
+      { emisor:'admin', texto: textoUsuario },
+      { emisor:'ia', texto: respuesta }
+    ]);
+    if (!promptDirecto) setConsultaIA('');
+  };
+
+  const pendientesCount = cotizaciones.filter((c) => c.estado ==='pendiente').length;
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', minHeight: '100vh' }}>
+    <div className="flex flex-col min-h-screen bg-surface">
       <Navbar />
+      <BuntingGarland mensaje="Panel Privado de la Dueña (Administradora) • Cotizaciones, Publicaciones, Inventario y Asistente IA" />
 
-      <main className="container" style={{ flex: 1, padding: 'var(--space-lg) var(--space-md)' }}>
-        <header style={{ marginBottom: 'var(--space-md)' }}>
-          <h1>Panel Administrativo — Creaciones Yuli</h1>
-          <p>
-            Resumen general de operación, catálogo, pedidos personalizados e inventario del taller.
-          </p>
+      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-8 py-8">
+        <header className="bg-surface-container-lowest rounded-2xl border border-outline-variant p-6 shadow-sm mb-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div>
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-secondary-fixed text-secondary text-xs font-bold mb-2">
+              <span className="material-symbols-outlined text-sm">workspace_premium</span>
+              <span>Acceso Privado • Dueña de Creaciones Yuli</span>
+            </span>
+            <h1 className="font-display text-3xl text-on-surface mb-1">
+              Centro de Control de la Dueña
+            </h1>
+            <p className="text-sm text-on-surface-variant mb-0">
+              Administra cotizaciones, ventas, publicaciones, comentarios, materiales y tu asistente personal.
+            </p>
+          </div>
+
+          {/* 4 Pestañas del Panel de la Dueña */}
+          <div className="flex flex-wrap gap-2">
+            <button
+              type="button"
+              onClick={() => setTabActiva('cotizaciones')}
+              className={`px-4 py-2.5 rounded-full text-xs sm:text-sm font-bold flex items-center gap-1.5 transition-all cursor-pointer ${
+                tabActiva ==='cotizaciones'
+                 ?'bg-secondary text-on-secondary shadow-md'
+                  :'bg-surface-container text-on-surface-variant hover:text-on-surface'
+              }`}
+            >
+              <span className="material-symbols-outlined text-base">request_quote</span>
+              <span>Cotizaciones y Pedidos ({cotizaciones.length})</span>
+              {pendientesCount > 0 && (
+                <span className="px-2 py-0.5 rounded-full bg-white text-secondary text-[11px]">
+                  {pendientesCount} nuevos
+                </span>
+              )}
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setTabActiva('crud_publicaciones')}
+              className={`px-4 py-2.5 rounded-full text-xs sm:text-sm font-bold flex items-center gap-1.5 transition-all cursor-pointer ${
+                tabActiva ==='crud_publicaciones'
+                 ?'bg-primary text-on-primary shadow-md'
+                  :'bg-surface-container text-on-surface-variant hover:text-on-surface'
+              }`}
+            >
+              <span className="material-symbols-outlined text-base">edit_note</span>
+              <span>Publicaciones ({publicaciones.length})</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setTabActiva('materiales')}
+              className={`px-4 py-2.5 rounded-full text-xs sm:text-sm font-bold flex items-center gap-1.5 transition-all cursor-pointer ${
+                tabActiva ==='materiales'
+                 ?'bg-[#137333] text-white shadow-md'
+                  :'bg-surface-container text-on-surface-variant hover:text-on-surface'
+              }`}
+            >
+              <span className="material-symbols-outlined text-base">inventory_2</span>
+              <span>Materiales e Inventario</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setTabActiva('asistente_ia')}
+              className={`px-4 py-2.5 rounded-full text-xs sm:text-sm font-bold flex items-center gap-1.5 transition-all cursor-pointer ${
+                tabActiva ==='asistente_ia'
+                 ?'bg-primary-container text-on-primary-container shadow-md'
+                  :'bg-surface-container text-on-surface-variant hover:text-on-surface'
+              }`}
+            >
+              <span className="material-symbols-outlined text-base">smart_toy</span>
+              <span>Asistente IA Personal</span>
+            </button>
+          </div>
         </header>
 
-        {aviso && (
+        {feedback && (
           <FeedbackBanner
-            tipo={aviso.tipo}
-            titulo={aviso.titulo}
-            mensaje={aviso.mensaje}
-            onClose={() => setAviso(null)}
+            tipo={feedback.tipo}
+            titulo={feedback.titulo}
+            mensaje={feedback.mensaje}
+            onClose={() => setFeedback(null)}
           />
         )}
 
-        {/* 1. Tarjetas de Resumen General y Accesos Rápidos */}
-        <section
-          style={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))',
-            gap: 'var(--space-md)',
-            marginBottom: 'var(--space-lg)'
-          }}
-        >
-          <article className="card">
-            <span className="text-metadata">Catálogo Activo</span>
-            <h2>{productos.length} Productos</h2>
-            <p className="text-legal">Piñatas, toppers, centros de mesa y maquetas disponibles.</p>
-            <Link to="/catalogo">
-              <Button variant="secondary" fullWidth>
-                Ir al Catálogo
-              </Button>
-            </Link>
-          </article>
+        {/* APARTADO 1: COTIZACIONES, PEDIDOS Y SISTEMA DE GESTIÓN DE NEGOCIOS (ESTILO TREINTA) */}
+        {tabActiva ==='cotizaciones' && (
+          <TreintaGestionHub
+            totalCotizaciones={cotizaciones.length}
+            renderCotizacionesClientes={({ onCobrarEnPos }) => (
+              <section className="space-y-5">
+                {cotizaciones.length === 0? (
+                  <div className="bg-surface-container-lowest rounded-2xl border border-outline-variant p-8 text-center">
+                    <p className="text-sm text-on-surface-variant mb-0">
+                      No hay pedidos registrados todavía.
+                    </p>
+                  </div>
+                ) : (
+                  cotizaciones.map((cot) => {
+                    const whatsappE164 = formatWhatsAppCR(cot.cliente_telefono);
 
-          <article className="card">
-            <span className="text-metadata">Órdenes del Taller</span>
-            <h2>{pedidos.length} Pedidos</h2>
-            <p className="text-legal">Solicitudes personalizadas y entregas comprometidas.</p>
-            <Link to="/colaborador">
-              <Button variant="secondary" fullWidth>
-                Gestionar Pedidos
-              </Button>
-            </Link>
-          </article>
+                    return (
+                      <article
+                        key={cot.id_pedido}
+                        className="bg-surface-container-lowest rounded-2xl border border-outline-variant p-6 shadow-sm"
+                      >
+                        <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+                          <div className="flex items-center gap-2 flex-wrap">
+                            <span className="px-3 py-1 rounded-full bg-secondary-fixed text-secondary text-xs font-bold">
+                              Categoría: {cot.categoria}
+                            </span>
+                            <span className="text-xs font-bold text-on-surface">
+                              Cliente: {cot.cliente_nombre} ({cot.cliente_email})
+                            </span>
+                            <span className="text-xs text-on-surface-variant">
+                              • Tel: {cot.cliente_telefono ||'No registrado'} • Entrega: {cot.fecha_entrega}
+                            </span>
+                          </div>
 
-          <article className="card">
-            <span className="text-metadata">Materia Prima</span>
-            <h2>{insumos.length} Insumos ({insumosCriticos.length} en alerta)</h2>
-            <p className="text-legal">Control de cartulina, papel crepé, silicón y pinturas.</p>
-            <Link to="/colaborador">
-              <Button variant="secondary" fullWidth>
-                Ver Inventario
-              </Button>
-            </Link>
-          </article>
-        </section>
+                          <div className="flex items-center gap-2">
+                            {cot.estado ==='aceptado'? (
+                              <span className="px-3 py-1 rounded-full bg-[#e6f4ea] text-[#137333] text-xs font-bold">
+                                Aceptado (WhatsApp habilitado)
+                              </span>
+                            ) : cot.estado ==='rechazado'? (
+                              <span className="px-3 py-1 rounded-full bg-[#fce8e6] text-[#c5221f] text-xs font-bold">
+                                No aceptado
+                              </span>
+                            ) : (
+                              <span className="px-3 py-1 rounded-full bg-tertiary-fixed text-tertiary text-xs font-bold">
+                                Pendiente de revisión
+                              </span>
+                            )}
 
-        {/* 2. Secciones Reservadas para Fase 4: Centro de Agentes de IA y Tipo de Cambio BCCR */}
-        <section
-          style={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))',
-            gap: 'var(--space-md)',
-            marginBottom: 'var(--space-lg)'
-          }}
-        >
-          <article className="card-info">
-            <span className="badge-turquoise">Integración Fase 4</span>
-            <h2 style={{ marginTop: 'var(--space-xs)' }}>Centro de Agentes de IA</h2>
-            <p>
-              Espacio reservado para los 8 agentes asistentes del taller (cotizador artesanal, cálculo de insumos, recomendaciones de diseño y finanzas).
-            </p>
-            <p className="subtitle-emphasis" style={{ marginBottom: 0 }}>
-              Próximamente: Módulo de IA
-            </p>
-          </article>
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setAlertaEliminacion({
+                                  tipo:'cotizacion',
+                                  titulo:'¿Eliminar esta cotización / pedido?',
+                                  entidad: `Cotización / Pedido #${cot.id_pedido}`,
+                                  elemento: cot.titulo_pedido,
+                                  detalle: `Cliente: ${cot.cliente_nombre} (${cot.cliente_email}) • Entrega: ${cot.fecha_entrega}`,
+                                  advertencia:
+'Se eliminará este pedido de forma permanente y el cliente dejará de verlo en su historial. Esta acción no se puede deshacer.',
+                                  payload: {
+                                    id_pedido: cot.id_pedido,
+                                    titulo_pedido: cot.titulo_pedido
+                                  }
+                                })
+                              }
+                              className="text-xs text-[#c5221f] hover:underline font-bold cursor-pointer ml-2"
+                            >
+                              Eliminar
+                            </button>
+                          </div>
+                        </div>
 
-          <article className="card">
-            <span className="badge-festive">Integración BCCR / APIs Externas</span>
-            <h2 style={{ marginTop: 'var(--space-xs)' }}>Tipo de Cambio BCCR</h2>
-            <p>
-              Sincronización diaria de compra y venta (CRC / USD) para cotizaciones y registro de facturas de gastos.
-            </p>
-            <p className="subtitle-emphasis" style={{ marginBottom: 0 }}>
-              Próximamente: Módulo de IA
-            </p>
-          </article>
-        </section>
+                        <h3 className="text-lg font-bold text-on-surface mb-1">{cot.titulo_pedido}</h3>
+                        <p className="text-sm text-on-surface-variant mb-3">{cot.descripcion}</p>
 
-        {/* 3. Tabla Limpia de Últimos Pedidos Personalizados */}
-        <section className="card" style={{ overflowX: 'auto' }}>
-          <h2 style={{ marginBottom: 'var(--space-sm)' }}>Últimos Pedidos y Cotizaciones</h2>
-          <table style={{ width: '100%', borderCollapse: 'collapse' }}>
-            <thead>
-              <tr>
-                <th style={tableHeaderStyle}>ID</th>
-                <th style={tableHeaderStyle}>Cliente</th>
-                <th style={tableHeaderStyle}>Entrega Comprometida</th>
-                <th style={tableHeaderStyle}>Estado</th>
-                <th style={tableHeaderStyle}>Método de Pago</th>
-              </tr>
-            </thead>
-            <tbody>
-              {pedidos.length === 0 ? (
-                <tr>
-                  <td colSpan="5" style={{ ...tableCellStyle, textAlign: 'center' }}>
-                    No hay pedidos registrados o conecta el servidor backend para visualizarlos.
-                  </td>
-                </tr>
-              ) : (
-                pedidos.map((p) => (
-                  <tr key={p.id_pedido}>
-                    <td style={tableCellStyle}>#{p.id_pedido}</td>
-                    <td style={tableCellStyle}>{p.cliente?.nombre_completo || `Usuario #${p.id_usuario}`}</td>
-                    <td style={tableCellStyle}>{p.fecha_entrega_comprometida}</td>
-                    <td style={tableCellStyle}>
-                      <span className="badge-turquoise">{p.estado_legible || p.estado_pedido}</span>
-                    </td>
-                    <td style={tableCellStyle}>{p.metodo_pago}</td>
-                  </tr>
-                ))
-              )}
-            </tbody>
-          </table>
-        </section>
+                        {Array.isArray(cot.fotos_referencia) && cot.fotos_referencia.length > 0 && (
+                          <div className="mb-4">
+                            <span className="text-xs font-bold text-on-surface-variant block mb-1.5">
+                              Fotos de referencia adjuntadas:
+                            </span>
+                            <div className="flex flex-wrap gap-3">
+                              {cot.fotos_referencia.map((foto, i) => (
+                                <img
+                                  key={i}
+                                  src={foto}
+                                  alt="Referencia subida por cliente"
+                                  className="w-28 h-28 rounded-xl object-cover border border-outline-variant shadow-sm"
+                                />
+                              ))}
+                            </div>
+                          </div>
+                        )}
+
+                        <div className="p-4 rounded-xl bg-surface-container-low border border-outline-variant/60 space-y-3">
+                          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                            <div>
+                              <label className="block text-xs font-bold text-on-surface mb-1">
+                                Precio cotizado (₡)
+                              </label>
+                              <input
+                                type="number"
+                                min="0"
+                                placeholder="Ej. 18500"
+                                value={
+                                  montosCotizados[cot.id_pedido]!== undefined
+                                   ? montosCotizados[cot.id_pedido]
+                                    : cot.presupuesto_estimado_crc ||''
+                                }
+                                onChange={(e) =>
+                                  setMontosCotizados((prev) => ({
+                                   ...prev,
+                                    [cot.id_pedido]: e.target.value
+                                  }))
+                                }
+                                className="w-full px-3 py-2 rounded-lg border border-outline-variant bg-white text-xs"
+                              />
+                            </div>
+
+                            <div className="sm:col-span-2">
+                              <label className="block text-xs font-bold text-on-surface mb-1">
+                                Nota o aviso para el usuario
+                              </label>
+                              <input
+                                type="text"
+                                placeholder="Mensaje visible para el cliente..."
+                                value={
+                                  notasRespuesta[cot.id_pedido]!== undefined
+                                   ? notasRespuesta[cot.id_pedido]
+                                    : cot.respuesta_admin ||''
+                                }
+                                onChange={(e) =>
+                                  setNotasRespuesta((prev) => ({
+                                   ...prev,
+                                    [cot.id_pedido]: e.target.value
+                                  }))
+                                }
+                                className="w-full px-3 py-2 rounded-lg border border-outline-variant bg-white text-xs"
+                              />
+                            </div>
+                          </div>
+
+                          <div className="flex flex-wrap items-center gap-2.5 pt-1">
+                            {cot.estado_pedido ==='pendiente_adelanto' && (
+                              <>
+                                <button
+                                  type="button"
+                                  onClick={() => handleDecisionCotizacion(cot,'aceptado')}
+                                  className="px-5 py-2.5 rounded-full bg-[#137333] hover:bg-[#0f5c28] text-white text-xs font-bold shadow-sm flex items-center gap-1.5 cursor-pointer"
+                                >
+                                  <span className="material-symbols-outlined text-base">check_circle</span>
+                                  <span>Aceptar Pedido y Avisar para WhatsApp</span>
+                                </button>
+
+                                <button
+                                  type="button"
+                                  onClick={() => handleDecisionCotizacion(cot,'rechazado')}
+                                  className="px-4 py-2.5 rounded-full bg-[#c5221f] hover:bg-[#9e1b18] text-white text-xs font-bold shadow-sm flex items-center gap-1.5 cursor-pointer"
+                                >
+                                  <span className="material-symbols-outlined text-base">cancel</span>
+                                  <span>No Aceptar</span>
+                                </button>
+                              </>
+                            )}
+
+                            <button
+                              type="button"
+                              onClick={() =>
+                                onCobrarEnPos({
+                                 ...cot,
+                                  presupuesto_estimado_crc:
+                                    montosCotizados[cot.id_pedido]?? cot.presupuesto_estimado_crc
+                                })
+                              }
+                              className="px-4 py-2.5 rounded-full bg-secondary hover:bg-[#A3125B] text-white text-xs font-bold shadow-sm flex items-center gap-1.5 cursor-pointer"
+                            >
+                              <span className="material-symbols-outlined text-base">point_of_sale</span>
+                              <span>Cobrar en Caja / Emitir Ticket</span>
+                            </button>
+
+                            {cot.estado ==='aceptado' && whatsappE164 && (
+                              <a
+                                href={`https://wa.me/${whatsappE164}?text=${encodeURIComponent(
+                                  `¡Hola ${cot.cliente_nombre}! Te saluda Yuli de Creaciones Yuli. He aceptado tu pedido "${cot.titulo_pedido}" para el ${cot.fecha_entrega}.`
+                                )}`}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="px-4 py-2.5 rounded-full bg-primary text-on-primary text-xs font-bold flex items-center gap-1.5"
+                              >
+                                <span className="material-symbols-outlined text-base">chat</span>
+                                <span>Contactar cliente por WhatsApp</span>
+                              </a>
+                            )}
+                          </div>
+                        </div>
+                      </article>
+                    );
+                  })
+                )}
+              </section>
+            )}
+          />
+        )}
+
+        {/* APARTADO 2: PUBLICACIONES Y COMENTARIOS */}
+        {tabActiva ==='crud_publicaciones' && (
+          <div>
+            <FacebookSyncPanel onPublicacionesActualizadas={cargarPublicaciones} />
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+            <section className="lg:col-span-5 bg-surface-container-lowest rounded-2xl border border-outline-variant p-6 shadow-sm">
+              <h2 className="text-xl font-bold text-on-surface mb-1">
+                {editandoPubId
+                 ?'Editar Publicación'
+                  :'Publicar Nuevo Trabajo en la Galería'}
+              </h2>
+              <p className="text-xs text-on-surface-variant mb-4">
+                Comparte tus creaciones recientes para que los clientes puedan verlas y comentar.
+              </p>
+
+              <form onSubmit={handleGuardarPublicacion} className="space-y-3.5">
+                <div>
+                  <label className="block text-xs font-bold text-on-surface mb-1">
+                    Título de la publicación *
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    placeholder="Ej. Piñata 3D Unicornio Pastel & Topper"
+                    value={tituloPub}
+                    onChange={(e) => setTituloPub(e.target.value)}
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-outline-variant bg-surface text-xs"
+                  />
+                </div>
+
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-xs font-bold text-on-surface mb-1">
+                      Categoría *
+                    </label>
+                    <select
+                      value={categoriaPub}
+                      onChange={(e) => setCategoriaPub(e.target.value)}
+                      className="w-full px-3 py-2.5 rounded-xl border border-outline-variant bg-surface text-xs"
+                    >
+                      {CATEGORIAS_PEDIDO.map((c) => (
+                        <option key={c} value={c}>
+                          {c}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-bold text-on-surface mb-1">
+                      Precio referencia (₡)
+                    </label>
+                    <input
+                      type="number"
+                      min="0"
+                      placeholder="Ej. 16500"
+                      value={precioRefPub}
+                      onChange={(e) => setPrecioRefPub(e.target.value)}
+                      className="w-full px-3 py-2.5 rounded-xl border border-outline-variant bg-surface text-xs"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-bold text-on-surface mb-1">
+                    Cliente o evento de referencia
+                  </label>
+                  <input
+                    type="text"
+                    placeholder="Ej. Pedido entregado para fiesta de Sofía"
+                    value={clienteRefPub}
+                    onChange={(e) => setClienteRefPub(e.target.value)}
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-outline-variant bg-surface text-xs"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-bold text-on-surface mb-1">
+                    Fotografía (JPEG/PNG/WebP máx. 2 MB o URL HTTPS)
+                  </label>
+                  <input
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp"
+                    onChange={handleSubirImagenPublicacion}
+                    className="w-full text-xs mb-2"
+                  />
+                  <input
+                    type="url"
+                    placeholder="O pega una URL de imagen https://..."
+                    value={imagenPub}
+                    onChange={(e) => setImagenPub(e.target.value)}
+                    className="w-full px-3.5 py-2 rounded-xl border border-outline-variant bg-surface text-xs"
+                  />
+                  {imagenPub && (
+                    <img
+                      src={imagenPub}
+                      alt="Vista previa"
+                      className="mt-2 h-28 w-full object-cover rounded-xl border border-outline-variant"
+                    />
+                  )}
+                </div>
+
+                <div>
+                  <label className="block text-xs font-bold text-on-surface mb-1">
+                    Descripción del trabajo realizado *
+                  </label>
+                  <textarea
+                    rows="3"
+                    required
+                    placeholder="Describe materiales, medidas y detalles..."
+                    value={descripcionPub}
+                    onChange={(e) => setDescripcionPub(e.target.value)}
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-outline-variant bg-surface text-xs"
+                  />
+                </div>
+
+                <div className="flex gap-2 pt-1">
+                  <button
+                    type="submit"
+                    className="flex-1 py-2.5 px-4 rounded-full bg-secondary text-on-secondary font-bold text-xs shadow-sm cursor-pointer"
+                  >
+                    {editandoPubId?'Guardar Cambios' :'Publicar en el Muro'}
+                  </button>
+                  {editandoPubId && (
+                    <button
+                      type="button"
+                      onClick={cancelarEdicionPublicacion}
+                      className="py-2.5 px-4 rounded-full border border-outline-variant text-xs font-bold cursor-pointer"
+                    >
+                      Cancelar
+                    </button>
+                  )}
+                </div>
+              </form>
+            </section>
+
+            <section className="lg:col-span-7 space-y-5">
+              {publicaciones.map((pub) => (
+                <article
+                  key={pub.id}
+                  className="bg-surface-container-lowest rounded-2xl border border-outline-variant p-5 shadow-sm"
+                >
+                  <div className="flex items-start justify-between gap-3 mb-3">
+                    <div className="flex items-center gap-3">
+                      <img
+                        src={pub.imagen}
+                        alt={pub.titulo}
+                        loading="lazy"
+                        className="w-16 h-16 rounded-xl object-cover border border-outline-variant flex-shrink-0"
+                      />
+                      <div>
+                        <span className="px-2.5 py-0.5 rounded-full bg-primary-fixed text-primary text-[11px] font-bold">
+                          {pub.categoria}
+                        </span>
+                        <h3 className="text-base font-bold text-on-surface mt-1 mb-0">
+                          {pub.titulo}
+                        </h3>
+                        <span className="text-xs text-on-surface-variant">
+                          {pub.cliente_referencia} • ₡
+                          {Number(pub.precio_referencia_crc || 0).toLocaleString('es-CR')}
+                        </span>
+                      </div>
+                    </div>
+
+                    <div className="flex items-center gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => iniciarEdicionPublicacion(pub)}
+                        className="px-3 py-1.5 rounded-full bg-primary-fixed text-primary text-xs font-bold hover:bg-primary hover:text-white transition-colors cursor-pointer"
+                      >
+                        Editar
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setAlertaEliminacion({
+                            tipo:'publicacion',
+                            titulo:'¿Eliminar esta publicación del muro?',
+                            entidad: `Publicación • ${pub.categoria}`,
+                            elemento: pub.titulo,
+                            detalle: `${pub.cliente_referencia ||'Trabajo del taller'} • ${pub.comentarios.length} comentario(s) asociado(s)`,
+                            advertencia:
+'Al eliminar esta publicación también se borrarán permanentemente todos sus comentarios. Esta acción no se puede deshacer.',
+                            payload: {
+                              id: pub.id,
+                              titulo: pub.titulo
+                            }
+                          })
+                        }
+                        className="px-3 py-1.5 rounded-full bg-[#fce8e6] text-[#c5221f] text-xs font-bold hover:bg-[#c5221f] hover:text-white transition-colors cursor-pointer"
+                      >
+                        Eliminar
+                      </button>
+                    </div>
+                  </div>
+
+                  <p className="text-xs text-on-surface-variant mb-4">{pub.descripcion}</p>
+
+                  <div className="p-3.5 rounded-xl bg-surface-container-low border border-outline-variant/60">
+                    <strong className="text-xs text-on-surface block mb-2">
+                      Comentarios en esta publicación ({pub.comentarios.length}):
+                    </strong>
+
+                    {pub.comentarios.length === 0? (
+                      <p className="text-xs text-on-surface-variant italic mb-0">
+                        Sin comentarios todavía.
+                      </p>
+                    ) : (
+                      <div className="space-y-2">
+                        {pub.comentarios.map((com) => (
+                          <div
+                            key={com.id}
+                            className="p-2.5 rounded-lg bg-white border border-outline-variant/50 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs"
+                          >
+                            {editandoComId === com.id? (
+                              <div className="flex-1 flex items-center gap-2">
+                                <input
+                                  type="text"
+                                  value={textoComEditado}
+                                  onChange={(e) => setTextoComEditado(e.target.value)}
+                                  className="flex-1 px-2.5 py-1 rounded border border-primary text-xs"
+                                />
+                                <button
+                                  type="button"
+                                  onClick={async () => {
+                                    await editarComentario(pub.id, com.id, textoComEditado);
+                                    setEditandoComId(null);
+                                  }}
+                                  className="px-2.5 py-1 rounded bg-primary text-white font-bold cursor-pointer"
+                                >
+                                  Guardar
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => setEditandoComId(null)}
+                                  className="px-2 py-1 rounded border text-xs cursor-pointer"
+                                >
+                                  Cancelar
+                                </button>
+                              </div>
+                            ) : (
+                              <>
+                                <div>
+                                  <strong className="text-primary">{com.autor}:</strong>{''}
+                                  <span>{com.texto}</span>
+                                </div>
+                                <div className="flex items-center gap-2 flex-shrink-0">
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      setEditandoComId(com.id);
+                                      setTextoComEditado(com.texto);
+                                    }}
+                                    className="text-primary font-bold hover:underline cursor-pointer"
+                                  >
+                                    Editar
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() =>
+                                      setAlertaEliminacion({
+                                        tipo:'comentario',
+                                        titulo:'¿Eliminar este comentario?',
+                                        entidad: `Comentario de ${com.autor}`,
+                                        elemento: `"${com.texto}"`,
+                                        detalle: `En la publicación: ${pub.titulo}`,
+                                        advertencia:
+'Este comentario se borrará de forma permanente y no podrá recuperarse.',
+                                        payload: {
+                                          idPublicacion: pub.id,
+                                          idComentario: com.id,
+                                          autor: com.autor
+                                        }
+                                      })
+                                    }
+                                    className="text-[#c5221f] font-bold hover:underline cursor-pointer"
+                                  >
+                                    Eliminar
+                                  </button>
+                                </div>
+                              </>
+                            )}
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                </article>
+              ))}
+            </section>
+          </div>
+          </div>
+        )}
+
+        {/* APARTADO 3: MATERIALES E INVENTARIO */}
+        {tabActiva ==='materiales' && <MaterialsManager />}
+
+        {/* APARTADO 4: ASISTENTE IA PERSONAL (VÍA services/aiService.js) */}
+        {tabActiva ==='asistente_ia' && (
+          <section className="max-w-4xl mx-auto bg-surface-container-lowest rounded-2xl border border-outline-variant p-6 sm:p-8 shadow-sm">
+            <div className="flex items-center gap-3 mb-4">
+              <div className="w-12 h-12 rounded-2xl bg-primary text-on-primary flex items-center justify-center shadow-sm">
+                <span className="material-symbols-outlined text-2xl">smart_toy</span>
+              </div>
+              <div>
+                <span className="text-xs font-bold uppercase text-secondary">
+                  Asistente Virtual del Taller
+                </span>
+                <h2 className="text-2xl font-bold text-on-surface mb-0">
+                  Asistente IA Personal — Creaciones Yuli
+                </h2>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap gap-2 mb-5">
+              <button
+                type="button"
+                onClick={(e) =>
+                  handleConsultarIA(e,'Calcular costo y precio de una Piñata 3D personalizada')
+                }
+                className="px-3.5 py-1.5 rounded-full bg-primary-fixed text-primary text-xs font-bold hover:bg-primary hover:text-white transition-colors cursor-pointer"
+              >
+                Calcular cotización de Piñata 3D
+              </button>
+              <button
+                type="button"
+                onClick={(e) =>
+                  handleConsultarIA(e,'Redactar texto para nueva publicación del muro')
+                }
+                className="px-3.5 py-1.5 rounded-full bg-secondary-fixed text-secondary text-xs font-bold hover:bg-secondary hover:text-white transition-colors cursor-pointer"
+              >
+                Redactar texto para publicación
+              </button>
+              <button
+                type="button"
+                onClick={(e) =>
+                  handleConsultarIA(e,'Resumen de mis pedidos pendientes en agenda')
+                }
+                className="px-3.5 py-1.5 rounded-full bg-tertiary-fixed text-tertiary text-xs font-bold hover:bg-tertiary hover:text-white transition-colors cursor-pointer"
+              >
+                Analizar pedidos pendientes
+              </button>
+            </div>
+
+            <div className="bg-surface-container-low rounded-2xl border border-outline-variant/60 p-4 h-80 overflow-y-auto space-y-3 mb-4">
+              {historialIA.map((msg, idx) => (
+                <div
+                  key={idx}
+                  className={`p-3.5 rounded-2xl text-xs sm:text-sm whitespace-pre-line ${
+                    msg.emisor ==='ia'
+                     ?'bg-white border border-outline-variant text-on-surface mr-8'
+                      :'bg-primary text-on-primary ml-8'
+                  }`}
+                >
+                  <strong className="block text-[11px] uppercase opacity-75 mb-1">
+                    {msg.emisor ==='ia'?'Asistente IA Yuli' :'Tú (Dueña)'}
+                  </strong>
+                  {msg.texto}
+                </div>
+              ))}
+            </div>
+
+            <form onSubmit={(e) => handleConsultarIA(e)} className="flex gap-2">
+              <input
+                type="text"
+                placeholder="Pregúntale a tu asistente sobre costos, materiales o borradores..."
+                value={consultaIA}
+                onChange={(e) => setConsultaIA(e.target.value)}
+                className="flex-1 px-4 py-3 rounded-full border border-outline-variant bg-surface text-sm focus:outline-none focus:border-primary"
+              />
+              <button
+                type="submit"
+                className="px-6 py-3 rounded-full bg-secondary text-on-secondary font-bold text-sm shadow-sm hover:bg-[#A3125B] cursor-pointer flex items-center gap-1.5"
+              >
+                <span className="material-symbols-outlined text-base">auto_awesome</span>
+                <span>Consultar IA</span>
+              </button>
+            </form>
+          </section>
+        )}
       </main>
 
       <Footer />
+
+      <ConfirmDeleteModal
+        abierto={Boolean(alertaEliminacion)}
+        titulo={alertaEliminacion?.titulo}
+        entidad={alertaEliminacion?.entidad}
+        elemento={alertaEliminacion?.elemento}
+        detalle={alertaEliminacion?.detalle}
+        advertencia={alertaEliminacion?.advertencia}
+        eliminando={eliminandoRegistro}
+        onCancelar={() => setAlertaEliminacion(null)}
+        onConfirmar={confirmarEliminacionAdmin}
+      />
     </div>
   );
 }

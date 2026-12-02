@@ -17,9 +17,26 @@ export const Cotizacion = sequelize.define(
       type: DataTypes.INTEGER,
       allowNull: true
     },
+    categoria_texto: {
+      type: DataTypes.STRING(80),
+      allowNull: true
+    },
+    titulo_pedido: {
+      type: DataTypes.STRING(160),
+      allowNull: true
+    },
     especificaciones_personalizadas: {
       type: DataTypes.TEXT,
       allowNull: false
+    },
+    fotos_referencia: {
+      type: DataTypes.JSONB,
+      allowNull: false,
+      defaultValue: []
+    },
+    respuesta_admin: {
+      type: DataTypes.TEXT,
+      allowNull: true
     },
     fecha_evento: {
       type: DataTypes.DATEONLY,
@@ -30,9 +47,12 @@ export const Cotizacion = sequelize.define(
       allowNull: true
     },
     estado: {
-      type: DataTypes.ENUM('pendiente', 'enviada', 'aprobada', 'rechazada', 'vencida'),
+      type: DataTypes.STRING(30),
       allowNull: false,
-      defaultValue: 'pendiente'
+      defaultValue: 'pendiente',
+      validate: {
+        isIn: [['pendiente', 'enviada', 'aprobada', 'rechazada', 'vencida']]
+      }
     }
   },
   {

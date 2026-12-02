@@ -10,19 +10,32 @@ export const authJWT = (req, res, next) => {
     });
   }
 
+  if (!process.env.JWT_SECRET) {
+    return res.status(500).json({
+      ok: false,
+      mensaje: 'Configuración de autenticación incompleta en el servidor.'
+    });
+  }
+
   const token = authHeader.split(' ')[1];
 
   try {
     const decoded = jwt.verify(token, process.env.JWT_SECRET);
 
-    // Se inyecta únicamente id_usuario y rol según la política de seguridad
+    if (!decoded?.id_usuario || !decoded?.rol) {
+      return res.status(401).json({
+        ok: false,
+        mensaje: 'Token malformado o incompleto. Inicie sesión nuevamente.'
+      });
+    }
+
     req.usuario = {
-      id_usuario: decoded.id_usuario,
+      id_usuario: Number(decoded.id_usuario),
       rol: decoded.rol
     };
 
     next();
-  } catch (error) {
+  } catch {
     return res.status(401).json({
       ok: false,
       mensaje: 'Token inválido o expirado. Inicie sesión nuevamente.'

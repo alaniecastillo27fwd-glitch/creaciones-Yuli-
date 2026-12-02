@@ -63,7 +63,7 @@ export default function FeedbackBanner({
             fontSize: '1rem'
           }}
         >
-          ✕
+          X
         </button>
       )}
     </div>

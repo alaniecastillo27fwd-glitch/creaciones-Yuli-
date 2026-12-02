@@ -7,8 +7,20 @@ import {
   Usuario
 } from '../models/index.js';
 
-// Normaliza etiqueta legible para el cliente cuando el pedido recién solicita cotización
+// Matriz explícita de transiciones permitidas para pedidos
+const TRANSICIONES_VALIDAS = {
+  pendiente_adelanto: ['en_produccion', 'cancelado'],
+  en_produccion: ['listo_entrega', 'cancelado'],
+  listo_entrega: ['entregado', 'cancelado'],
+  entregado: [],
+  cancelado: []
+};
+
 const formatearEstadoLegible = (pedidoJson) => {
+  if (pedidoJson.estado_pedido === 'cancelado') {
+    return { ...pedidoJson, estado_legible: 'Cancelado / No aceptado' };
+  }
+
   const cotizacionPendiente =
     pedidoJson.cotizacion && pedidoJson.cotizacion.estado === 'pendiente';
 
@@ -28,9 +40,13 @@ export const crearPedidoPersonalizado = async (req, res, next) => {
     const id_usuario = req.usuario.id_usuario;
     const {
       id_producto = null,
+      categoria = 'Piñata',
+      titulo_pedido = '',
       tematica = '',
       especificaciones = '',
       especificaciones_personalizadas,
+      fotos_referencia = [],
+      presupuesto_estimado_crc = null,
       fecha_deseada,
       fecha_entrega_comprometida,
       metodo_pago = 'sinpe_movil',
@@ -45,14 +61,26 @@ export const crearPedidoPersonalizado = async (req, res, next) => {
 
     const fechaObjetivo = fecha_entrega_comprometida || fecha_deseada;
 
-    // 1. Registrar la solicitud de cotización personalizada asociada (estado inicial: pendiente)
+    const fotosLimpias = Array.isArray(fotos_referencia)
+      ? fotos_referencia
+          .filter((f) => typeof f === 'string' && (f.startsWith('data:image/') || f.startsWith('https://')))
+          .slice(0, 4)
+      : [];
+
+    // 1. Registrar la solicitud de cotización personalizada asociada
     const nuevaCotizacion = await Cotizacion.create(
       {
         id_usuario,
         id_producto: id_producto ? Number(id_producto) : null,
+        categoria_texto: String(categoria || 'Piñata').trim().slice(0, 80),
+        titulo_pedido: String(titulo_pedido || tematica || 'Pedido Personalizado').trim().slice(0, 160),
         especificaciones_personalizadas: textoEspecificaciones,
+        fotos_referencia: fotosLimpias,
         fecha_evento: fechaObjetivo,
-        monto_estimado_crc: null,
+        monto_estimado_crc:
+          presupuesto_estimado_crc !== null && presupuesto_estimado_crc !== ''
+            ? Number(presupuesto_estimado_crc)
+            : null,
         estado: 'pendiente'
       },
       { transaction }
@@ -71,23 +99,33 @@ export const crearPedidoPersonalizado = async (req, res, next) => {
       { transaction }
     );
 
-    // 3. Si el cliente envió líneas de detalle de productos de referencia, insertarlas en 3FN
+    // 3. Si incluye líneas de detalle, calcular el precio SIEMPRE desde la tabla productos (nunca desde el cliente)
     if (Array.isArray(detalles) && detalles.length > 0) {
       for (const item of detalles) {
-        const productoRef = await Producto.findByPk(item.id_producto, { transaction });
-        const precioHistorico =
-          item.precio_unitario_crc !== undefined
-            ? Number(item.precio_unitario_crc)
-            : productoRef
-              ? Number(productoRef.precio_base_crc)
-              : 0;
+        const productoRef = await Producto.findByPk(Number(item.id_producto), { transaction });
+        if (!productoRef || !productoRef.disponible) {
+          await transaction.rollback();
+          return res.status(404).json({
+            ok: false,
+            mensaje: `El producto #${item.id_producto} no existe o no está disponible.`
+          });
+        }
+
+        const cantidadValida = Number(item.cantidad) || 1;
+        if (!Number.isInteger(cantidadValida) || cantidadValida <= 0) {
+          await transaction.rollback();
+          return res.status(400).json({
+            ok: false,
+            mensaje: 'La cantidad de cada ítem debe ser un entero positivo.'
+          });
+        }
 
         await DetallePedido.create(
           {
             id_pedido: nuevoPedido.id_pedido,
-            id_producto: Number(item.id_producto),
-            cantidad: Number(item.cantidad) || 1,
-            precio_unitario_crc: precioHistorico,
+            id_producto: productoRef.id_producto,
+            cantidad: cantidadValida,
+            precio_unitario_crc: Number(productoRef.precio_base_crc),
             nota_personalizacion: item.nota_personalizacion || textoEspecificaciones.slice(0, 255)
           },
           { transaction }
@@ -104,7 +142,10 @@ export const crearPedidoPersonalizado = async (req, res, next) => {
         id_pedido: nuevoPedido.id_pedido,
         id_cotizacion: nuevaCotizacion.id_cotizacion,
         id_usuario,
+        categoria: nuevaCotizacion.categoria_texto,
+        titulo_pedido: nuevaCotizacion.titulo_pedido,
         especificaciones_personalizadas: textoEspecificaciones,
+        fotos_referencia: fotosLimpias,
         fecha_entrega_comprometida: fechaObjetivo,
         estado: 'Pendiente de cotización',
         estado_pedido: nuevoPedido.estado_pedido
@@ -116,7 +157,7 @@ export const crearPedidoPersonalizado = async (req, res, next) => {
   }
 };
 
-// GET /api/pedidos -> Cliente ve solo los suyos; Administrador y Colaborador ven todos
+// GET /api/pedidos -> Cliente ve solo los suyos; Administrador, Colaborador y Auditor ven todos
 export const listarPedidos = async (req, res, next) => {
   try {
     const { id_usuario, rol } = req.usuario;
@@ -135,7 +176,11 @@ export const listarPedidos = async (req, res, next) => {
           as: 'cotizacion',
           attributes: [
             'id_cotizacion',
+            'categoria_texto',
+            'titulo_pedido',
             'especificaciones_personalizadas',
+            'fotos_referencia',
+            'respuesta_admin',
             'fecha_evento',
             'monto_estimado_crc',
             'estado'
@@ -170,13 +215,82 @@ export const listarPedidos = async (req, res, next) => {
 
 // PATCH /api/pedidos/:id/estado -> Solo Administrador y Colaborador
 export const actualizarEstadoPedido = async (req, res, next) => {
+  const transaction = await sequelize.transaction();
+
   try {
     const { id } = req.params;
-    const { estado_pedido } = req.body;
+    const { estado_pedido, respuesta_admin, monto_estimado_crc } = req.body;
 
     const pedido = await Pedido.findByPk(id, {
-      include: [{ model: Cotizacion, as: 'cotizacion' }]
+      include: [{ model: Cotizacion, as: 'cotizacion' }],
+      transaction
     });
+
+    if (!pedido) {
+      await transaction.rollback();
+      return res.status(404).json({
+        ok: false,
+        mensaje: 'Pedido no encontrado.'
+      });
+    }
+
+    const estadoDestino =
+      estado_pedido === 'Pendiente de cotización' ? 'pendiente_adelanto' : estado_pedido;
+
+    const permitidos = TRANSICIONES_VALIDAS[pedido.estado_pedido] || [];
+    if (estadoDestino !== pedido.estado_pedido && !permitidos.includes(estadoDestino)) {
+      await transaction.rollback();
+      return res.status(400).json({
+        ok: false,
+        mensaje: `Transición de estado inválida: no se puede pasar de "${pedido.estado_pedido}" a "${estadoDestino}".`
+      });
+    }
+
+    await pedido.update({ estado_pedido: estadoDestino }, { transaction });
+
+    if (pedido.cotizacion) {
+      const cambiosCotizacion = {};
+      if (estadoDestino === 'en_produccion' || estadoDestino === 'listo_entrega' || estadoDestino === 'entregado') {
+        cambiosCotizacion.estado = 'aprobada';
+      } else if (estadoDestino === 'cancelado') {
+        cambiosCotizacion.estado = 'rechazada';
+      }
+
+      if (respuesta_admin !== undefined) {
+        cambiosCotizacion.respuesta_admin = String(respuesta_admin).trim();
+      }
+
+      if (monto_estimado_crc !== undefined && monto_estimado_crc !== null && monto_estimado_crc !== '') {
+        cambiosCotizacion.monto_estimado_crc = Number(monto_estimado_crc);
+      }
+
+      if (Object.keys(cambiosCotizacion).length > 0) {
+        await pedido.cotizacion.update(cambiosCotizacion, { transaction });
+      }
+    }
+
+    await transaction.commit();
+
+    return res.status(200).json({
+      ok: true,
+      mensaje: 'Estado del pedido actualizado correctamente.',
+      data: {
+        id_pedido: pedido.id_pedido,
+        estado_pedido: pedido.estado_pedido,
+        estado_cotizacion: pedido.cotizacion?.estado || null
+      }
+    });
+  } catch (error) {
+    await transaction.rollback();
+    next(error);
+  }
+};
+
+// DELETE /api/pedidos/:id -> Solo Administrador
+export const eliminarPedido = async (req, res, next) => {
+  try {
+    const { id } = req.params;
+    const pedido = await Pedido.findByPk(id);
 
     if (!pedido) {
       return res.status(404).json({
@@ -185,23 +299,12 @@ export const actualizarEstadoPedido = async (req, res, next) => {
       });
     }
 
-    const estadoNormalizado =
-      estado_pedido === 'Pendiente de cotización' ? 'pendiente_adelanto' : estado_pedido;
-
-    await pedido.update({ estado_pedido: estadoNormalizado });
-
-    if (pedido.cotizacion && estado_pedido === 'en_produccion') {
-      await pedido.cotizacion.update({ estado: 'aprobada' });
-    }
+    await pedido.destroy();
 
     return res.status(200).json({
       ok: true,
-      mensaje: 'Estado del pedido actualizado correctamente.',
-      data: {
-        id_pedido: pedido.id_pedido,
-        estado_pedido: pedido.estado_pedido,
-        estado_solicitado: estado_pedido
-      }
+      mensaje: 'Pedido eliminado.',
+      data: { id_pedido: Number(id) }
     });
   } catch (error) {
     next(error);

@@ -4,7 +4,7 @@ import { fileURLToPath } from 'url';
 
 dotenv.config({ path: fileURLToPath(new URL('../.env', import.meta.url)) });
 
-const dbDialect = process.env.DB_DIALECT || 'mysql';
+const dbDialect = process.env.DB_DIALECT || 'postgres';
 const defaultPort = dbDialect === 'postgres' ? 5432 : 3306;
 const defaultUser = dbDialect === 'postgres' ? 'postgres' : 'root';
 
@@ -13,7 +13,7 @@ export const sequelize = new Sequelize(
   process.env.DB_USER || defaultUser,
   process.env.DB_PASSWORD || '',
   {
-    host: process.env.DB_HOST || 'localhost',
+    host: process.env.DB_HOST || '127.0.0.1',
     port: Number(process.env.DB_PORT) || defaultPort,
     dialect: dbDialect,
     logging: false,
@@ -52,7 +52,6 @@ export const testConnection = async () => {
   }
 };
 
-// Permite ejecutar directamente: node config/database.js
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   testConnection().finally(() => sequelize.close());
 }

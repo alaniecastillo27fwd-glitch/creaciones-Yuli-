@@ -98,8 +98,15 @@ export const eliminarCategoriaLogico = async (req, res, next) => {
 export const listarProductos = async (req, res, next) => {
   try {
     const filtro = { disponible: true };
-    if (req.query.id_categoria) {
-      filtro.id_categoria = Number(req.query.id_categoria);
+    if (req.query.id_categoria !== undefined) {
+      const idCat = Number(req.query.id_categoria);
+      if (!Number.isInteger(idCat) || idCat <= 0) {
+        return res.status(400).json({
+          ok: false,
+          mensaje: 'El parámetro id_categoria debe ser un entero positivo válido.'
+        });
+      }
+      filtro.id_categoria = idCat;
     }
 
     const productos = await Producto.findAll({

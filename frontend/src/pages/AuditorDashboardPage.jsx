@@ -1,94 +1,154 @@
-import Navbar from '../components/Navbar';
-import Footer from '../components/Footer';
-
-const tableHeaderStyle = {
-  backgroundColor: 'var(--color-turquesa-profundo)',
-  color: 'var(--color-beige-crema)',
-  textAlign: 'left',
-  padding: '0.75rem 1rem'
-};
-
-const tableCellStyle = {
-  padding: '0.75rem 1rem',
-  borderBottom: '1px solid var(--color-beige-arena)'
-};
-
-const REGISTROS_CONSENTIMIENTO_MUESTRA = [
-  {
-    id_consentimiento: 1,
-    id_usuario: 1,
-    version_politica: 'v1.0-2026',
-    finalidad: 'gestion_pedidos',
-    aceptado: 'Sí (Activo)',
-    ip_hash: 'e3b0c442...7852b855'
-  },
-  {
-    id_consentimiento: 3,
-    id_usuario: 3,
-    version_politica: 'v1.0-2026',
-    finalidad: 'gestion_pedidos',
-    aceptado: 'Sí (Activo)',
-    ip_hash: '2c26b46b...6266e7ae'
-  }
-];
+import { useEffect, useState } from'react';
+import Navbar from'../components/Navbar';
+import BuntingGarland from'../components/BuntingGarland';
+import Footer from'../components/Footer';
+import FeedbackBanner from'../components/FeedbackBanner';
+import api from'../services/api';
 
 export default function AuditorDashboardPage() {
-  return (
-    <div style={{ display: 'flex', flexDirection: 'column', minHeight: '100vh' }}>
-      <Navbar />
+  const [consentimientos, setConsentimientos] = useState([]);
+  const [solicitudes, setSolicitudes] = useState([]);
+  const [bitacoraIA, setBitacoraIA] = useState([]);
+  const [cargando, setCargando] = useState(true);
+  const [error, setError] = useState(null);
 
-      <main className="container" style={{ flex: 1, padding: 'var(--space-lg) var(--space-md)' }}>
-        <header style={{ marginBottom: 'var(--space-md)' }}>
-          <span className="badge-turquoise" style={{ marginBottom: 'var(--space-xs)' }}>
+  useEffect(() => {
+    api
+     .get('/auth/audit')
+     .then((res) => {
+        const d = res.data?.data || {};
+        setConsentimientos(d.consentimientos || []);
+        setSolicitudes(d.solicitudes_eliminacion || []);
+        setBitacoraIA(d.bitacora_agentes_ia || []);
+      })
+     .catch((err) => {
+        setError(
+          err.response?.data?.mensaje ||
+'No se pudo cargar la información de auditoría en este momento.'
+        );
+      })
+     .finally(() => setCargando(false));
+  }, []);
+
+  return (
+    <div className="flex flex-col min-h-screen bg-surface">
+      <Navbar />
+      <BuntingGarland mensaje="Panel de Auditoría Solo Lectura • Cumplimiento Ley N.º 8968 CR" />
+
+      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-8 py-8 space-y-6">
+        <header>
+          <span className="inline-block px-3 py-1 rounded-full bg-primary-fixed text-primary text-xs font-bold mb-2">
             Modo Estrictamente de Solo Lectura
           </span>
-          <h1>Panel de Auditoría y Gobernanza (Ley N.º 8968 CR)</h1>
-          <p>
-            Consulta de trazabilidad de consentimientos informados, solicitudes de eliminación ARCO y bitácora anonimizada de agentes de IA.
+          <h1 className="font-display text-3xl text-on-surface mb-1">
+            Panel de Auditoría y Gobernanza (Ley N.º 8968 CR)
+          </h1>
+          <p className="text-sm text-on-surface-variant mb-0">
+            Consulta en tiempo real de consentimientos informados, solicitudes de privacidad y registro de actividad del asistente.
           </p>
         </header>
 
-        {/* 1. Tabla de Consentimientos Legales (Solo lectura, sin botones de acción) */}
-        <section className="card" style={{ marginBottom: 'var(--space-lg)', overflowX: 'auto' }}>
-          <h2 style={{ marginBottom: 'var(--space-sm)' }}>
-            Registro de Consentimientos Legales (`consentimientos_legales`)
-          </h2>
-          <table style={{ width: '100%', borderCollapse: 'collapse' }}>
-            <thead>
-              <tr>
-                <th style={tableHeaderStyle}>ID Registro</th>
-                <th style={tableHeaderStyle}>ID Usuario</th>
-                <th style={tableHeaderStyle}>Versión Política</th>
-                <th style={tableHeaderStyle}>Finalidad Autorizada</th>
-                <th style={tableHeaderStyle}>Estado</th>
-                <th style={tableHeaderStyle}>Huella SHA-256 (IP)</th>
-              </tr>
-            </thead>
-            <tbody>
-              {REGISTROS_CONSENTIMIENTO_MUESTRA.map((reg) => (
-                <tr key={reg.id_consentimiento}>
-                  <td style={tableCellStyle}>#{reg.id_consentimiento}</td>
-                  <td style={tableCellStyle}>Usuario #{reg.id_usuario}</td>
-                  <td style={tableCellStyle}>{reg.version_politica}</td>
-                  <td style={tableCellStyle}>{reg.finalidad}</td>
-                  <td style={tableCellStyle}>{reg.aceptado}</td>
-                  <td style={tableCellStyle}>
-                    <code>{reg.ip_hash}</code>
-                  </td>
+        {error && <FeedbackBanner tipo="error" titulo="Error al consultar auditoría" mensaje={error} />}
+
+        {/* 1. Consentimientos Legales desde PostgreSQL */}
+        <section className="bg-surface-container-lowest rounded-2xl border border-outline-variant overflow-hidden shadow-sm">
+          <div className="p-5 border-b border-outline-variant/60">
+            <h2 className="text-lg font-bold text-primary mb-0">
+              Consentimientos Legales ({consentimientos.length})
+            </h2>
+          </div>
+          <div className="overflow-x-auto">
+            <table className="w-full border-collapse text-left text-sm">
+              <thead>
+                <tr className="bg-primary-container text-on-primary-container text-xs uppercase">
+                  <th className="py-3 px-4">ID</th>
+                  <th className="py-3 px-4">Usuario</th>
+                  <th className="py-3 px-4">Versión</th>
+                  <th className="py-3 px-4">Finalidad</th>
+                  <th className="py-3 px-4">Aceptado</th>
+                  <th className="py-3 px-4">Código de Verificación</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody className="divide-y divide-outline-variant/50">
+                {cargando? (
+                  <tr>
+                    <td colSpan="6" className="py-6 text-center text-on-surface-variant">
+                      Cargando registros...
+                    </td>
+                  </tr>
+                ) : consentimientos.length === 0? (
+                  <tr>
+                    <td colSpan="6" className="py-6 text-center text-on-surface-variant">
+                      Sin registros de consentimiento.
+                    </td>
+                  </tr>
+                ) : (
+                  consentimientos.map((reg) => (
+                    <tr key={reg.id_consentimiento}>
+                      <td className="py-3 px-4">#{reg.id_consentimiento}</td>
+                      <td className="py-3 px-4">Usuario #{reg.id_usuario}</td>
+                      <td className="py-3 px-4">{reg.version_politica}</td>
+                      <td className="py-3 px-4">{reg.finalidad_tratamiento}</td>
+                      <td className="py-3 px-4">{reg.aceptado?'Sí' :'Revocado'}</td>
+                      <td className="py-3 px-4 text-xs">
+                        <code>{String(reg.ip_hash_auditoria ||'').slice(0, 16)}...</code>
+                      </td>
+                    </tr>
+                  ))
+                )}
+              </tbody>
+            </table>
+          </div>
         </section>
 
-        {/* 2. Bitácora Anonimizada de Agentes de IA (Solo lectura) */}
-        <section className="card-info">
-          <h2>Bitácora de Ejecución de Agentes de IA (`bitacora_agentes_ia`)</h2>
-          <p>
-            Auditoría técnica de tokens consumidos, latencia en milisegundos y hashes SHA-256 de contexto sin almacenamiento de datos personales sensibles (PII).
-          </p>
-          <p className="subtitle-emphasis" style={{ marginBottom: 0 }}>
-            Próximamente: Módulo de IA
+        {/* 2. Solicitudes ARCO de Eliminación */}
+        <section className="bg-surface-container-lowest rounded-2xl border border-outline-variant overflow-hidden shadow-sm">
+          <div className="p-5 border-b border-outline-variant/60">
+            <h2 className="text-lg font-bold text-primary mb-0">
+              Solicitudes de Eliminación ARCO ({solicitudes.length})
+            </h2>
+          </div>
+          <div className="overflow-x-auto">
+            <table className="w-full border-collapse text-left text-sm">
+              <thead>
+                <tr className="bg-primary-container text-on-primary-container text-xs uppercase">
+                  <th className="py-3 px-4">ID</th>
+                  <th className="py-3 px-4">Usuario</th>
+                  <th className="py-3 px-4">Estado</th>
+                  <th className="py-3 px-4">Motivo</th>
+                  <th className="py-3 px-4">Fecha Solicitud</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-outline-variant/50">
+                {solicitudes.length === 0? (
+                  <tr>
+                    <td colSpan="5" className="py-6 text-center text-on-surface-variant">
+                      No hay solicitudes de eliminación registradas.
+                    </td>
+                  </tr>
+                ) : (
+                  solicitudes.map((s) => (
+                    <tr key={s.id_solicitud}>
+                      <td className="py-3 px-4">#{s.id_solicitud}</td>
+                      <td className="py-3 px-4">Usuario #{s.id_usuario}</td>
+                      <td className="py-3 px-4">{s.estado_solicitud}</td>
+                      <td className="py-3 px-4">{s.motivo_solicitud ||'Sin motivo'}</td>
+                      <td className="py-3 px-4">{String(s.created_at ||'').slice(0, 10)}</td>
+                    </tr>
+                  ))
+                )}
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        {/* 3. Bitácora Anonimizada de Agentes de IA */}
+        <section className="bg-primary-fixed/50 rounded-2xl border border-primary/30 p-5">
+          <h2 className="text-lg font-bold text-primary mb-1">
+            Registro de Actividad del Asistente ({bitacoraIA.length} eventos)
+          </h2>
+          <p className="text-sm text-on-surface-variant mb-0">
+            Historial protegido y anónimo de consultas procesadas sin almacenar datos personales sensibles.
           </p>
         </section>
       </main>

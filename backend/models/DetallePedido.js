@@ -18,12 +18,14 @@ export const DetallePedido = sequelize.define(
       allowNull: false
     },
     cantidad: {
-      type: DataTypes.SMALLINT.UNSIGNED,
-      allowNull: false
+      type: DataTypes.SMALLINT,
+      allowNull: false,
+      validate: { min: 1 }
     },
     precio_unitario_crc: {
       type: DataTypes.DECIMAL(10, 2),
-      allowNull: false
+      allowNull: false,
+      validate: { min: 0 }
     },
     nota_personalizacion: {
       type: DataTypes.STRING(255),

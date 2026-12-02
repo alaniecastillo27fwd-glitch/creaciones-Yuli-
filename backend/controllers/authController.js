@@ -6,15 +6,18 @@ import {
   Usuario,
   Rol,
   UsuarioRol,
-  ConsentimientoLegal
+  ConsentimientoLegal,
+  SolicitudEliminacion,
+  BitacoraAgenteIA
 } from '../models/index.js';
 
 const SALT_ROUNDS = 10;
 
-// Genera hash SHA-256 de la IP para trazabilidad legal sin exponer el dato en texto plano
+// Genera huella criptográfica HMAC-SHA256 con secreto del servidor (no reversible)
 const hashClientIp = (req) => {
-  const rawIp = req.ip || req.headers['x-forwarded-for'] || '127.0.0.1';
-  return crypto.createHash('sha256').update(String(rawIp)).digest('hex');
+  const secret = process.env.IP_AUDIT_SECRET || process.env.JWT_SECRET || 'creaciones_yuli_audit';
+  const rawIp = req.ip || '127.0.0.1';
+  return crypto.createHmac('sha256', secret).update(String(rawIp)).digest('hex');
 };
 
 export const register = async (req, res, next) => {
@@ -40,16 +43,27 @@ export const register = async (req, res, next) => {
 
     if (usuarioExistente) {
       await transaction.rollback();
-      return res.status(400).json({
+      return res.status(409).json({
         ok: false,
-        mensaje: 'El correo electrónico ya está registrado.'
+        mensaje: 'No fue posible completar el registro con ese correo electrónico.'
       });
     }
 
-    // 1. Encriptar contraseña con bcrypt (10 rondas)
+    const rolCliente = await Rol.findOne({
+      where: { nombre: 'Cliente' },
+      transaction
+    });
+
+    if (!rolCliente) {
+      await transaction.rollback();
+      return res.status(500).json({
+        ok: false,
+        mensaje: 'El catálogo base de roles no está inicializado en la base de datos.'
+      });
+    }
+
     const password_hash = await bcrypt.hash(password, SALT_ROUNDS);
 
-    // 2. Crear usuario
     const nuevoUsuario = await Usuario.create(
       {
         nombre_completo: nombre_completo.trim(),
@@ -61,23 +75,14 @@ export const register = async (req, res, next) => {
       { transaction }
     );
 
-    // 3. Asignar rol 'Cliente' por defecto en registro público
-    const rolCliente = await Rol.findOne({
-      where: { nombre: 'Cliente' },
-      transaction
-    });
-
-    const idRolAsignado = rolCliente ? rolCliente.id_rol : 3;
-
     await UsuarioRol.create(
       {
         id_usuario: nuevoUsuario.id_usuario,
-        id_rol: idRolAsignado
+        id_rol: rolCliente.id_rol
       },
       { transaction }
     );
 
-    // 4. Registrar evidencia de consentimiento informado (Ley N.º 8968 CR)
     const ipHash = hashClientIp(req);
 
     await ConsentimientoLegal.create(
@@ -93,7 +98,6 @@ export const register = async (req, res, next) => {
 
     await transaction.commit();
 
-    // Respuesta limpia SIN password_hash
     return res.status(201).json({
       ok: true,
       mensaje: 'Usuario registrado exitosamente con consentimiento legal Ley N.º 8968.',
@@ -126,7 +130,8 @@ export const login = async (req, res, next) => {
           attributes: ['id_rol', 'nombre'],
           through: { attributes: [] }
         }
-      ]
+      ],
+      order: [[{ model: Rol, as: 'roles' }, 'id_rol', 'ASC']]
     });
 
     if (!usuario || !usuario.activo) {
@@ -144,9 +149,14 @@ export const login = async (req, res, next) => {
       });
     }
 
-    const rolPrincipal = usuario.roles?.[0]?.nombre || 'Cliente';
+    const rolPrincipal = usuario.roles?.[0]?.nombre;
+    if (!rolPrincipal) {
+      return res.status(403).json({
+        ok: false,
+        mensaje: 'La cuenta no tiene un rol asignado. Contacte a la administración.'
+      });
+    }
 
-    // El payload del JWT contiene ÚNICAMENTE id_usuario y rol
     const payload = {
       id_usuario: usuario.id_usuario,
       rol: rolPrincipal
@@ -156,7 +166,6 @@ export const login = async (req, res, next) => {
       expiresIn: process.env.JWT_EXPIRES_IN || '8h'
     });
 
-    // Respuesta limpia SIN password_hash
     return res.status(200).json({
       ok: true,
       mensaje: 'Inicio de sesión exitoso.',
@@ -205,6 +214,138 @@ export const getProfile = async (req, res, next) => {
       data: {
         ...usuario.toJSON(),
         rol_activo: req.usuario.rol
+      }
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const updateProfile = async (req, res, next) => {
+  try {
+    const idUsuario = req.usuario.id_usuario;
+    const { nombre_completo, email, telefono, password_actual, nueva_password } = req.body;
+
+    const usuario = await Usuario.findByPk(idUsuario);
+    if (!usuario || !usuario.activo) {
+      return res.status(404).json({
+        ok: false,
+        mensaje: 'Usuario no encontrado o cuenta inactiva.'
+      });
+    }
+
+    const cambios = {};
+
+    if (nombre_completo !== undefined) {
+      cambios.nombre_completo = String(nombre_completo).trim();
+    }
+
+    if (email !== undefined) {
+      cambios.email = String(email).trim().toLowerCase();
+    }
+
+    if (telefono !== undefined) {
+      cambios.telefono = telefono ? String(telefono).trim() : null;
+    }
+
+    if (nueva_password && String(nueva_password).trim().length > 0) {
+      const actualValida = await bcrypt.compare(String(password_actual || ''), usuario.password_hash);
+      if (!actualValida) {
+        return res.status(401).json({
+          ok: false,
+          mensaje: 'La contraseña actual proporcionada no es correcta.'
+        });
+      }
+      cambios.password_hash = await bcrypt.hash(String(nueva_password).trim(), SALT_ROUNDS);
+    }
+
+    if (Object.keys(cambios).length === 0) {
+      return res.status(400).json({
+        ok: false,
+        mensaje: 'No se proporcionaron campos válidos para actualizar.'
+      });
+    }
+
+    await usuario.update(cambios);
+
+    return res.status(200).json({
+      ok: true,
+      mensaje: 'Información personal actualizada correctamente.',
+      data: {
+        id_usuario: usuario.id_usuario,
+        nombre_completo: usuario.nombre_completo,
+        email: usuario.email,
+        telefono: usuario.telefono,
+        rol: req.usuario.rol
+      }
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+// POST /api/auth/delete-request -> Derechos ARCO (Ley N.º 8968 CR)
+export const requestAccountDeletion = async (req, res, next) => {
+  try {
+    const { password_actual, motivo_solicitud = '' } = req.body;
+    const usuario = await Usuario.findByPk(req.usuario.id_usuario);
+
+    if (!usuario) {
+      return res.status(404).json({
+        ok: false,
+        mensaje: 'Usuario no encontrado.'
+      });
+    }
+
+    const passwordValida = await bcrypt.compare(String(password_actual || ''), usuario.password_hash);
+    if (!passwordValida) {
+      return res.status(401).json({
+        ok: false,
+        mensaje: 'Contraseña actual incorrecta. No se registró la solicitud de eliminación.'
+      });
+    }
+
+    const solicitud = await SolicitudEliminacion.create({
+      id_usuario: usuario.id_usuario,
+      motivo_solicitud: motivo_solicitud ? String(motivo_solicitud).trim() : null,
+      estado_solicitud: 'recibida'
+    });
+
+    return res.status(201).json({
+      ok: true,
+      mensaje:
+        'Solicitud de eliminación registrada conforme a la Ley N.º 8968. Plazo legal de resolución: 5 días hábiles.',
+      data: solicitud
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+// GET /api/auth/audit -> Vista solo lectura para Auditor y Administrador
+export const getAuditSummary = async (req, res, next) => {
+  try {
+    const [consentimientos, solicitudes, bitacoraIA] = await Promise.all([
+      ConsentimientoLegal.findAll({
+        order: [['created_at', 'DESC']],
+        limit: 50
+      }),
+      SolicitudEliminacion.findAll({
+        order: [['created_at', 'DESC']],
+        limit: 50
+      }),
+      BitacoraAgenteIA.findAll({
+        order: [['created_at', 'DESC']],
+        limit: 50
+      })
+    ]);
+
+    return res.status(200).json({
+      ok: true,
+      data: {
+        consentimientos,
+        solicitudes_eliminacion: solicitudes,
+        bitacora_agentes_ia: bitacoraIA
       }
     });
   } catch (error) {
