@@ -111,6 +111,16 @@ export const WorkshopProvider = ({ children }) => {
     });
   }, [cargarPublicaciones, cargarPedidos]);
 
+  // Refresca pedidos y comentarios cuando el usuario actualiza su perfil
+  useEffect(() => {
+    const handleProfileUpdated = () => {
+      cargarPublicaciones();
+      cargarPedidos();
+    };
+    window.addEventListener('cy:profile-updated', handleProfileUpdated);
+    return () => window.removeEventListener('cy:profile-updated', handleProfileUpdated);
+  }, [cargarPublicaciones, cargarPedidos]);
+
   // 1. CRUD DE PUBLICACIONES EN POSTGRESQL
   const crearPublicacion = async (datos) => {
     const res = await api.post('/publicaciones', {

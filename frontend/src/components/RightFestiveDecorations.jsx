@@ -422,7 +422,7 @@ export default function RightFestiveDecorations() {
       </svg>
 
       {/* 7. Sello decorativo flotante del logotipo oficial con fondo blanco limpio */}
-      <div className="yuli-float-1 absolute bottom-4 right-3 2xl:right-5 w-[76px] h-[52px] rounded-2xl bg-white px-1.5 py-1 border-2 border-primary-fixed-dim/90 shadow-[0_8px_20px_rgba(0,123,138,0.18)] flex items-center justify-center">
+      <div className="yuli-logo-surface yuli-float-1 absolute bottom-4 right-3 2xl:right-5 w-[76px] h-[52px] rounded-2xl bg-white px-1.5 py-1 border-2 border-primary-fixed-dim/90 shadow-[0_8px_20px_rgba(0,123,138,0.18)] flex items-center justify-center">
         <img
           src={logoOficial}
           alt=""

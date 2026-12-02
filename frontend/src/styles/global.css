@@ -411,3 +411,65 @@ html[data-color-mode='alto-contraste'] a,
 html[data-color-mode='alto-contraste'] button {
   outline-offset: 2px;
 }
+
+/* ============================================================================
+   9. AJUSTES DE LEGIBILIDAD EN MODO OSCURO
+   ============================================================================ */
+html.dark .text-primary {
+  color: #55d6e6;
+}
+
+html.dark .text-primary-container {
+  color: #8ee6f0;
+}
+
+html.dark .text-secondary {
+  color: #ff6fb4;
+}
+
+html.dark .bg-white:not(.yuli-logo-surface) {
+  background-color: #262227;
+  color: #f5efe8;
+}
+
+html.dark input:not([type='checkbox']):not([type='radio']),
+html.dark select,
+html.dark textarea {
+  background-color: #262227;
+  color: #f5efe8;
+  border-color: #4a4148;
+}
+
+html.dark input::placeholder,
+html.dark textarea::placeholder {
+  color: #a69c96;
+}
+
+html.dark .bg-\[\#e6f4ea\] {
+  background-color: #163826;
+}
+
+html.dark .text-\[\#137333\] {
+  color: #81e6a8;
+}
+
+html.dark .bg-\[\#fce8e6\] {
+  background-color: #441c1d;
+}
+
+html.dark .text-\[\#c5221f\] {
+  color: #ff8a80;
+}
+
+html.dark .bg-\[\#fef7e0\] {
+  background-color: #3f3212;
+}
+
+html.dark .text-\[\#b06000\] {
+  color: #ffd180;
+}
+
+html.dark .card {
+  background-color: #1e1b1f;
+  border-color: #423a40;
+}

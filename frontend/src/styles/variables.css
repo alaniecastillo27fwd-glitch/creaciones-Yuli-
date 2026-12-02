@@ -68,4 +68,94 @@
   --shadow-card: 0 4px 14px rgba(46, 41, 38, 0.06);
   --shadow-card-hover: 0 8px 22px rgba(0, 84, 97, 0.12);
   --transition-base: 0.22s ease-in-out;
+
+  /* ==========================================================================
+     4. TOKENS DINÁMICOS DE TEMA (MODO CLARO POR DEFECTO)
+     ========================================================================== */
+  --tw-surface: 249 244 236;
+  --tw-surface-container-lowest: 255 255 255;
+  --tw-surface-container-low: 251 242 240;
+  --tw-surface-container: 245 236 234;
+  --tw-surface-container-high: 239 230 228;
+  --tw-surface-container-highest: 232 216 195;
+  --tw-surface-variant: 232 216 195;
+  --tw-surface-bright: 255 248 246;
+  --tw-surface-dim: 225 216 214;
+  --tw-background: 249 244 236;
+  --tw-on-surface: 46 41 38;
+  --tw-on-background: 46 41 38;
+  --tw-on-surface-variant: 61 73 71;
+  --tw-outline: 109 122 119;
+  --tw-outline-variant: 232 216 195;
+  --tw-primary: 0 123 138;
+  --tw-primary-container: 0 84 97;
+  --tw-primary-fixed: 230 244 246;
+  --tw-primary-fixed-dim: 77 182 196;
+  --tw-on-primary-fixed: 0 32 29;
+  --tw-on-primary-fixed-variant: 0 84 97;
+  --tw-secondary: 216 27 122;
+  --tw-secondary-container: 216 27 122;
+  --tw-secondary-fixed: 252 234 243;
+  --tw-secondary-fixed-dim: 240 123 179;
+  --tw-on-secondary-fixed: 62 0 34;
+  --tw-on-secondary-fixed-variant: 163 18 91;
+  --tw-tertiary: 130 81 0;
+  --tw-tertiary-container: 163 103 0;
+  --tw-tertiary-fixed: 255 221 184;
+  --tw-tertiary-fixed-dim: 255 185 95;
+  --tw-on-tertiary-fixed: 42 23 0;
+  --tw-on-tertiary-fixed-variant: 101 62 0;
+}
+
+/* ============================================================================
+   5. MODO OSCURO ACCESIBLE (CÁLIDO, LEGIBLE Y SIN INVERTIR FOTOGRAFÍAS)
+   ============================================================================ */
+html.dark {
+  color-scheme: dark;
+
+  --color-beige-crema: #141214;
+  --color-beige-arena: #3d353a;
+  --color-beige-tostado: #b8aba4;
+  --color-carbon-calido: #f5efe8;
+  --color-turquesa-principal: #4dd0e1;
+  --color-turquesa-profundo: #80deea;
+  --color-turquesa-niebla: #14363e;
+  --color-rosa-petalo: #3f162b;
+  --color-fucsia-frambuesa: #ff77b7;
+  --shadow-card: 0 6px 18px rgba(0, 0, 0, 0.35);
+  --shadow-card-hover: 0 10px 26px rgba(0, 123, 138, 0.28);
+
+  --tw-surface: 20 18 20;
+  --tw-surface-container-lowest: 30 27 31;
+  --tw-surface-container-low: 26 23 27;
+  --tw-surface-container: 38 34 39;
+  --tw-surface-container-high: 48 43 49;
+  --tw-surface-container-highest: 60 54 61;
+  --tw-surface-variant: 52 46 53;
+  --tw-surface-bright: 44 39 45;
+  --tw-surface-dim: 16 14 16;
+  --tw-background: 20 18 20;
+  --tw-on-surface: 245 239 232;
+  --tw-on-background: 245 239 232;
+  --tw-on-surface-variant: 199 189 182;
+  --tw-outline: 148 139 144;
+  --tw-outline-variant: 66 58 64;
+  --tw-primary: 0 132 148;
+  --tw-primary-container: 0 104 118;
+  --tw-primary-fixed: 20 58 66;
+  --tw-primary-fixed-dim: 77 182 196;
+  --tw-on-primary-fixed: 214 247 250;
+  --tw-on-primary-fixed-variant: 145 232 242;
+  --tw-secondary: 216 27 122;
+  --tw-secondary-container: 194 24 107;
+  --tw-secondary-fixed: 64 20 44;
+  --tw-secondary-fixed-dim: 240 123 179;
+  --tw-on-secondary-fixed: 255 216 235;
+  --tw-on-secondary-fixed-variant: 255 168 208;
+  --tw-tertiary: 255 189 97;
+  --tw-tertiary-container: 179 112 0;
+  --tw-tertiary-fixed: 66 44 12;
+  --tw-tertiary-fixed-dim: 255 185 95;
+  --tw-on-tertiary-fixed: 255 231 194;
+  --tw-on-tertiary-fixed-variant: 255 213 153;
 }

@@ -209,7 +209,7 @@ export default function LoginPage() {
                     type="email"
                     value={emailLogin}
                     onChange={(e) => setEmailLogin(e.target.value)}
-                    placeholder="anacletalapeliroja@gmail.com"
+                    placeholder="yuli.rv@hotmail.com"
                     required
                     className="w-full px-4 py-3 rounded-xl border border-outline-variant bg-surface text-sm text-on-surface focus:outline-none focus:border-primary"
                   />
