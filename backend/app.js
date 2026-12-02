@@ -7,26 +7,44 @@ import authRoutes from './routes/authRoutes.js';
 import productoRoutes, { categoriaRouter } from './routes/productoRoutes.js';
 import pedidoRoutes from './routes/pedidoRoutes.js';
 import inventarioRoutes from './routes/inventarioRoutes.js';
+import publicacionRoutes from './routes/publicacionRoutes.js';
+import gestionNegocioRoutes from './routes/gestionNegocioRoutes.js';
+import facebookRoutes from './routes/facebookRoutes.js';
+import { iniciarProgramadorFacebook } from './services/facebookSyncService.js';
+import { securityHeaders } from './middlewares/security.js';
 import { notFoundHandler, errorHandler } from './middlewares/errorHandler.js';
 
 dotenv.config({ path: fileURLToPath(new URL('./.env', import.meta.url)) });
 
 const app = express();
 const PORT = Number(process.env.PORT) || 4000;
+const DB_LABEL = (process.env.DB_DIALECT || 'postgres').toUpperCase();
+const ALLOWED_ORIGIN = process.env.FRONTEND_URL || 'http://localhost:5173';
 
-// 1. Seguridad CORS restringida exclusivamente a FRONTEND_URL definida en .env
+// Confiar en 1 salto de proxy para req.ip sin exponer x-forwarded-for arbitrario
+app.set('trust proxy', 1);
+
+// 1. Cabeceras de seguridad y CORS estricto hacia FRONTEND_URL
+app.use(securityHeaders);
 app.use(
   cors({
-    origin: process.env.FRONTEND_URL,
+    origin: ALLOWED_ORIGIN,
     methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'],
     allowedHeaders: ['Content-Type', 'Authorization'],
     credentials: true
   })
 );
 
-// 2. Parseo de payloads JSON y formularios
-app.use(express.json());
-app.use(express.urlencoded({ extended: true }));
+// 2. Parseo de payloads JSON con límite explícito y rawBody para verificación de firmas Meta
+app.use(
+  express.json({
+    limit: '5mb',
+    verify: (req, res, buf) => {
+      req.rawBody = buf;
+    }
+  })
+);
+app.use(express.urlencoded({ extended: true, limit: '5mb' }));
 
 // 3. Ruta de verificación de estado (/api/health)
 app.get('/api/health', async (req, res, next) => {
@@ -36,12 +54,13 @@ app.get('/api/health', async (req, res, next) => {
       ok: true,
       servicio: 'Creaciones Yuli API',
       estado: 'activo',
+      motor_bd: DB_LABEL,
       base_datos: 'conectada',
       timestamp: new Date().toISOString()
     });
   } catch (error) {
     error.statusCode = 503;
-    error.message = 'Servicio degradado: sin conexión a MySQL';
+    error.message = `Servicio degradado: sin conexión a ${DB_LABEL}`;
     next(error);
   }
 });
@@ -52,22 +71,31 @@ app.use('/api/categorias', categoriaRouter);
 app.use('/api/productos', productoRoutes);
 app.use('/api/pedidos', pedidoRoutes);
 app.use('/api/inventario', inventarioRoutes);
+app.use('/api/publicaciones', publicacionRoutes);
+app.use('/api/gestion', gestionNegocioRoutes);
+app.use('/api/facebook', facebookRoutes);
 
 // 5. Manejo de rutas inexistentes (404) y middleware centralizado de errores
 app.use(notFoundHandler);
 app.use(errorHandler);
 
-// 6. Arranque del servidor validando primero la conexión a MySQL
+// 6. Arranque del servidor validando JWT_SECRET y conexión a BD
 const startServer = async () => {
-  const dbConnected = await testConnection();
+  if (!process.env.JWT_SECRET || process.env.JWT_SECRET.length < 16) {
+    console.error('[ERROR] JWT_SECRET no configurado o demasiado corto en .env. Abortando arranque.');
+    process.exit(1);
+  }
 
-  if (!dbConnected) {
-    console.warn('[AVISO] El servidor iniciará, pero verifica la conexión a MySQL en tu archivo .env');
+  const dbConnected = await testConnection();
+  if (!dbConnected && process.env.NODE_ENV === 'production') {
+    console.error(`[ERROR] Sin conexión a ${DB_LABEL} en producción. Abortando arranque.`);
+    process.exit(1);
   }
 
   app.listen(PORT, () => {
     console.log(`[OK] Servidor Express de Creaciones Yuli ejecutándose en http://localhost:${PORT}`);
     console.log(`[OK] Healthcheck disponible en http://localhost:${PORT}/api/health`);
+    iniciarProgramadorFacebook();
   });
 };
 

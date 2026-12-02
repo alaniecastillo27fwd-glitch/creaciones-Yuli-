@@ -1,11 +1,11 @@
-// Fotografías artesanales curadas del paquete Stitch Fiesta Artesanal por categoría
-const STITCH_CATEGORY_IMAGES = {
-  1: 'https://lh3.googleusercontent.com/aida-public/AB6AXuCM9eXdQgdvZorWlWrnfQYPjA0ZPp2nDJOIQsJbwHvYVa-WLutgB5lMamTDSL-RQImH47vJSVjEc8-HbkiBh1DdkN1g968Eg0HUp_qx1rR1Z2EULNrBYaqcZ845mL-qNNqtTWlHNcr2gTTDaygdAuV4kwqQZAOw5bNh4gHp5rS_lIUSxolz-ZyW0wGRtMTqhLlkqBFMi9hHeUANHQ9K-dGaQljenvo_PuXpPM20YLA9',
-  2: 'https://lh3.googleusercontent.com/aida-public/AB6AXuAjLbK0AuAZMlVZUFI6CCQwA-O4xj_yHNpanzn9YtJXa7QdofECQmwsSkmfwfQVaYlXzEo9yBa3BWmU4bFdnB-llXj7ha-bKROf28DDZQptLN8_FLWTONlOfA4s7FU_aSFWTRQBsFgsaIyb4AC7FMpneMtn8kc4W6-KOnf6nK2hYRErp3ZBTJFqSu5i2G8IkdtrnUq_Z3bKpzfwOololz1QJ3S6fCfXHw7LOfV7jT3P',
-  3: 'https://lh3.googleusercontent.com/aida-public/AB6AXuAdMgEiVZ5-8RjnMTkczD_wE_JsLOvAEGAwPylAqjFwXY6QmZOTgWhol47pElLYTMWZL81r0ADimDgJqWPVHP1ckcnsWtI5GoolqLZh6G-xYKNb5YnmUZjsIW2O0s8cFnQ4BM62iYoPu2HjJ4G036-llEjKOTtPtUiwE5APcrT8oCPVAM3Ic39zIbzOgW83WxClMvrmIFUP1Kg015O_gRqRkc73VUNjAmahqQeD1VEc',
-  4: 'https://lh3.googleusercontent.com/aida-public/AB6AXuCLTJBHJj2tNBtIYyV_qnLq99ImsSELYFHvOgraD5AgS7oyx91GYzEap02X7fBEn-ptuFxpElps1i5NNi0kvCbHfPDb1YVT6BUWAJXUbAq_VuMHC4YRWliXrM0goE-7EB1fpf-FO0jRqBmlvfY0y8N1jJTYej44cfJwjpXfp65wwv9hVrvBfXss_LbXVT9yu_JXS_ZzO6NQRx4G9TUgUkVys3iGqciQksJHvbzt0G18',
-  5: 'https://lh3.googleusercontent.com/aida-public/AB6AXuBrgf11geO2VWMPKWv5Mz4Ve0WZSuEqO90JH6PZsKEmossmJ5BGc1uV9SEvwnOnaDyCkrGpwCRdFNKMQymLH26zv4YfO-A7eTrbc7iVSi2X9KYRjVmICTrOvRzfzykFaddI1IUCDd2xnv4r_vdT19pG4BPmhluwnh3HflMTVXSO-UQL4IcABWlxfUbqCnQyWFnbMBQlIasgtJKdqh4wrVmzjB-TtW8jWWf39LA7_fjc',
-  6: 'https://lh3.googleusercontent.com/aida-public/AB6AXuAwnQ08Q7CuRkejs2GF3CRfKzIhdAz35FGphALAsBiRPQ6bl3vZmKZwcuLRcs1NIgiYUTaDWEvOtOvSWgw9KgoPOz-z8aIk0LlJ2arHEB4S-PuSv61UN8exYurPK6NJb4gwhV7z538plXfee82atKhmeU0p78TPqh3hJ6m-b88Blc-ibj7zDpb15xDy4P6PEPwQ2XC5YGTutiGwDf4gLij0zj4t8eKTNUKnkyNGCqHq'
+// Fotografías reales de Creaciones Yuli por categoría (extraídas de su página oficial)
+const CATEGORY_REAL_IMAGES = {
+  1:'/assets/creaciones/pinata-cola-sirena-50cm.jpg',
+  2:'/assets/creaciones/cake-toppers-foam.jpg',
+  3:'/assets/creaciones/centro-mesa-cola-sirena.jpg',
+  4:'/assets/creaciones/cajas-mario-bros.jpg',
+  5:'/assets/creaciones/microfonos-fieltro-terapia.jpg',
+  6:'/assets/creaciones/decoracion-navidena.jpg'
 };
 
 export default function ProductCard({ producto, onCotizar }) {
@@ -25,9 +25,9 @@ export default function ProductCard({ producto, onCotizar }) {
   });
 
   const imagenMostrar =
-    imagen_url && imagen_url.startsWith('http')
-      ? imagen_url
-      : STITCH_CATEGORY_IMAGES[id_categoria] || STITCH_CATEGORY_IMAGES[1];
+    imagen_url && (imagen_url.startsWith('/') || imagen_url.startsWith('http'))
+     ? imagen_url
+      : CATEGORY_REAL_IMAGES[id_categoria] || CATEGORY_REAL_IMAGES[1];
 
   return (
     <article className="group bg-surface-container-lowest rounded-xl overflow-hidden border border-outline-variant/60 shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col justify-between">
@@ -46,7 +46,7 @@ export default function ProductCard({ producto, onCotizar }) {
           )}
           {personalizable && (
             <span className="absolute bottom-3 right-3 bg-secondary text-on-secondary px-3 py-1 rounded-full text-xs font-bold shadow-sm">
-              ✨ 100% Personalizable
+              100% Personalizable
             </span>
           )}
         </div>

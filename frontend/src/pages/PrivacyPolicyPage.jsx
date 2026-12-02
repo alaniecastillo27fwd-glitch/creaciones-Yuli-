@@ -23,9 +23,9 @@ export default function PrivacyPolicyPage() {
             Recolectamos únicamente los datos indispensables que nos proporcionas con tu consentimiento expreso al registrarte o solicitar una cotización: nombre completo, correo electrónico, teléfono de contacto y las especificaciones creativas de tus pedidos (temática, fecha del evento y preferencias de diseño).
           </p>
 
-          <h2>2. Uso de Proveedores de IA y APIs Externas</h2>
+          <h2>2. Uso de Asistentes Virtuales y Servicios Externos</h2>
           <p>
-            Nuestra plataforma integra servicios externos (como consulta oficial del tipo de cambio del BCCR) y asistentes de Inteligencia Artificial para agilizar presupuestos y sugerencias de diseño. <strong>Nunca enviamos datos personales sensibles (PII)</strong> como tu nombre real, teléfono, correo o dirección exacta a modelos externos de IA; toda consulta procesada por los agentes se anonimiza previamente y se registra mediante un hash criptográfico en nuestra bitácora de auditoría.
+            Nuestra plataforma integra servicios oficiales (como la consulta del tipo de cambio del BCCR) y herramientas de Inteligencia Artificial para agilizar presupuestos y sugerencias de diseño. <strong>Nunca enviamos datos personales sensibles</strong> como tu nombre real, teléfono, correo o dirección exacta a servicios externos; toda consulta se procesa de forma anónima y protegida.
           </p>
 
           <h2>3. Conservación de datos y Derechos ARCO</h2>

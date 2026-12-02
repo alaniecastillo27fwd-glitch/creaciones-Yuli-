@@ -8,7 +8,7 @@ const api = axios.create({
   }
 });
 
-// 1. Interceptor de solicitud: adjunta el token JWT en Authorization: Bearer <token>
+// 1. Interceptor de solicitud: adjunta el token JWT real en Authorization: Bearer <token>
 api.interceptors.request.use(
   (config) => {
     const token = localStorage.getItem('cy_token');
@@ -20,11 +20,15 @@ api.interceptors.request.use(
   (error) => Promise.reject(error)
 );
 
-// 2. Interceptor de respuesta: maneja expiración 401 limpiando sesión y notificando con calidez
+// 2. Interceptor de respuesta: maneja expiración 401 solo en rutas autenticadas (excluye /auth/login)
 api.interceptors.response.use(
   (response) => response,
   (error) => {
-    if (error.response && error.response.status === 401) {
+    const requestUrl = error.config?.url || '';
+    const isAuthAttempt =
+      requestUrl.includes('/auth/login') || requestUrl.includes('/auth/register');
+
+    if (error.response && error.response.status === 401 && !isAuthAttempt) {
       localStorage.removeItem('cy_token');
       localStorage.removeItem('cy_usuario');
       window.dispatchEvent(new CustomEvent('cy:session-expired'));

@@ -18,8 +18,11 @@ export const ConsentimientoLegal = sequelize.define(
       allowNull: false
     },
     finalidad_tratamiento: {
-      type: DataTypes.ENUM('gestion_pedidos', 'notificaciones_whatsapp', 'uso_imagenes_portafolio'),
-      allowNull: false
+      type: DataTypes.STRING(40),
+      allowNull: false,
+      validate: {
+        isIn: [['gestion_pedidos', 'notificaciones_whatsapp', 'uso_imagenes_portafolio']]
+      }
     },
     aceptado: {
       type: DataTypes.BOOLEAN,

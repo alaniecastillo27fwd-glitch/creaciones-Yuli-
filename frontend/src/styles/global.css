@@ -238,3 +238,176 @@ p {
   font-size: var(--text-legal);
   font-weight: var(--weight-semibold);
 }
+
+/* ============================================================================
+   6. MODO BARRA LATERAL IZQUIERDA (RESPONSIVE DESKTOP >= 1024px)
+   ============================================================================ */
+body {
+  transition: padding-left 0.25s ease;
+}
+
+@media (min-width: 1024px) {
+  body.nav-layout-left {
+    padding-left: 272px;
+  }
+}
+
+/* ============================================================================
+   7. DECORACIONES FESTIVAS ANIMADAS (LADO DERECHO - ESTILO LOGO CREACIONES YULI)
+   ============================================================================ */
+@keyframes yuli-pinata-swing {
+  0%,
+  100% {
+    transform: rotate(-8deg);
+  }
+  50% {
+    transform: rotate(8deg);
+  }
+}
+
+@keyframes yuli-float-gentle {
+  0%,
+  100% {
+    transform: translateY(0px) rotate(-4deg);
+  }
+  50% {
+    transform: translateY(-9px) rotate(4deg);
+  }
+}
+
+@keyframes yuli-float-alt {
+  0%,
+  100% {
+    transform: translateY(0px) rotate(4deg);
+  }
+  50% {
+    transform: translateY(8px) rotate(-5deg);
+  }
+}
+
+@keyframes yuli-sparkle-twinkle {
+  0%,
+  100% {
+    opacity: 0.4;
+    transform: scale(0.85) rotate(0deg);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.15) rotate(15deg);
+  }
+}
+
+@keyframes yuli-bunting-sway {
+  0%,
+  100% {
+    transform: rotate(-2deg);
+  }
+  50% {
+    transform: rotate(2deg);
+  }
+}
+
+@keyframes yuli-balloon-bob {
+  0%,
+  100% {
+    transform: translateY(0px) rotate(-3deg);
+  }
+  50% {
+    transform: translateY(-11px) rotate(3deg);
+  }
+}
+
+@keyframes yuli-rosette-spin {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+.yuli-pinata-pendulum {
+  transform-origin: 50% 0%;
+  animation: yuli-pinata-swing 4.4s ease-in-out infinite;
+  backface-visibility: hidden;
+  pointer-events: none;
+}
+
+.yuli-balloon {
+  animation: yuli-balloon-bob 5.8s ease-in-out infinite;
+  pointer-events: none;
+}
+
+.yuli-rosette {
+  animation: yuli-rosette-spin 32s linear infinite;
+  pointer-events: none;
+}
+
+.yuli-float-1 {
+  animation: yuli-float-gentle 5.2s ease-in-out infinite;
+  pointer-events: none;
+}
+
+.yuli-float-2 {
+  animation: yuli-float-alt 6.4s ease-in-out infinite;
+  pointer-events: none;
+}
+
+.yuli-float-3 {
+  animation: yuli-float-gentle 4.6s ease-in-out infinite 0.9s;
+  pointer-events: none;
+}
+
+.yuli-sparkle {
+  animation: yuli-sparkle-twinkle 3.2s ease-in-out infinite;
+  pointer-events: none;
+}
+
+.yuli-bunting-corner {
+  transform-origin: 100% 0%;
+  animation: yuli-bunting-sway 5.5s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .yuli-pinata-pendulum,
+  .yuli-balloon,
+  .yuli-rosette,
+  .yuli-float-1,
+  .yuli-float-2,
+  .yuli-float-3,
+  .yuli-sparkle,
+  .yuli-bunting-corner {
+    animation: none !important;
+  }
+}
+
+/* ============================================================================
+   8. ACCESIBILIDAD VISUAL — MODOS DE DALTONISMO Y ALTO CONTRASTE
+   Aplicado sobre el elemento raíz (html) para transformar toda la página
+   sin interferir con barras o elementos fijos.
+   ============================================================================ */
+html[data-color-mode='protanopia'] {
+  filter: url('#yuli-cvd-protanopia') contrast(1.06);
+}
+
+html[data-color-mode='deuteranopia'] {
+  filter: url('#yuli-cvd-deuteranopia') contrast(1.06);
+}
+
+html[data-color-mode='tritanopia'] {
+  filter: url('#yuli-cvd-tritanopia') contrast(1.06);
+}
+
+html[data-color-mode='acromatopsia'] {
+  filter: url('#yuli-cvd-acromatopsia') contrast(1.16);
+}
+
+html[data-color-mode='alto-contraste'] {
+  filter: contrast(1.3) saturate(1.18);
+}
+
+html[data-color-mode='alto-contraste'] a,
+html[data-color-mode='alto-contraste'] button {
+  outline-offset: 2px;
+}

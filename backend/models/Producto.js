@@ -23,12 +23,14 @@ export const Producto = sequelize.define(
     },
     precio_base_crc: {
       type: DataTypes.DECIMAL(10, 2),
-      allowNull: false
+      allowNull: false,
+      validate: { min: 0 }
     },
     tiempo_elaboracion_dias: {
-      type: DataTypes.SMALLINT.UNSIGNED,
+      type: DataTypes.SMALLINT,
       allowNull: false,
-      defaultValue: 3
+      defaultValue: 3,
+      validate: { min: 0 }
     },
     imagen_url: {
       type: DataTypes.STRING(255),

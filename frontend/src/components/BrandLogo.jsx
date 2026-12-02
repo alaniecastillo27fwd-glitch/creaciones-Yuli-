@@ -1,28 +1,23 @@
 import logoOficial from '../assets/logo-creaciones-yuli.png';
 
 /**
- * BrandLogo - Logotipo Oficial de Creaciones Yuli
- * Respeta las reglas del Libro de Marca y el showcase de Stitch:
- * - Relación de aspecto 1:1 bloqueada (object-fit: contain).
- * - Margen libre protector del 10%.
- * - Sin rotación, recorte ni filtros que alteren el arte original.
+ * BrandLogo - Logotipo Oficial de Creaciones Yuli (versión fondo blanco limpio)
  */
 export default function BrandLogo({ size = 'recommended', className = '' }) {
-  const dimension =
+  const dimensiones =
     size === 'header'
-      ? 'clamp(56px, 7vw, 68px)'
+      ? { width: 'clamp(84px, 8.5vw, 102px)', height: 'clamp(52px, 5.2vw, 62px)', padding: '4px 6px' }
       : size === 'min'
-        ? 'clamp(110px, 14vw, 140px)'
-        : 'clamp(130px, 18vw, 180px)';
+        ? { width: 'clamp(140px, 16vw, 175px)', height: 'clamp(88px, 10vw, 110px)', padding: '6px 8px' }
+        : { width: 'clamp(180px, 20vw, 220px)', height: 'clamp(112px, 12.5vw, 138px)', padding: '8px 10px' };
 
   return (
     <div
-      className={`inline-flex items-center justify-center rounded-xl bg-inverse-surface/95 shadow-sm ${className}`}
+      className={`inline-flex items-center justify-center rounded-xl bg-white border border-outline-variant/80 shadow-sm ${className}`}
       style={{
-        width: dimension,
-        height: dimension,
-        aspectRatio: '1 / 1',
-        padding: '8%',
+        width: dimensiones.width,
+        height: dimensiones.height,
+        padding: dimensiones.padding,
         flexShrink: 0
       }}
     >
@@ -32,7 +27,6 @@ export default function BrandLogo({ size = 'recommended', className = '' }) {
         style={{
           width: '100%',
           height: '100%',
-          aspectRatio: '1 / 1',
           objectFit: 'contain',
           transform: 'none',
           filter: 'none'

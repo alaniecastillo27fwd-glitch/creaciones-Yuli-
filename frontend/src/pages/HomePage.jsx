@@ -11,52 +11,48 @@ const ESPECIALIDADES = [
     badge: 'Más Popular',
     badgeClass: 'bg-secondary text-on-secondary',
     icono: 'toys',
-    subtitulo: 'Piñatas de Tambor & 3D',
-    titulo: 'Piñatas Temáticas',
+    subtitulo: 'Yo las creo, tú las revientas',
+    titulo: 'Piñatas Personalizadas',
     descripcion:
-      'Figuras gigantes, siluetas temáticas, números florales rellenos de color y personajes favoritos de niños y adultos.',
+      'Piñatas de tambor, numéricas y en relieve con papel crepé, técnicas de churritos/barbitas y detalles en foam escarchado.',
     pie: 'A la Medida',
-    imagen:
-      'https://lh3.googleusercontent.com/aida-public/AB6AXuCM9eXdQgdvZorWlWrnfQYPjA0ZPp2nDJOIQsJbwHvYVa-WLutgB5lMamTDSL-RQImH47vJSVjEc8-HbkiBh1DdkN1g968Eg0HUp_qx1rR1Z2EULNrBYaqcZ845mL-qNNqtTWlHNcr2gTTDaygdAuV4kwqQZAOw5bNh4gHp5rS_lIUSxolz-ZyW0wGRtMTqhLlkqBFMi9hHeUANHQ9K-dGaQljenvo_PuXpPM20YLA9'
+    imagen: '/assets/creaciones/pinata-cola-sirena-50cm.jpg'
   },
   {
     id_categoria: 4,
-    badge: 'Papelería Creativa',
+    badge: 'Decoración Creativa',
     badgeClass: 'bg-primary text-on-primary',
     icono: 'flag',
-    subtitulo: 'Cartulina, Foil & Tela',
-    titulo: 'Banderines & Decoración',
+    subtitulo: 'Cajas, Fondos & Rosetones',
+    titulo: 'Cajas & Decoración',
     descripcion:
-      'Banderines festivos con nombres, números, letras 3D, marcos selfie y combinaciones de patrones en alta calidad.',
+      'Cajas decoradas temáticas (Mario Bros, Intensamente y más), fondos en foam de 45 cm, rosetones e invitaciones digitales.',
     pie: 'Diseño Exclusivo',
-    imagen:
-      'https://lh3.googleusercontent.com/aida-public/AB6AXuCLTJBHJj2tNBtIYyV_qnLq99ImsSELYFHvOgraD5AgS7oyx91GYzEap02X7fBEn-ptuFxpElps1i5NNi0kvCbHfPDb1YVT6BUWAJXUbAq_VuMHC4YRWliXrM0goE-7EB1fpf-FO0jRqBmlvfY0y8N1jJTYej44cfJwjpXfp65wwv9hVrvBfXss_LbXVT9yu_JXS_ZzO6NQRx4G9TUgUkVys3iGqciQksJHvbzt0G18'
+    imagen: '/assets/creaciones/cajas-mario-bros.jpg'
   },
   {
     id_categoria: 3,
     badge: 'Mesa de Postres',
     badgeClass: 'bg-tertiary text-on-tertiary',
     icono: 'cake',
-    subtitulo: 'Toppers & Cajitas',
+    subtitulo: 'Toppers, Bolsitas & Centros',
     titulo: 'Centros de Mesa & Toppers',
     descripcion:
-      'Cake toppers shaker con luz LED, cajitas dulceras, recuerdos decorativos y bases temáticas para tus mesas.',
+      'Centros de mesa con aro, cake toppers hechos a mano en foam, bolsitas y cajitas para confites de cualquier personaje.',
     pie: 'Sets Completos',
-    imagen:
-      'https://lh3.googleusercontent.com/aida-public/AB6AXuAjLbK0AuAZMlVZUFI6CCQwA-O4xj_yHNpanzn9YtJXa7QdofECQmwsSkmfwfQVaYlXzEo9yBa3BWmU4bFdnB-llXj7ha-bKROf28DDZQptLN8_FLWTONlOfA4s7FU_aSFWTRQBsFgsaIyb4AC7FMpneMtn8kc4W6-KOnf6nK2hYRErp3ZBTJFqSu5i2G8IkdtrnUq_Z3bKpzfwOololz1QJ3S6fCfXHw7LOfV7jT3P'
+    imagen: '/assets/creaciones/centro-mesa-cola-sirena.jpg'
   },
   {
     id_categoria: 5,
-    badge: 'Detalles con Amor',
+    badge: 'Hecho con Amor',
     badgeClass: 'bg-secondary-container text-on-secondary-container',
     icono: 'redeem',
-    subtitulo: 'Escolar & Regalos',
-    titulo: 'Maquetas & Arreglos',
+    subtitulo: 'Foami, Fieltro & Escolar',
+    titulo: 'Manualidades & Maquetas',
     descripcion:
-      'Maquetas escolares y universitarias a escala, flores gigantes de papel, bandejas sorpresa y detalles para el hogar.',
+      'Sets para sesión de fotos de bebés, maquetas escolares y feria científica, sombreros locos, diademas y material en fieltro.',
     pie: 'Para Sorprender',
-    imagen:
-      'https://lh3.googleusercontent.com/aida-public/AB6AXuAwnQ08Q7CuRkejs2GF3CRfKzIhdAz35FGphALAsBiRPQ6bl3vZmKZwcuLRcs1NIgiYUTaDWEvOtOvSWgw9KgoPOz-z8aIk0LlJ2arHEB4S-PuSv61UN8exYurPK6NJb4gwhV7z538plXfee82atKhmeU0p78TPqh3hJ6m-b88Blc-ibj7zDpb15xDy4P6PEPwQ2XC5YGTutiGwDf4gLij0zj4t8eKTNUKnkyNGCqHq'
+    imagen: '/assets/creaciones/set-sesion-fotos-6-meses.jpg'
   }
 ];
 
@@ -185,49 +181,54 @@ export default function HomePage() {
                   <div className="relative h-80 sm:h-96 w-full rounded-lg overflow-hidden bg-surface-container">
                     <img
                       className="w-full h-full object-cover"
-                      alt="Piñata Estrella Arcoíris Deluxe elaborada a mano en Creaciones Yuli"
-                      src="https://lh3.googleusercontent.com/aida-public/AB6AXuAoRgrwjk2WGi36Squsa0-uOLMbjI4E_f5ynZAim2VZ_m4LHXeRNDQxZKHDkgydh76CMiD-So7tfeOa1z5pB7cddo_r2qfStwLkk-L19A6jd6YB_GyrOQflaYgldUGRC66jJJtd1r1H1wEPIhkpedakafJPGPRQO2bhGu8mu6LN5yXZITMgsNrdzvd9-U_pvIVj5n4BxXDxnjy5Tedm2HespScoAkr8bxA8fy3CpLpS"
+                      alt="Piñata artesanal elaborada a mano por Creaciones Yuli"
+                      src="/assets/creaciones/pinata-mariposa-2025.jpg"
                     />
                     <div className="absolute top-3 left-3 bg-surface/95 backdrop-blur-md px-3.5 py-1 rounded-full shadow-md flex items-center gap-1.5">
                       <span className="w-2 h-2 rounded-full bg-secondary animate-ping"></span>
                       <span className="text-xs font-bold text-secondary">
-                        Piñatas Estrella &amp; Figuras 3D
+                        Yo las creo, tú las revientas
                       </span>
                     </div>
-                    <div className="absolute bottom-3 right-3 bg-primary text-on-primary px-3.5 py-1 rounded-full shadow-lg flex items-center gap-1.5">
+                    <a
+                      href="https://www.facebook.com/share/1FZeAco7gw/"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="absolute bottom-3 right-3 bg-primary text-on-primary px-3.5 py-1 rounded-full shadow-lg flex items-center gap-1.5 hover:bg-primary-container transition-colors"
+                    >
                       <span className="material-symbols-outlined text-sm">thumb_up</span>
                       <span className="text-xs font-semibold">Facebook: Creaciones Yuli</span>
-                    </div>
+                    </a>
                   </div>
 
                   <div className="p-3 flex items-center justify-between gap-2">
                     <div>
                       <p className="text-base text-on-surface font-bold mb-0.5">
-                        Piñata Estrella Arcoíris Deluxe
+                        Piñata Artesanal Creaciones Yuli
                       </p>
                       <p className="text-xs text-on-surface-variant mb-0">
-                        Confeccionada con capas de crepé italiano y flequillos artesanales.
+                        Hecha a mano en Barranca, Puntarenas con papel crepé, foam y brillos.
                       </p>
                     </div>
                     <BrandLogo size="header" />
                   </div>
                 </div>
 
-                {/* Tarjeta Flotante de Banderines */}
+                {/* Tarjeta Flotante de Toppers */}
                 <div className="hidden sm:flex absolute -bottom-5 -left-6 bg-surface-container-lowest p-2.5 rounded-xl shadow-lg border border-outline-variant items-center gap-3 z-20 max-w-xs transform -rotate-2 hover:rotate-0 transition-transform">
                   <div className="w-12 h-12 rounded-lg overflow-hidden bg-surface-container flex-shrink-0">
                     <img
                       className="w-full h-full object-cover"
-                      alt="Banderines temáticos"
-                      src="https://lh3.googleusercontent.com/aida-public/AB6AXuDDseHyLXgQ1b0P4IzqwIsAOQ0d_APgOrdUor8AvjaEkwBe3Aqp0r_zSu9KsvTFgIjSd-Ndwnhx3XOOALXYWCthZNXLdfu3RfUiYP1qFVVwM3N3IZxoU8ztaNjuJBAo6NmFpCvSfCXsj7k3GSB_VYvtNrr5WPIIufajFM5FOu0DJl9DULuzn0uapSPKUd-nhIOyrV6HjqI9sLdmUihlBxsT-JdEA9pjrNVKd1Y6uVY9"
+                      alt="Cake toppers hechos a mano en foam"
+                      src="/assets/creaciones/cake-toppers-foam.jpg"
                     />
                   </div>
                   <div>
                     <span className="text-xs font-bold text-primary block">
-                      Banderines &amp; Toppers
+                      Cake Toppers en Foam
                     </span>
                     <span className="text-xs text-on-surface-variant">
-                      Corte fino y personalizados
+                      100% hechos a mano y a medida
                     </span>
                   </div>
                 </div>
@@ -355,18 +356,18 @@ export default function HomePage() {
               <div className="group relative rounded-xl overflow-hidden shadow-md bg-surface-container-lowest h-72">
                 <img
                   className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                  alt="Fiesta Tropical Flamenco & Tucán"
-                  src="https://lh3.googleusercontent.com/aida-public/AB6AXuAcS09updwH94vwEV7wn8sVXtvbbFN-Noh2eilJRUTfsSvgvzKUIxPqSov43ignpUJJqZYmKjOsNdErsGUZe9lIz7kLfCg8pdK1wJm2UJpRM4-TpD7KyR09DnavPTc487mQkE3stnP_c76j2I5dmipYZDObS8X0UaaTn9S1EnsuzGY0s5iNUnVnatRujNn7aMlf7V-zOrN2zxc80bKOx9yf3l6-tu8tVemQcFmfQ3Ae"
+                  alt="Piñata número 2 tema carritos para Samuel"
+                  src="/assets/creaciones/pinata-numero-2-samuel.jpg"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-inverse-surface/90 via-inverse-surface/25 to-transparent flex flex-col justify-end p-5">
                   <span className="text-secondary-fixed text-xs font-bold uppercase tracking-wider">
                     Cumpleaños Infantil
                   </span>
                   <p className="text-white text-lg font-bold mb-0.5">
-                    Fiesta Tropical Flamenco &amp; Tucán
+                    Piñata #2 Tema Carritos
                   </p>
                   <p className="text-white/80 text-xs mb-0">
-                    Piñata 3D y banderines personalizados
+                    Elaborada a mano para el pequeño Samuel • Creaciones Yuli
                   </p>
                 </div>
               </div>
@@ -375,18 +376,18 @@ export default function HomePage() {
               <div className="group relative rounded-xl overflow-hidden shadow-md bg-surface-container-lowest h-72 sm:h-auto sm:row-span-2">
                 <img
                   className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                  alt="Tierno Osito Dormilón en Tonos Pastel"
-                  src="https://lh3.googleusercontent.com/aida-public/AB6AXuAdMgEiVZ5-8RjnMTkczD_wE_JsLOvAEGAwPylAqjFwXY6QmZOTgWhol47pElLYTMWZL81r0ADimDgJqWPVHP1ckcnsWtI5GoolqLZh6G-xYKNb5YnmUZjsIW2O0s8cFnQ4BM62iYoPu2HjJ4G036-llEjKOTtPtUiwE5APcrT8oCPVAM3Ic39zIbzOgW83WxClMvrmIFUP1Kg015O_gRqRkc73VUNjAmahqQeD1VEc"
+                  alt="Cajas para decoración tema Intensamente"
+                  src="/assets/creaciones/cajas-intensamente-verguenza.jpg"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-inverse-surface/90 via-inverse-surface/25 to-transparent flex flex-col justify-end p-5">
                   <span className="text-primary-fixed text-xs font-bold uppercase tracking-wider">
-                    Baby Shower &amp; Bienvenida
+                    Decoración de Fiestas
                   </span>
                   <p className="text-white text-lg font-bold mb-0.5">
-                    Tierno Osito Dormilón en Tonos Pastel
+                    Cajas Decoradas — Intensamente
                   </p>
                   <p className="text-white/80 text-xs mb-0">
-                    Piñata con apertura de listones mágicos y kit dulcero
+                    Cajas temáticas personalizadas con todos los personajes, incluyendo Vergüenza
                   </p>
                 </div>
               </div>
@@ -395,16 +396,16 @@ export default function HomePage() {
               <div className="group relative rounded-xl overflow-hidden shadow-md bg-surface-container-lowest h-72">
                 <img
                   className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                  alt="Superhéroes al Rescate"
-                  src="https://lh3.googleusercontent.com/aida-public/AB6AXuBrgf11geO2VWMPKWv5Mz4Ve0WZSuEqO90JH6PZsKEmossmJ5BGc1uV9SEvwnOnaDyCkrGpwCRdFNKMQymLH26zv4YfO-A7eTrbc7iVSi2X9KYRjVmICTrOvRzfzykFaddI1IUCDd2xnv4r_vdT19pG4BPmhluwnh3HflMTVXSO-UQL4IcABWlxfUbqCnQyWFnbMBQlIasgtJKdqh4wrVmzjB-TtW8jWWf39LA7_fjc"
+                  alt="Bolsitas para confites decoradas con foam escarchado"
+                  src="/assets/creaciones/bolsitas-confites-foam.jpg"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-inverse-surface/90 via-inverse-surface/25 to-transparent flex flex-col justify-end p-5">
                   <span className="text-tertiary-fixed text-xs font-bold uppercase tracking-wider">
-                    Aventura Infantil
+                    Bolsitas &amp; Dulceros
                   </span>
-                  <p className="text-white text-lg font-bold mb-0.5">Superhéroes al Rescate</p>
+                  <p className="text-white text-lg font-bold mb-0.5">Bolsitas en Foam Escarchado</p>
                   <p className="text-white/80 text-xs mb-0">
-                    Estructura extra-reforzada para 20 niños
+                    Bolsitas para confites decoradas con detalles hechos a mano
                   </p>
                 </div>
               </div>
@@ -413,18 +414,18 @@ export default function HomePage() {
               <div className="group relative rounded-xl overflow-hidden shadow-md bg-surface-container-lowest h-72">
                 <img
                   className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                  alt="Ángel Celestial Blanco & Dorado"
-                  src="https://lh3.googleusercontent.com/aida-public/AB6AXuBtVbDOLCVbhHdp9zZh73f3hEI0Dpr7f8OS9EXQOJk4S5-73SN4zXJZTI2gkrwN5EtjLQdiOsGk-pfESwCg0G2dA0oaxP1KT9WI4QsKYCD677ztCgQFHGDZHqBPSXF2iy3AFP386Br-fy2ptdKmGAyU2_EwAom5Oab-UuX2wU8sBN4Maa_QW1cWHMGF8nIP_eR2IKkEgKli0oXwHcfE_JHzNNyvjlGvHJbZUF1hE9XW"
+                  alt="Cajita para confites tema Conejo Bing"
+                  src="/assets/creaciones/cajita-confites-conejo-bing.jpg"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-inverse-surface/90 via-inverse-surface/25 to-transparent flex flex-col justify-end p-5">
                   <span className="text-secondary-fixed text-xs font-bold uppercase tracking-wider">
-                    Primera Comunión &amp; Bautizo
+                    Dulceros Temáticos
                   </span>
                   <p className="text-white text-lg font-bold mb-0.5">
-                    Ángel Celestial Blanco &amp; Dorado
+                    Cajita para Confites — Conejo Bing
                   </p>
                   <p className="text-white/80 text-xs mb-0">
-                    Cajitas con detalles en papel aperlado
+                    Personalizadas con el personaje favorito de tu fiesta
                   </p>
                 </div>
               </div>
@@ -433,18 +434,18 @@ export default function HomePage() {
               <div className="group relative rounded-xl overflow-hidden shadow-md bg-surface-container-lowest h-72">
                 <img
                   className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                  alt="Número 15 Floral Rose Gold"
-                  src="https://lh3.googleusercontent.com/aida-public/AB6AXuADJTvM4GVTmVaS-cYohY3ri-DKI3mlVLBwx-rdkIpHABrS27bkG6crjLnZdNXmkdyosNHH5zWc0xVZtUt-SFpytRpnLJqM5sFgSyjO0ssNrI7tU1VJBpCrxPNW_tEfg6H65Mf6ro5PFiOjtwEZIWeODiWsfmsQfUw3P7AbrnDLY22vTSTpdynUXFjNcKUFEyf4Ax5SIbIs56avB4xcpC1q1f-QS0za2U9luSfAlRiJ"
+                  alt="Granja de 45 cm en foam para fondo de decoración"
+                  src="/assets/creaciones/granja-45cm-foam.jpg"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-inverse-surface/90 via-inverse-surface/25 to-transparent flex flex-col justify-end p-5">
                   <span className="text-primary-fixed text-xs font-bold uppercase tracking-wider">
-                    Quinceañeras &amp; Graduaciones
+                    Manualidades en Foam
                   </span>
                   <p className="text-white text-lg font-bold mb-0.5">
-                    Número 15 Floral Rose Gold
+                    Granja en Foam (45 cm) para Fondo
                   </p>
                   <p className="text-white/80 text-xs mb-0">
-                    Diseño de autor para sesión de fotos
+                    Pieza decorativa artesanal ideal para mesa principal de cumpleaños
                   </p>
                 </div>
               </div>
