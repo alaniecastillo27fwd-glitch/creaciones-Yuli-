@@ -20,16 +20,23 @@ const app = express();
 const PORT = Number(process.env.PORT) || 4000;
 const DB_LABEL = (process.env.DB_DIALECT || 'postgres').toUpperCase();
 const ALLOWED_ORIGIN = process.env.FRONTEND_URL || 'http://localhost:5173';
+const LOCAL_DEV_ORIGIN_RE = /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/;
 
 // Confiar en 1 salto de proxy para req.ip sin exponer x-forwarded-for arbitrario
 app.set('trust proxy', 1);
 
-// 1. Cabeceras de seguridad y CORS estricto hacia FRONTEND_URL
+// 1. Cabeceras de seguridad y CORS (estricto en producción, flexible con puertos locales en desarrollo)
 app.use(securityHeaders);
 app.use(
   cors({
-    origin: ALLOWED_ORIGIN,
-    methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'],
+    origin: (origin, callback) => {
+      if (!origin || origin === ALLOWED_ORIGIN) return callback(null, true);
+      if (process.env.NODE_ENV !== 'production' && LOCAL_DEV_ORIGIN_RE.test(origin)) {
+        return callback(null, true);
+      }
+      return callback(null, false);
+    },
+    methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
     allowedHeaders: ['Content-Type', 'Authorization'],
     credentials: true
   })

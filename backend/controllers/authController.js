@@ -1,6 +1,7 @@
 import bcrypt from 'bcrypt';
 import jwt from 'jsonwebtoken';
 import crypto from 'crypto';
+import { Op } from 'sequelize';
 import {
   sequelize,
   Usuario,
@@ -8,7 +9,8 @@ import {
   UsuarioRol,
   ConsentimientoLegal,
   SolicitudEliminacion,
-  BitacoraAgenteIA
+  BitacoraAgenteIA,
+  ComentarioPublicacion
 } from '../models/index.js';
 
 const SALT_ROUNDS = 10;
@@ -226,7 +228,18 @@ export const updateProfile = async (req, res, next) => {
     const idUsuario = req.usuario.id_usuario;
     const { nombre_completo, email, telefono, password_actual, nueva_password } = req.body;
 
-    const usuario = await Usuario.findByPk(idUsuario);
+    const usuario = await Usuario.findByPk(idUsuario, {
+      include: [
+        {
+          model: Rol,
+          as: 'roles',
+          attributes: ['id_rol', 'nombre'],
+          through: { attributes: [] }
+        }
+      ],
+      order: [[{ model: Rol, as: 'roles' }, 'id_rol', 'ASC']]
+    });
+
     if (!usuario || !usuario.activo) {
       return res.status(404).json({
         ok: false,
@@ -235,24 +248,42 @@ export const updateProfile = async (req, res, next) => {
     }
 
     const cambios = {};
+    const nombreAnterior = usuario.nombre_completo;
 
     if (nombre_completo !== undefined) {
       cambios.nombre_completo = String(nombre_completo).trim();
     }
 
     if (email !== undefined) {
-      cambios.email = String(email).trim().toLowerCase();
+      const emailNormalizado = String(email).trim().toLowerCase();
+      if (emailNormalizado !== usuario.email) {
+        const otroUsuario = await Usuario.findOne({
+          where: {
+            email: emailNormalizado,
+            id_usuario: { [Op.ne]: idUsuario }
+          }
+        });
+        if (otroUsuario) {
+          return res.status(409).json({
+            ok: false,
+            mensaje: 'Ese correo electrónico ya está registrado en otra cuenta.'
+          });
+        }
+      }
+      cambios.email = emailNormalizado;
     }
 
     if (telefono !== undefined) {
-      cambios.telefono = telefono ? String(telefono).trim() : null;
+      const telLimpio = telefono === null ? '' : String(telefono).trim();
+      cambios.telefono = telLimpio.length > 0 ? telLimpio : null;
     }
 
     if (nueva_password && String(nueva_password).trim().length > 0) {
       const actualValida = await bcrypt.compare(String(password_actual || ''), usuario.password_hash);
       if (!actualValida) {
-        return res.status(401).json({
+        return res.status(400).json({
           ok: false,
+          codigo: 'PASSWORD_ACTUAL_INCORRECTA',
           mensaje: 'La contraseña actual proporcionada no es correcta.'
         });
       }
@@ -267,16 +298,34 @@ export const updateProfile = async (req, res, next) => {
     }
 
     await usuario.update(cambios);
+    await usuario.reload();
+
+    // Sincronizar el nombre del autor en sus comentarios publicados si cambió su nombre
+    if (cambios.nombre_completo && cambios.nombre_completo !== nombreAnterior) {
+      await ComentarioPublicacion.update(
+        { autor: cambios.nombre_completo },
+        { where: { id_usuario: idUsuario } }
+      ).catch(() => {});
+    }
+
+    const rolActivo = usuario.roles?.[0]?.nombre || req.usuario.rol;
+    const tokenRenovado = jwt.sign(
+      { id_usuario: usuario.id_usuario, rol: rolActivo },
+      process.env.JWT_SECRET,
+      { expiresIn: process.env.JWT_EXPIRES_IN || '8h' }
+    );
 
     return res.status(200).json({
       ok: true,
-      mensaje: 'Información personal actualizada correctamente.',
+      mensaje: 'Información personal actualizada y guardada correctamente.',
+      token: tokenRenovado,
       data: {
         id_usuario: usuario.id_usuario,
         nombre_completo: usuario.nombre_completo,
         email: usuario.email,
-        telefono: usuario.telefono,
-        rol: req.usuario.rol
+        telefono: usuario.telefono || '',
+        rol: rolActivo,
+        updated_at: usuario.updated_at
       }
     });
   } catch (error) {
@@ -299,8 +348,9 @@ export const requestAccountDeletion = async (req, res, next) => {
 
     const passwordValida = await bcrypt.compare(String(password_actual || ''), usuario.password_hash);
     if (!passwordValida) {
-      return res.status(401).json({
+      return res.status(400).json({
         ok: false,
+        codigo: 'PASSWORD_ACTUAL_INCORRECTA',
         mensaje: 'Contraseña actual incorrecta. No se registró la solicitud de eliminación.'
       });
     }

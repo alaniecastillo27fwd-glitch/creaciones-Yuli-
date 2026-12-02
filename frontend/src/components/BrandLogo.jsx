@@ -13,7 +13,7 @@ export default function BrandLogo({ size = 'recommended', className = '' }) {
 
   return (
     <div
-      className={`inline-flex items-center justify-center rounded-xl bg-white border border-outline-variant/80 shadow-sm ${className}`}
+      className={`yuli-logo-surface inline-flex items-center justify-center rounded-xl bg-white border border-outline-variant/80 shadow-sm ${className}`}
       style={{
         width: dimensiones.width,
         height: dimensiones.height,

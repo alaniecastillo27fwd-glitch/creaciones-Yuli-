@@ -2,6 +2,7 @@ import { createContext, useContext, useState, useEffect, useCallback } from 'rea
 
 const COLOR_STORAGE_KEY = 'creaciones_yuli_color_mode';
 const FONT_STORAGE_KEY = 'creaciones_yuli_font_scale';
+const THEME_STORAGE_KEY = 'creaciones_yuli_theme';
 
 export const MODOS_DALTONISMO = [
   {
@@ -67,7 +68,6 @@ function DaltonismSvgFilters() {
       }}
     >
       <defs>
-        {/* Protanopía (Rojo - Verde: deficiencia en conos L) */}
         <filter id="yuli-cvd-protanopia" colorInterpolationFilters="sRGB">
           <feColorMatrix
             type="matrix"
@@ -80,7 +80,6 @@ function DaltonismSvgFilters() {
           />
         </filter>
 
-        {/* Deuteranopía (Rojo - Verde: deficiencia en conos M) */}
         <filter id="yuli-cvd-deuteranopia" colorInterpolationFilters="sRGB">
           <feColorMatrix
             type="matrix"
@@ -93,7 +92,6 @@ function DaltonismSvgFilters() {
           />
         </filter>
 
-        {/* Tritanopía (Azul - Amarillo: deficiencia en conos S) */}
         <filter id="yuli-cvd-tritanopia" colorInterpolationFilters="sRGB">
           <feColorMatrix
             type="matrix"
@@ -106,7 +104,6 @@ function DaltonismSvgFilters() {
           />
         </filter>
 
-        {/* Acromatopsia (Escala de grises luminosa con alto contraste) */}
         <filter id="yuli-cvd-acromatopsia" colorInterpolationFilters="sRGB">
           <feColorMatrix
             type="matrix"
@@ -124,6 +121,15 @@ function DaltonismSvgFilters() {
 }
 
 export function AccessibilityProvider({ children }) {
+  const [tema, setTemaState] = useState(() => {
+    try {
+      const saved = window.localStorage.getItem(THEME_STORAGE_KEY);
+      return saved === 'oscuro' ? 'oscuro' : 'claro';
+    } catch {
+      return 'claro';
+    }
+  });
+
   const [modoColor, setModoColorState] = useState(() => {
     try {
       const saved = window.localStorage.getItem(COLOR_STORAGE_KEY);
@@ -141,6 +147,16 @@ export function AccessibilityProvider({ children }) {
       return 100;
     }
   });
+
+  useEffect(() => {
+    const root = document.documentElement;
+    root.classList.toggle('dark', tema === 'oscuro');
+    try {
+      window.localStorage.setItem(THEME_STORAGE_KEY, tema);
+    } catch {
+      // Ignorar si el almacenamiento está deshabilitado
+    }
+  }, [tema]);
 
   useEffect(() => {
     const root = document.documentElement;
@@ -173,6 +189,14 @@ export function AccessibilityProvider({ children }) {
     };
   }, [escalaTexto]);
 
+  const setTema = useCallback((nuevoTema) => {
+    setTemaState(nuevoTema === 'oscuro' ? 'oscuro' : 'claro');
+  }, []);
+
+  const alternarTema = useCallback(() => {
+    setTemaState((prev) => (prev === 'oscuro' ? 'claro' : 'oscuro'));
+  }, []);
+
   const setModoColor = useCallback((nuevoModo) => {
     if (IDS_VALIDOS.has(nuevoModo)) {
       setModoColorState(nuevoModo);
@@ -203,6 +227,7 @@ export function AccessibilityProvider({ children }) {
   }, []);
 
   const restablecerAccesibilidad = useCallback(() => {
+    setTemaState('claro');
     setModoColorState('normal');
     setEscalaTextoState(100);
   }, []);
@@ -211,11 +236,16 @@ export function AccessibilityProvider({ children }) {
     MODOS_DALTONISMO.find((m) => m.id === modoColor) || MODOS_DALTONISMO[0];
   const tamanoActual =
     TAMANOS_TEXTO.find((t) => t.valor === escalaTexto) || TAMANOS_TEXTO[1];
-  const tieneFiltroActivo = modoColor !== 'normal' || escalaTexto !== 100;
+  const esModoOscuro = tema === 'oscuro';
+  const tieneFiltroActivo = esModoOscuro || modoColor !== 'normal' || escalaTexto !== 100;
 
   return (
     <AccessibilityContext.Provider
       value={{
+        tema,
+        esModoOscuro,
+        setTema,
+        alternarTema,
         modoColor,
         modoActual,
         escalaTexto,
@@ -239,6 +269,10 @@ export function useAccessibility() {
   const ctx = useContext(AccessibilityContext);
   if (!ctx) {
     return {
+      tema: 'claro',
+      esModoOscuro: false,
+      setTema: () => {},
+      alternarTema: () => {},
       modoColor: 'normal',
       modoActual: MODOS_DALTONISMO[0],
       escalaTexto: 100,

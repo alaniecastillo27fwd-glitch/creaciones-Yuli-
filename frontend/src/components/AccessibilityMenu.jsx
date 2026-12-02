@@ -7,6 +7,9 @@ import {
 
 export default function AccessibilityMenu({ variant = 'topbar' }) {
   const {
+    tema,
+    esModoOscuro,
+    setTema,
     modoColor,
     modoActual,
     escalaTexto,
@@ -47,6 +50,52 @@ export default function AccessibilityMenu({ variant = 'topbar' }) {
   const esMinimo = escalaTexto <= TAMANOS_TEXTO[0].valor;
   const esMaximo = escalaTexto >= TAMANOS_TEXTO[TAMANOS_TEXTO.length - 1].valor;
 
+  const renderControlTema = () => (
+    <div className="p-2.5 rounded-xl bg-surface-container-low/80 border border-outline-variant/70 space-y-2">
+      <div className="flex items-center justify-between gap-2">
+        <span className="inline-flex items-center gap-1.5 text-xs font-bold text-on-surface">
+          <span className="material-symbols-outlined text-base text-primary">
+            {esModoOscuro ? 'dark_mode' : 'light_mode'}
+          </span>
+          <span>Apariencia</span>
+        </span>
+        <span className="px-2 py-0.5 rounded-full bg-primary-fixed text-primary-container text-[11px] font-bold">
+          {esModoOscuro ? 'Modo oscuro' : 'Modo claro'}
+        </span>
+      </div>
+
+      <div className="grid grid-cols-2 gap-1.5">
+        <button
+          type="button"
+          onClick={() => setTema('claro')}
+          aria-pressed={tema === 'claro'}
+          className={`flex items-center justify-center gap-1.5 py-2 px-2.5 rounded-xl border text-xs font-bold transition-all cursor-pointer ${
+            tema === 'claro'
+              ? 'bg-primary text-on-primary border-primary shadow-xs'
+              : 'bg-surface-container-lowest text-on-surface-variant border-outline-variant/70 hover:bg-primary-fixed/60 hover:text-primary'
+          }`}
+        >
+          <span className="material-symbols-outlined text-base">light_mode</span>
+          <span>Claro</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setTema('oscuro')}
+          aria-pressed={tema === 'oscuro'}
+          className={`flex items-center justify-center gap-1.5 py-2 px-2.5 rounded-xl border text-xs font-bold transition-all cursor-pointer ${
+            tema === 'oscuro'
+              ? 'bg-primary text-on-primary border-primary shadow-xs'
+              : 'bg-surface-container-lowest text-on-surface-variant border-outline-variant/70 hover:bg-primary-fixed/60 hover:text-primary'
+          }`}
+        >
+          <span className="material-symbols-outlined text-base">dark_mode</span>
+          <span>Oscuro</span>
+        </button>
+      </div>
+    </div>
+  );
+
   const renderControlTamanoLetra = () => (
     <div className="p-2.5 rounded-xl bg-surface-container-low/80 border border-outline-variant/70 space-y-2">
       <div className="flex items-center justify-between gap-2">
@@ -59,7 +108,6 @@ export default function AccessibilityMenu({ variant = 'topbar' }) {
         </span>
       </div>
 
-      {/* Botones A- y A+ */}
       <div className="flex items-center gap-2">
         <button
           type="button"
@@ -81,7 +129,6 @@ export default function AccessibilityMenu({ variant = 'topbar' }) {
         </button>
       </div>
 
-      {/* Niveles rápidos */}
       <div className="grid grid-cols-4 gap-1">
         {TAMANOS_TEXTO.map((opcion) => {
           const activo = escalaTexto === opcion.valor;
@@ -171,7 +218,11 @@ export default function AccessibilityMenu({ variant = 'topbar' }) {
             <span>Accesibilidad</span>
             {tieneFiltroActivo && (
               <span className="px-2 py-0.5 rounded-full bg-primary text-on-primary text-[10px] font-bold">
-                {modoColor !== 'normal' ? modoActual.nombre : `${escalaTexto}%`}
+                {esModoOscuro
+                  ? 'Oscuro'
+                  : modoColor !== 'normal'
+                    ? modoActual.nombre
+                    : `${escalaTexto}%`}
               </span>
             )}
           </span>
@@ -182,6 +233,7 @@ export default function AccessibilityMenu({ variant = 'topbar' }) {
 
         {abierto && (
           <div className="space-y-2.5 pl-1">
+            {renderControlTema()}
             {renderControlTamanoLetra()}
             {renderListaModosColor()}
             {tieneFiltroActivo && (
@@ -190,7 +242,7 @@ export default function AccessibilityMenu({ variant = 'topbar' }) {
                 onClick={restablecerAccesibilidad}
                 className="w-full py-2 rounded-xl border border-secondary text-secondary text-xs font-bold hover:bg-secondary-fixed cursor-pointer"
               >
-                Restablecer colores y tamaño
+                Restablecer ajustes
               </button>
             )}
           </div>
@@ -200,14 +252,13 @@ export default function AccessibilityMenu({ variant = 'topbar' }) {
   }
 
   const isSidebar = variant === 'sidebar';
-  const etiquetaActivaSidebar =
-    modoColor !== 'normal' && escalaTexto !== 100
-      ? `${modoActual.nombre} • ${escalaTexto}%`
-      : modoColor !== 'normal'
-        ? `Tono: ${modoActual.nombre}`
-        : escalaTexto !== 100
-          ? `Letra: ${tamanoActual.etiqueta}`
-          : 'Accesibilidad';
+  const etiquetaActivaSidebar = esModoOscuro
+    ? 'Modo oscuro'
+    : modoColor !== 'normal'
+      ? `Tono: ${modoActual.nombre}`
+      : escalaTexto !== 100
+        ? `Letra: ${tamanoActual.etiqueta}`
+        : 'Accesibilidad';
 
   return (
     <div ref={contenedorRef} className="relative">
@@ -216,8 +267,8 @@ export default function AccessibilityMenu({ variant = 'topbar' }) {
         onClick={() => setAbierto((prev) => !prev)}
         aria-haspopup="menu"
         aria-expanded={abierto}
-        title="Accesibilidad: tamaño de letra y tonos para daltonismo"
-        aria-label="Abrir opciones de accesibilidad: tamaño de letra y tonos de daltonismo"
+        title="Accesibilidad: modo claro/oscuro, tamaño de letra y daltonismo"
+        aria-label="Abrir opciones de accesibilidad: modo claro u oscuro, tamaño de letra y daltonismo"
         className={
           isSidebar
             ? `w-full flex items-center justify-between gap-2 px-3 py-2 rounded-xl border text-xs font-bold transition-all cursor-pointer ${
@@ -256,11 +307,11 @@ export default function AccessibilityMenu({ variant = 'topbar' }) {
       {abierto && (
         <div
           role="menu"
-          aria-label="Opciones de accesibilidad visual: tamaño de letra y daltonismo"
+          aria-label="Opciones de accesibilidad visual: modo claro y oscuro, tamaño de letra y daltonismo"
           className={
             isSidebar
-              ? 'fixed left-[282px] top-14 z-[60] w-80 max-w-[calc(100vw-300px)] max-h-[82vh] overflow-y-auto bg-surface-container-lowest rounded-2xl border border-outline-variant shadow-2xl p-3.5 space-y-3'
-              : 'absolute right-0 mt-2 z-[60] w-80 max-h-[82vh] overflow-y-auto bg-surface-container-lowest rounded-2xl border border-outline-variant shadow-2xl p-3.5 space-y-3'
+              ? 'fixed left-[282px] top-12 z-[60] w-80 max-w-[calc(100vw-300px)] max-h-[84vh] overflow-y-auto bg-surface-container-lowest rounded-2xl border border-outline-variant shadow-2xl p-3.5 space-y-3'
+              : 'absolute right-0 mt-2 z-[60] w-80 max-h-[84vh] overflow-y-auto bg-surface-container-lowest rounded-2xl border border-outline-variant shadow-2xl p-3.5 space-y-3'
           }
         >
           <div className="flex items-start justify-between gap-2 pb-2 border-b border-outline-variant/70">
@@ -272,7 +323,7 @@ export default function AccessibilityMenu({ variant = 'topbar' }) {
                 <span>Accesibilidad visual</span>
               </p>
               <p className="text-[11px] text-on-surface-variant mb-0">
-                Ajusta el tamaño de letra y tonos de daltonismo
+                Modo claro/oscuro, letra y tonos de daltonismo
               </p>
             </div>
             {tieneFiltroActivo && (
@@ -286,6 +337,7 @@ export default function AccessibilityMenu({ variant = 'topbar' }) {
             )}
           </div>
 
+          {renderControlTema()}
           {renderControlTamanoLetra()}
           {renderListaModosColor()}
         </div>

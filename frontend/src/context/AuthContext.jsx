@@ -3,9 +3,30 @@ import api from '../services/api';
 
 const AuthContext = createContext(null);
 
+const leerUsuarioGuardado = () => {
+  try {
+    const token = localStorage.getItem('cy_token');
+    const raw = localStorage.getItem('cy_usuario');
+    if (!token || !raw) return null;
+    const parsed = JSON.parse(raw);
+    return parsed && parsed.id_usuario ? parsed : null;
+  } catch {
+    return null;
+  }
+};
+
+const normalizarPerfil = (perfil) => ({
+  id_usuario: perfil.id_usuario,
+  nombre_completo: perfil.nombre_completo || '',
+  email: perfil.email || '',
+  telefono: perfil.telefono || '',
+  rol: perfil.rol || perfil.rol_activo || perfil.roles?.[0]?.nombre || 'Cliente',
+  updated_at: perfil.updated_at || null
+});
+
 export const AuthProvider = ({ children }) => {
-  const [usuario, setUsuario] = useState(null);
-  const [cargando, setCargando] = useState(true);
+  const [usuario, setUsuario] = useState(leerUsuarioGuardado);
+  const [cargando, setCargando] = useState(() => Boolean(localStorage.getItem('cy_token')));
 
   const logout = useCallback(() => {
     localStorage.removeItem('cy_token');
@@ -13,7 +34,30 @@ export const AuthProvider = ({ children }) => {
     setUsuario(null);
   }, []);
 
-  // Verifica la sesión real contra el backend al iniciar
+  const refrescarPerfil = useCallback(async () => {
+    const token = localStorage.getItem('cy_token');
+    if (!token) {
+      setUsuario(null);
+      return null;
+    }
+
+    const res = await api.get('/auth/profile', {
+      headers: { 'Cache-Control': 'no-cache' },
+      params: { _t: Date.now() }
+    });
+
+    if (res.data?.ok && res.data?.data) {
+      const usuarioVerificado = normalizarPerfil(res.data.data);
+      setUsuario(usuarioVerificado);
+      localStorage.setItem('cy_usuario', JSON.stringify(usuarioVerificado));
+      return usuarioVerificado;
+    }
+
+    logout();
+    return null;
+  }, [logout]);
+
+  // Verifica y sincroniza la sesión real al iniciar la aplicación
   useEffect(() => {
     const token = localStorage.getItem('cy_token');
     if (!token) {
@@ -21,31 +65,18 @@ export const AuthProvider = ({ children }) => {
       return;
     }
 
-    api
-      .get('/auth/profile')
-      .then((res) => {
-        if (res.data?.ok && res.data?.data) {
-          const perfil = res.data.data;
-          const usuarioVerificado = {
-            id_usuario: perfil.id_usuario,
-            nombre_completo: perfil.nombre_completo,
-            email: perfil.email,
-            telefono: perfil.telefono || '',
-            rol: perfil.rol_activo || perfil.roles?.[0]?.nombre || 'Cliente'
-          };
-          setUsuario(usuarioVerificado);
-          localStorage.setItem('cy_usuario', JSON.stringify(usuarioVerificado));
-        } else {
+    refrescarPerfil()
+      .catch((error) => {
+        // Solo cerrar sesión si el servidor rechazó el acceso (401/403/404)
+        const status = error?.response?.status;
+        if (status === 401 || status === 403 || status === 404) {
           logout();
         }
-      })
-      .catch(() => {
-        logout();
       })
       .finally(() => {
         setCargando(false);
       });
-  }, [logout]);
+  }, [refrescarPerfil, logout]);
 
   useEffect(() => {
     const handleExpired = () => logout();
@@ -53,7 +84,6 @@ export const AuthProvider = ({ children }) => {
     return () => window.removeEventListener('cy:session-expired', handleExpired);
   }, [logout]);
 
-  // Inicio de sesión real (Cliente, Administrador, Colaborador o Auditor) contra PostgreSQL + bcrypt + JWT
   const login = async (email, password) => {
     const response = await api.post('/auth/login', {
       email: email.trim().toLowerCase(),
@@ -62,16 +92,16 @@ export const AuthProvider = ({ children }) => {
 
     const { token, usuario: datosUsuario } = response.data;
     if (!token || !datosUsuario) {
-      throw new Error('Respuesta de autenticación incompleta del servidor.');
+      throw new Error('Respuesta de inicio de sesión incompleta del servidor.');
     }
 
+    const normalizado = normalizarPerfil(datosUsuario);
     localStorage.setItem('cy_token', token);
-    localStorage.setItem('cy_usuario', JSON.stringify(datosUsuario));
-    setUsuario(datosUsuario);
-    return datosUsuario;
+    localStorage.setItem('cy_usuario', JSON.stringify(normalizado));
+    setUsuario(normalizado);
+    return normalizado;
   };
 
-  // Registro real de nuevo Cliente con consentimiento explícito Ley N.º 8968
   const register = async ({
     nombre_completo,
     email,
@@ -91,12 +121,10 @@ export const AuthProvider = ({ children }) => {
       version_politica
     });
 
-    // Inicia sesión automáticamente con JWT real tras registrarse
     const usuarioLogueado = await login(email, password);
     return { ...regResponse.data, usuario: usuarioLogueado };
   };
 
-  // Actualización real de perfil en PostgreSQL (requiere password_actual si cambia contraseña)
   const actualizarPerfil = async ({
     nombre_completo,
     email,
@@ -116,17 +144,21 @@ export const AuthProvider = ({ children }) => {
     }
 
     const res = await api.put('/auth/profile', payload);
-    const actualizado = res.data?.data;
-
-    if (actualizado) {
-      localStorage.setItem('cy_usuario', JSON.stringify(actualizado));
-      setUsuario(actualizado);
+    if (!res.data?.ok || !res.data?.data) {
+      throw new Error(res.data?.mensaje || 'No se pudo confirmar el guardado del perfil.');
     }
 
+    if (res.data.token) {
+      localStorage.setItem('cy_token', res.data.token);
+    }
+
+    const actualizado = normalizarPerfil(res.data.data);
+    localStorage.setItem('cy_usuario', JSON.stringify(actualizado));
+    setUsuario(actualizado);
+    window.dispatchEvent(new CustomEvent('cy:profile-updated', { detail: actualizado }));
     return actualizado;
   };
 
-  // Solicitud ARCO real de eliminación de cuenta en tabla solicitudes_eliminacion (Ley N.º 8968)
   const solicitarEliminacionCuenta = async ({ password_actual, motivo_solicitud }) => {
     const res = await api.post('/auth/delete-request', {
       password_actual,
@@ -144,6 +176,7 @@ export const AuthProvider = ({ children }) => {
         cargando,
         login,
         register,
+        refrescarPerfil,
         actualizarPerfil,
         solicitarEliminacionCuenta,
         logout

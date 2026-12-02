@@ -97,19 +97,27 @@ export const validateProfileUpdate = (req, res, next) => {
   const errores = [];
 
   if (nombre_completo !== undefined) {
-    if (typeof nombre_completo !== 'string' || nombre_completo.trim().length < 3) {
+    const limpio = typeof nombre_completo === 'string' ? nombre_completo.trim() : '';
+    if (limpio.length < 3) {
       errores.push('El nombre completo debe tener al menos 3 caracteres.');
+    } else if (limpio.length > 120) {
+      errores.push('El nombre completo no puede superar los 120 caracteres.');
     }
   }
 
   if (email !== undefined) {
-    if (!EMAIL_REGEX.test(String(email).trim())) {
+    const emailLimpio = typeof email === 'string' ? email.trim() : '';
+    if (!EMAIL_REGEX.test(emailLimpio) || emailLimpio.length > 150) {
       errores.push('El correo electrónico no tiene un formato válido.');
     }
   }
 
-  if (telefono !== undefined && telefono !== null && typeof telefono !== 'string') {
-    errores.push('El teléfono debe ser una cadena de texto.');
+  if (telefono !== undefined && telefono !== null) {
+    if (typeof telefono !== 'string') {
+      errores.push('El teléfono debe ser texto válido.');
+    } else if (telefono.trim().length > 25) {
+      errores.push('El teléfono no puede superar los 25 caracteres.');
+    }
   }
 
   if (nueva_password !== undefined && String(nueva_password).trim().length > 0) {

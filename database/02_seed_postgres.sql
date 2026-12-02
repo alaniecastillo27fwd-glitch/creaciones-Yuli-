@@ -13,10 +13,10 @@ INSERT INTO roles (id_rol, nombre, descripcion) VALUES
 ON CONFLICT (id_rol) DO NOTHING;
 
 -- 2. USUARIOS DE PRUEBA CON HASHES BCRYPT REALES (10 RONDAS)
--- Administrador (anacletalapeliroja@gmail.com): configurado mediante bcrypt
+-- Administrador (yuli.rv@hotmail.com): configurado mediante bcrypt
 -- Colaborador / Cliente / Auditor: Yuli2026*
 INSERT INTO usuarios (id_usuario, nombre_completo, email, telefono, password_hash, activo) VALUES
-  (1,'Yuliana Morales (Dueña & Administradora)','anacletalapeliroja@gmail.com','+506 5714-7889','$2b$10$4kjTl8JYRkHnJEbQSCyzSOJc.ohq56NAF3G/T9NRQumEHBtbbCLB.', TRUE),
+  (1,'Yulieth','yuli.rv@hotmail.com','+506 5714-7889','$2b$10$1ZlKg4m80yyyAx92u9obguWpUE0EZfoMWg6sF5rmjW0HtMFXnItbS', TRUE),
   (2,'Valeria Solís (Colaboradora)','colaborador@creacionesyuli.cr','+506 8722-3344','$2b$10$/cWNP784cKNc7pavzuXP0.24Mj0EjLuUaHTt4HppS4tEONGAFgiGa', TRUE),
   (3,'Carlos Méndez Rojas (Cliente)','cliente@correo.cr','+506 8633-4455','$2b$10$/cWNP784cKNc7pavzuXP0.24Mj0EjLuUaHTt4HppS4tEONGAFgiGa', TRUE),
   (4,'Marco Vargas Castro (Auditor)','auditor@creacionesyuli.cr','+506 8544-5566','$2b$10$/cWNP784cKNc7pavzuXP0.24Mj0EjLuUaHTt4HppS4tEONGAFgiGa', TRUE)
