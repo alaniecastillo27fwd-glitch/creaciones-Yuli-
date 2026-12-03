@@ -1,17 +1,17 @@
-import { useState, useEffect, useCallback } from'react';
-import FeedbackBanner from'./FeedbackBanner';
-import ConfirmDeleteModal from'./ConfirmDeleteModal';
-import api from'../services/api';
+import { useState, useEffect, useCallback } from 'react';
+import FeedbackBanner from './FeedbackBanner';
+import ConfirmDeleteModal from './ConfirmDeleteModal';
+import api from '../services/api';
 
 const UNIDADES_MEDIDA = [
-'pliego',
-'paquete',
-'unidad',
-'lamina',
-'metro',
-'rollo',
-'litro',
-'caja'
+  'pliego',
+  'paquete',
+  'unidad',
+  'lamina',
+  'metro',
+  'rollo',
+  'litro',
+  'caja'
 ];
 
 export default function MaterialsManager() {
@@ -52,10 +52,10 @@ export default function MaterialsManager() {
     } catch {
       setConectadoBD(false);
       setFeedback({
-        tipo:'aviso',
-        titulo:'Conectando con el inventario',
+        tipo: 'aviso',
+        titulo: 'Conectando con el inventario',
         mensaje:
-'No pudimos cargar los materiales en este momento. Intenta actualizar en unos segundos.'
+          'No pudimos cargar los materiales en este momento. Intenta actualizar en unos segundos.'
       });
     } finally {
       setCargando(false);
@@ -73,19 +73,19 @@ export default function MaterialsManager() {
 
     if (!nombreMaterial.trim() || nombreMaterial.trim().length < 2) {
       setFeedback({
-        tipo:'aviso',
-        titulo:'Escribe el nombre del material',
-        mensaje:'Por favor indica el nombre del material (ej. Foamy escarchado, Cartulina, Silicón).'
+        tipo: 'aviso',
+        titulo: 'Escribe el nombre del material',
+        mensaje: 'Por favor indica el nombre del material (ej. Foamy escarchado, Cartulina, Silicón).'
       });
       return;
     }
 
     const cantidadNum = Number(cantidadInicial);
-    if (cantidadInicial ==='' || Number.isNaN(cantidadNum) || cantidadNum < 0) {
+    if (cantidadInicial === '' || Number.isNaN(cantidadNum) || cantidadNum < 0) {
       setFeedback({
-        tipo:'aviso',
-        titulo:'Indica la cantidad inicial',
-        mensaje:'Ingresa cuántos materiales hay disponibles actualmente (0 o más).'
+        tipo: 'aviso',
+        titulo: 'Indica la cantidad inicial',
+        mensaje: 'Ingresa cuántos materiales hay disponibles actualmente (0 o más).'
       });
       return;
     }
@@ -97,15 +97,15 @@ export default function MaterialsManager() {
         nombre_insumo: nombreMaterial.trim(),
         unidad_medida: unidadMedida,
         stock_actual: cantidadNum,
-        stock_minimo: Number(stockMinimo) >= 0? Number(stockMinimo) : 5,
-        costo_unitario_crc: Number(costoUnitario) >= 0? Number(costoUnitario) : 0
+        stock_minimo: Number(stockMinimo) >= 0 ? Number(stockMinimo) : 5,
+        costo_unitario_crc: Number(costoUnitario) >= 0 ? Number(costoUnitario) : 0
       });
 
       const nuevo = res.data?.data;
       if (nuevo) {
         setMateriales((prev) => [...prev, nuevo]);
         setCantidadesEditadas((prev) => ({
-         ...prev,
+          ...prev,
           [nuevo.id_insumo]: String(Number(nuevo.stock_actual))
         }));
       } else {
@@ -113,8 +113,8 @@ export default function MaterialsManager() {
       }
 
       setFeedback({
-        tipo:'exito',
-        titulo:'¡Material guardado!',
+        tipo: 'exito',
+        titulo: '¡Material guardado!',
         mensaje: `Se agregó "${nombreMaterial.trim()}" con una cantidad de ${cantidadNum} ${unidadMedida}(s). Ya puedes cambiar su cantidad cuando quieras.`
       });
 
@@ -123,11 +123,11 @@ export default function MaterialsManager() {
       setCostoUnitario('');
     } catch (error) {
       setFeedback({
-        tipo:'error',
-        titulo:'No se pudo guardar el material',
+        tipo: 'error',
+        titulo: 'No se pudo guardar el material',
         mensaje:
           error.response?.data?.mensaje ||
-'No se pudo completar el registro. Inténtalo de nuevo.'
+          'No se pudo completar el registro. Inténtalo de nuevo.'
       });
     } finally {
       setGuardandoNuevo(false);
@@ -136,11 +136,11 @@ export default function MaterialsManager() {
 
   // 2. Cambiar la cantidad de un material en Backend + Base de Datos (PATCH /api/inventario/:id/cantidad)
   const cambiarCantidadMaterial = async (material, nuevaCantidadRaw) => {
-    if (nuevaCantidadRaw ==='' || nuevaCantidadRaw === null || nuevaCantidadRaw === undefined) {
+    if (nuevaCantidadRaw === '' || nuevaCantidadRaw === null || nuevaCantidadRaw === undefined) {
       setFeedback({
-        tipo:'aviso',
-        titulo:'Cantidad vacía',
-        mensaje:'Ingresa un número válido mayor o igual a 0 antes de guardar.'
+        tipo: 'aviso',
+        titulo: 'Cantidad vacía',
+        mensaje: 'Ingresa un número válido mayor o igual a 0 antes de guardar.'
       });
       return;
     }
@@ -159,31 +159,31 @@ export default function MaterialsManager() {
       setMateriales((prev) =>
         prev.map((item) =>
           item.id_insumo === material.id_insumo
-           ? actualizado || {
-               ...item,
-                stock_actual: nuevaCantidad,
-                alerta_stock_bajo: nuevaCantidad <= Number(item.stock_minimo)
-              }
+            ? actualizado || {
+              ...item,
+              stock_actual: nuevaCantidad,
+              alerta_stock_bajo: nuevaCantidad <= Number(item.stock_minimo)
+            }
             : item
         )
       );
       setCantidadesEditadas((prev) => ({
-       ...prev,
+        ...prev,
         [material.id_insumo]: String(nuevaCantidad)
       }));
 
       setFeedback({
-        tipo:'exito',
-        titulo:'Cantidad actualizada',
+        tipo: 'exito',
+        titulo: 'Cantidad actualizada',
         mensaje: `"${material.nombre_insumo}" ahora tiene ${nuevaCantidad} ${material.unidad_medida}(s).`
       });
     } catch (error) {
       setFeedback({
-        tipo:'error',
-        titulo:'No se pudo actualizar la cantidad',
+        tipo: 'error',
+        titulo: 'No se pudo actualizar la cantidad',
         mensaje:
           error.response?.data?.mensaje ||
-'No se pudo actualizar en este momento. Inténtalo de nuevo.'
+          'No se pudo actualizar en este momento. Inténtalo de nuevo.'
       });
     } finally {
       setActualizandoId(null);
@@ -198,19 +198,19 @@ export default function MaterialsManager() {
     try {
       await api.delete(`/inventario/${materialAEliminar.id_insumo}`);
       setMateriales((prev) =>
-        prev.filter((m) => m.id_insumo!== materialAEliminar.id_insumo)
+        prev.filter((m) => m.id_insumo !== materialAEliminar.id_insumo)
       );
       setFeedback({
-        tipo:'info',
-        titulo:'Material eliminado',
+        tipo: 'info',
+        titulo: 'Material eliminado',
         mensaje: `Se eliminó "${materialAEliminar.nombre_insumo}" del inventario.`
       });
       setMaterialAEliminar(null);
     } catch (error) {
       setFeedback({
-        tipo:'error',
-        titulo:'No se pudo eliminar el material',
-        mensaje: error.response?.data?.mensaje ||'Inténtalo de nuevo.'
+        tipo: 'error',
+        titulo: 'No se pudo eliminar el material',
+        mensaje: error.response?.data?.mensaje || 'Inténtalo de nuevo.'
       });
     } finally {
       setEliminandoMaterial(false);
@@ -235,15 +235,14 @@ export default function MaterialsManager() {
                 Inventario de Materiales del Taller
               </h2>
               <span
-                className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold ${
-                  conectadoBD
-                   ?'bg-[#e6f4ea] text-[#137333]'
-                    :'bg-tertiary-fixed text-tertiary'
-                }`}
+                className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold ${conectadoBD
+                  ? 'bg-[#e6f4ea] text-[#137333]'
+                  : 'bg-tertiary-fixed text-tertiary'
+                  }`}
               >
                 {conectadoBD
-                 ?'● Inventario sincronizado'
-                  :'○ Reconectando...'}
+                  ? '● Inventario sincronizado'
+                  : '○ Reconectando...'}
               </span>
             </div>
             <p className="text-xs text-on-surface-variant mb-0">
@@ -375,7 +374,7 @@ export default function MaterialsManager() {
               className="w-full py-2.5 px-4 rounded-full bg-secondary text-on-secondary hover:bg-[#A3125B] font-bold text-xs shadow-sm transition-all cursor-pointer flex items-center justify-center gap-1.5"
             >
               <span className="material-symbols-outlined text-base">add</span>
-              <span>{guardandoNuevo?'Guardando...' :'Agregar'}</span>
+              <span>{guardandoNuevo ? 'Guardando...' : 'Agregar'}</span>
             </button>
           </div>
         </form>
@@ -398,13 +397,13 @@ export default function MaterialsManager() {
               </tr>
             </thead>
             <tbody className="divide-y divide-outline-variant/50 text-sm">
-              {cargando? (
+              {cargando ? (
                 <tr>
                   <td colSpan="8" className="py-8 text-center text-on-surface-variant">
                     Cargando materiales...
                   </td>
                 </tr>
-              ) : materiales.length === 0? (
+              ) : materiales.length === 0 ? (
                 <tr>
                   <td colSpan="8" className="py-8 text-center text-on-surface-variant">
                     No hay materiales registrados aún. Agrega el primero en el formulario superior.
@@ -414,8 +413,8 @@ export default function MaterialsManager() {
                 materiales.map((mat) => {
                   const cantidadActualNum = Number(mat.stock_actual);
                   const cantidadInput =
-                    cantidadesEditadas[mat.id_insumo]!== undefined
-                     ? cantidadesEditadas[mat.id_insumo]
+                    cantidadesEditadas[mat.id_insumo] !== undefined
+                      ? cantidadesEditadas[mat.id_insumo]
                       : String(cantidadActualNum);
                   const enAlerta = cantidadActualNum <= Number(mat.stock_minimo);
                   const estaActualizando = actualizandoId === mat.id_insumo;
@@ -461,12 +460,12 @@ export default function MaterialsManager() {
                             value={cantidadInput}
                             onChange={(e) =>
                               setCantidadesEditadas((prev) => ({
-                               ...prev,
+                                ...prev,
                                 [mat.id_insumo]: e.target.value
                               }))
                             }
                             onKeyDown={(e) => {
-                              if (e.key ==='Enter') {
+                              if (e.key === 'Enter') {
                                 e.preventDefault();
                                 cambiarCantidadMaterial(mat, cantidadInput);
                               }
@@ -486,14 +485,14 @@ export default function MaterialsManager() {
                           </button>
 
                           {/* Botón Guardar cuando se escribe un número distinto */}
-                          {Number(cantidadInput)!== cantidadActualNum && (
+                          {Number(cantidadInput) !== cantidadActualNum && (
                             <button
                               type="button"
                               disabled={estaActualizando}
                               onClick={() => cambiarCantidadMaterial(mat, cantidadInput)}
                               className="px-3 py-1.5 rounded-full bg-primary text-white text-xs font-bold shadow-sm hover:bg-primary-container cursor-pointer"
                             >
-                              {estaActualizando?'...' :'Guardar'}
+                              {estaActualizando ? '...' : 'Guardar'}
                             </button>
                           )}
                         </div>
@@ -506,13 +505,13 @@ export default function MaterialsManager() {
                         ₡{Number(mat.costo_unitario_crc || 0).toLocaleString('es-CR')}
                       </td>
                       <td className="py-3.5 px-4">
-                        {enAlerta? (
+                        {enAlerta ? (
                           <span className="inline-flex items-center gap-1 whitespace-nowrap px-2.5 py-1 rounded-full bg-secondary-fixed text-secondary text-xs font-bold">
-                            Stock Bajo
+                            ⚠️ Stock Bajo
                           </span>
                         ) : (
                           <span className="inline-flex items-center gap-1 whitespace-nowrap px-2.5 py-1 rounded-full bg-[#e6f4ea] text-[#137333] text-xs font-bold">
-                            Disponible
+                            ✓ Disponible
                           </span>
                         )}
                       </td>
@@ -538,11 +537,11 @@ export default function MaterialsManager() {
         abierto={Boolean(materialAEliminar)}
         titulo="¿Eliminar material del inventario?"
         entidad="Material / Insumo"
-        elemento={materialAEliminar?.nombre_insumo ||''}
+        elemento={materialAEliminar?.nombre_insumo || ''}
         detalle={
           materialAEliminar
-           ? `ID #${materialAEliminar.id_insumo} • Stock actual: ${Number(materialAEliminar.stock_actual)} ${materialAEliminar.unidad_medida}(s) • Costo unit.: ₡${Number(materialAEliminar.costo_unitario_crc || 0).toLocaleString('es-CR')}`
-            :''
+            ? `ID #${materialAEliminar.id_insumo} • Stock actual: ${Number(materialAEliminar.stock_actual)} ${materialAEliminar.unidad_medida}(s) • Costo unit.: ₡${Number(materialAEliminar.costo_unitario_crc || 0).toLocaleString('es-CR')}`
+            : ''
         }
         advertencia="Esta acción eliminará el material de forma permanente del inventario y no se puede deshacer."
         eliminando={eliminandoMaterial}

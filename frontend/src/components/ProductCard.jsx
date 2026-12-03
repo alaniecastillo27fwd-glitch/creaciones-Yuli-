@@ -1,11 +1,11 @@
 // Fotografías reales de Creaciones Yuli por categoría (extraídas de su página oficial)
 const CATEGORY_REAL_IMAGES = {
-  1:'/assets/creaciones/pinata-cola-sirena-50cm.jpg',
-  2:'/assets/creaciones/cake-toppers-foam.jpg',
-  3:'/assets/creaciones/centro-mesa-cola-sirena.jpg',
-  4:'/assets/creaciones/cajas-mario-bros.jpg',
-  5:'/assets/creaciones/microfonos-fieltro-terapia.jpg',
-  6:'/assets/creaciones/decoracion-navidena.jpg'
+  1: '/assets/creaciones/pinata-cola-sirena-50cm.jpg',
+  2: '/assets/creaciones/cake-toppers-foam.jpg',
+  3: '/assets/creaciones/centro-mesa-cola-sirena.jpg',
+  4: '/assets/creaciones/cajas-mario-bros.jpg',
+  5: '/assets/creaciones/microfonos-fieltro-terapia.jpg',
+  6: '/assets/creaciones/decoracion-navidena.jpg'
 };
 
 export default function ProductCard({ producto, onCotizar }) {
@@ -20,23 +20,26 @@ export default function ProductCard({ producto, onCotizar }) {
     categoria
   } = producto;
 
-  const precioFormateado = Number(precio_base_crc || 0).toLocaleString('es-CR', {
+  const precioNumerico = Number(precio_base_crc || 0);
+  const precioFormateado = precioNumerico.toLocaleString('es-CR', {
     minimumFractionDigits: 0
   });
 
   const imagenMostrar =
     imagen_url && (imagen_url.startsWith('/') || imagen_url.startsWith('http'))
-     ? imagen_url
+      ? imagen_url
       : CATEGORY_REAL_IMAGES[id_categoria] || CATEGORY_REAL_IMAGES[1];
 
   return (
     <article className="group bg-surface-container-lowest rounded-xl overflow-hidden border border-outline-variant/60 shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col justify-between">
       <div>
         {/* Imagen Superior Estilo Stitch */}
-        <div className="relative h-56 w-full overflow-hidden bg-surface-container">
+        <div className="relative h-60 w-full overflow-hidden bg-surface-container">
           <img
             src={imagenMostrar}
             alt={nombre}
+            loading="lazy"
+            decoding="async"
             className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
           />
           {categoria?.nombre && (
@@ -70,10 +73,10 @@ export default function ProductCard({ producto, onCotizar }) {
       <div className="px-5 pb-5 pt-2 border-t border-outline-variant/40 flex flex-col gap-3">
         <div className="flex items-baseline justify-between">
           <span className="text-xs text-on-surface-variant font-semibold">
-            Precio base desde:
+            {precioNumerico > 0 ? 'Precio base desde:' : 'Precio:'}
           </span>
           <span className="text-xl font-bold text-primary-container">
-            ₡{precioFormateado}
+            {precioNumerico > 0 ? `₡${precioFormateado}` : 'A cotizar'}
           </span>
         </div>
 

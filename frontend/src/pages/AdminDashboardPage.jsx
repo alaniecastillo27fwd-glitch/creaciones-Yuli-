@@ -5,10 +5,10 @@ import Footer from'../components/Footer';
 import FeedbackBanner from'../components/FeedbackBanner';
 import MaterialsManager from'../components/MaterialsManager';
 import ConfirmDeleteModal from'../components/ConfirmDeleteModal';
-import FacebookSyncPanel from'../components/FacebookSyncPanel';
-import TreintaGestionHub from'../components/gestion/TreintaGestionHub';
-import { useWorkshop, CATEGORIAS_PEDIDO } from'../context/WorkshopContext';
-import { consultarAsistentePersonal } from'../services/aiService';
+import FacebookSyncPanel from '../components/FacebookSyncPanel';
+import AdminAgentsHub from '../components/AdminAgentsHub';
+import TreintaGestionHub from '../components/gestion/TreintaGestionHub';
+import { useWorkshop, CATEGORIAS_PEDIDO } from '../context/WorkshopContext';
 
 const ALLOWED_IMAGE_MIMES = ['image/jpeg','image/png','image/webp'];
 const MAX_IMAGE_BYTES = 2 * 1024 * 1024; // 2 MB
@@ -856,88 +856,22 @@ export default function AdminDashboardPage() {
         {/* APARTADO 3: MATERIALES E INVENTARIO */}
         {tabActiva ==='materiales' && <MaterialsManager />}
 
-        {/* APARTADO 4: ASISTENTE IA PERSONAL (VÍA services/aiService.js) */}
-        {tabActiva ==='asistente_ia' && (
-          <section className="max-w-4xl mx-auto bg-surface-container-lowest rounded-2xl border border-outline-variant p-6 sm:p-8 shadow-sm">
-            <div className="flex items-center gap-3 mb-4">
-              <div className="w-12 h-12 rounded-2xl bg-primary text-on-primary flex items-center justify-center shadow-sm">
-                <span className="material-symbols-outlined text-2xl">smart_toy</span>
-              </div>
-              <div>
-                <span className="text-xs font-bold uppercase text-secondary">
-                  Asistente Virtual del Taller
-                </span>
-                <h2 className="text-2xl font-bold text-on-surface mb-0">
-                  Asistente IA Personal — Creaciones Yuli
-                </h2>
-              </div>
-            </div>
-
-            <div className="flex flex-wrap gap-2 mb-5">
-              <button
-                type="button"
-                onClick={(e) =>
-                  handleConsultarIA(e,'Calcular costo y precio de una Piñata 3D personalizada')
-                }
-                className="px-3.5 py-1.5 rounded-full bg-primary-fixed text-primary text-xs font-bold hover:bg-primary hover:text-white transition-colors cursor-pointer"
-              >
-                Calcular cotización de Piñata 3D
-              </button>
-              <button
-                type="button"
-                onClick={(e) =>
-                  handleConsultarIA(e,'Redactar texto para nueva publicación del muro')
-                }
-                className="px-3.5 py-1.5 rounded-full bg-secondary-fixed text-secondary text-xs font-bold hover:bg-secondary hover:text-white transition-colors cursor-pointer"
-              >
-                Redactar texto para publicación
-              </button>
-              <button
-                type="button"
-                onClick={(e) =>
-                  handleConsultarIA(e,'Resumen de mis pedidos pendientes en agenda')
-                }
-                className="px-3.5 py-1.5 rounded-full bg-tertiary-fixed text-tertiary text-xs font-bold hover:bg-tertiary hover:text-white transition-colors cursor-pointer"
-              >
-                Analizar pedidos pendientes
-              </button>
-            </div>
-
-            <div className="bg-surface-container-low rounded-2xl border border-outline-variant/60 p-4 h-80 overflow-y-auto space-y-3 mb-4">
-              {historialIA.map((msg, idx) => (
-                <div
-                  key={idx}
-                  className={`p-3.5 rounded-2xl text-xs sm:text-sm whitespace-pre-line ${
-                    msg.emisor ==='ia'
-                     ?'bg-white border border-outline-variant text-on-surface mr-8'
-                      :'bg-primary text-on-primary ml-8'
-                  }`}
-                >
-                  <strong className="block text-[11px] uppercase opacity-75 mb-1">
-                    {msg.emisor ==='ia'?'Asistente IA Yuli' :'Tú (Dueña)'}
-                  </strong>
-                  {msg.texto}
-                </div>
-              ))}
-            </div>
-
-            <form onSubmit={(e) => handleConsultarIA(e)} className="flex gap-2">
-              <input
-                type="text"
-                placeholder="Pregúntale a tu asistente sobre costos, materiales o borradores..."
-                value={consultaIA}
-                onChange={(e) => setConsultaIA(e.target.value)}
-                className="flex-1 px-4 py-3 rounded-full border border-outline-variant bg-surface text-sm focus:outline-none focus:border-primary"
-              />
-              <button
-                type="submit"
-                className="px-6 py-3 rounded-full bg-secondary text-on-secondary font-bold text-sm shadow-sm hover:bg-[#A3125B] cursor-pointer flex items-center gap-1.5"
-              >
-                <span className="material-symbols-outlined text-base">auto_awesome</span>
-                <span>Consultar IA</span>
-              </button>
-            </form>
-          </section>
+        {/* APARTADO 4: CENTRO DE 3 AGENTES IA EXCLUSIVOS DEL ADMINISTRADOR */}
+        {tabActiva === 'asistente_ia' && (
+          <AdminAgentsHub
+            totalCotizaciones={cotizaciones.length}
+            pendientes={cotizaciones.filter((c) => c.estado === 'pendiente').length}
+            onPublicarBorrador={async (borrador) => {
+              await crearPublicacion({
+                titulo: borrador.titulo,
+                categoria: borrador.categoria,
+                cliente_referencia: borrador.cliente_referencia || 'Creaciones Yuli',
+                precio_referencia_crc: Number(borrador.precio_referencia_crc) || 0,
+                descripcion: borrador.descripcion,
+                imagen: '/assets/creaciones/portada-creaciones-yuli.jpg'
+              });
+            }}
+          />
         )}
       </main>
 

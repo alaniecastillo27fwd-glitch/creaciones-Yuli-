@@ -499,3 +499,19 @@ CREATE TABLE IF NOT EXISTS facebook_sync_config (
 
 DROP TRIGGER IF EXISTS trg_facebook_sync_config_updated_at ON facebook_sync_config;
 CREATE TRIGGER trg_facebook_sync_config_updated_at BEFORE UPDATE ON facebook_sync_config FOR EACH ROW EXECUTE FUNCTION trigger_set_updated_at();
+
+-- =============================================================================
+-- NIVEL 7: HISTORIAL PERSISTENTE DEL CHATBOT MASCOTA MOLLY
+-- =============================================================================
+
+CREATE TABLE IF NOT EXISTS mensajes_chat_molly (
+  id_mensaje BIGSERIAL PRIMARY KEY,
+  id_usuario INT NULL REFERENCES usuarios(id_usuario) ON DELETE SET NULL,
+  sesion_chat VARCHAR(80) NOT NULL,
+  emisor VARCHAR(20) NOT NULL CHECK (emisor IN ('usuario', 'molly')),
+  contenido TEXT NOT NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE INDEX IF NOT EXISTS idx_molly_usuario ON mensajes_chat_molly (id_usuario, id_mensaje);
+CREATE INDEX IF NOT EXISTS idx_molly_sesion ON mensajes_chat_molly (sesion_chat, id_mensaje);

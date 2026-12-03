@@ -1,7 +1,8 @@
 import fs from 'fs';
 import path from 'path';
 import os from 'os';
-import { execFileSync } from 'child_process';
+import net from 'net';
+import { execFileSync, spawn } from 'child_process';
 import { fileURLToPath } from 'url';
 import dotenv from 'dotenv';
 import pg from 'pg';
@@ -24,6 +25,106 @@ const PG_PASSWORD = process.env.DB_PASSWORD || '1234';
 const PG_DB = process.env.DB_NAME || 'creaciones_yuli';
 
 const IDENT_REGEX = /^[a-zA-Z_][a-zA-Z0-9_]*$/;
+
+const isPortOpen = (host, port, timeoutMs = 600) =>
+  new Promise((resolve) => {
+    const socket = net.createConnection({ host, port });
+    const done = (ok) => {
+      socket.removeAllListeners();
+      socket.destroy();
+      resolve(ok);
+    };
+    socket.setTimeout(timeoutMs);
+    socket.once('connect', () => done(true));
+    socket.once('timeout', () => done(false));
+    socket.once('error', () => done(false));
+  });
+
+const waitForPort = async (host, port, maxWaitMs = 8000) => {
+  const start = Date.now();
+  while (Date.now() - start < maxWaitMs) {
+    if (await isPortOpen(host, port, 500)) return true;
+    await new Promise((r) => setTimeout(r, 250));
+  }
+  return false;
+};
+
+/**
+ * Garantiza que PostgreSQL embebido esté encendido antes de conectar Sequelize.
+ * Si el puerto ya responde (servicio externo o ya iniciado), retorna inmediatamente.
+ */
+export const ensurePostgresRunning = async () => {
+  const dialect = (process.env.DB_DIALECT || 'postgres').toLowerCase();
+  if (dialect !== 'postgres') return true;
+
+  const isLocal = PG_HOST === '127.0.0.1' || PG_HOST === 'localhost';
+  if (!isLocal) return true;
+
+  if (await isPortOpen(PG_HOST, PG_PORT)) {
+    return true;
+  }
+
+  const pgCtlExe = path.join(PG_BIN_DIR, 'pg_ctl.exe');
+  const postgresExe = path.join(PG_BIN_DIR, 'postgres.exe');
+  const dataVersionFile = path.join(PG_DATA_DIR, 'PG_VERSION');
+
+  // Si es una instalación limpia sin carpeta de datos aún, inicializar y poblar automáticamente
+  if (!fs.existsSync(dataVersionFile)) {
+    if (fs.existsSync(path.join(PG_BIN_DIR, 'initdb.exe'))) {
+      console.log('[INFO] Inicializando PostgreSQL local por primera vez...');
+      await startAndSeedPostgres();
+      return await waitForPort(PG_HOST, PG_PORT, 8000);
+    }
+    return false;
+  }
+
+  // Limpiar archivo postmaster.pid huérfano tras un cierre abrupto si el puerto no está activo
+  const pidFile = path.join(PG_DATA_DIR, 'postmaster.pid');
+  if (fs.existsSync(pidFile)) {
+    try {
+      fs.unlinkSync(pidFile);
+    } catch {
+      // Ignorar si el proceso ya está tomando el archivo
+    }
+  }
+
+  console.log(`[INFO] PostgreSQL apagado en ${PG_HOST}:${PG_PORT}. Iniciando automáticamente...`);
+
+  let started = false;
+  // Iniciar postgres.exe directamente en segundo plano (arranque rápido ~1s en Windows sin bloqueos de pg_ctl)
+  if (fs.existsSync(postgresExe)) {
+    try {
+      const child = spawn(postgresExe, ['-D', PG_DATA_DIR, '-p', String(PG_PORT)], {
+        detached: true,
+        stdio: 'ignore',
+        windowsHide: true
+      });
+      child.unref();
+      started = await waitForPort(PG_HOST, PG_PORT, 8000);
+    } catch {
+      started = false;
+    }
+  }
+
+  // Respaldo con pg_ctl si postgres.exe directo no estuvo disponible
+  if (!started && fs.existsSync(pgCtlExe)) {
+    try {
+      execFileSync(
+        pgCtlExe,
+        ['-D', PG_DATA_DIR, '-l', PG_LOG_FILE, '-o', `-p ${PG_PORT}`, '-w', 'start'],
+        { stdio: 'ignore', windowsHide: true, timeout: 10000 }
+      );
+      started = await waitForPort(PG_HOST, PG_PORT, 4000);
+    } catch {
+      started = false;
+    }
+  }
+
+  if (started) {
+    console.log(`[OK] PostgreSQL local iniciado automáticamente en ${PG_HOST}:${PG_PORT}`);
+  }
+  return started;
+};
 
 export const startAndSeedPostgres = async () => {
   if (!IDENT_REGEX.test(PG_USER) || !IDENT_REGEX.test(PG_DB)) {

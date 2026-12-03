@@ -4,6 +4,7 @@ import { WorkshopProvider } from './context/WorkshopContext';
 import { LayoutProvider } from './context/LayoutContext';
 import { AccessibilityProvider } from './context/AccessibilityContext';
 import RightFestiveDecorations from './components/RightFestiveDecorations';
+import MollyFloatingWidget from './components/MollyFloatingWidget';
 import AppRoutes from './routes/AppRoutes';
 
 export default function App() {
@@ -15,6 +16,7 @@ export default function App() {
             <BrowserRouter>
               <RightFestiveDecorations />
               <AppRoutes />
+              <MollyFloatingWidget />
             </BrowserRouter>
           </AccessibilityProvider>
         </LayoutProvider>
