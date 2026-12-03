@@ -56,12 +56,16 @@ export default function LoginPage() {
       const usuarioAutenticado = await login(emailLogin.trim(), passwordLogin);
       redirigirPorRol(usuarioAutenticado.rol);
     } catch (error) {
-      const msg =
-        error.response?.data?.mensaje ||
-'Correo o contraseña incorrectos. Verifica tus datos e intenta de nuevo.';
+      const rawMsg = String(error.response?.data?.mensaje || '');
+      const esErrorTecnico =
+        !error.response ||
+        /ECONNREFUSED|ETIMEDOUT|ENOTFOUND|Network Error|127\.0\.0\.1|localhost|Sequelize/i.test(rawMsg);
+      const msg = esErrorTecnico
+        ? 'No pudimos conectar en este momento. Intenta nuevamente en unos segundos.'
+        : rawMsg || 'Correo o contraseña incorrectos. Verifica tus datos e intenta de nuevo.';
       setFeedback({
-        tipo:'error',
-        titulo:'No se pudo iniciar sesión',
+        tipo: 'error',
+        titulo: 'No se pudo iniciar sesión',
         mensaje: msg
       });
     } finally {
@@ -124,12 +128,18 @@ export default function LoginPage() {
       redirigirPorRol(resultado.usuario?.rol ||'Cliente');
     } catch (error) {
       const errores = error.response?.data?.errores;
+      const rawMsg = String(error.response?.data?.mensaje || '');
+      const esErrorTecnico =
+        !error.response ||
+        /ECONNREFUSED|ETIMEDOUT|ENOTFOUND|Network Error|127\.0\.0\.1|localhost|Sequelize/i.test(rawMsg);
       const msg = Array.isArray(errores)
-       ? errores.join('')
-        : error.response?.data?.mensaje ||'No se pudo completar el registro.';
+        ? errores.join(' • ')
+        : esErrorTecnico
+          ? 'No pudimos conectar en este momento. Intenta nuevamente en unos segundos.'
+          : rawMsg || 'No se pudo completar el registro.';
       setFeedback({
-        tipo:'error',
-        titulo:'Error al crear la cuenta',
+        tipo: 'error',
+        titulo: 'Error al crear la cuenta',
         mensaje: msg
       });
     } finally {
@@ -209,7 +219,7 @@ export default function LoginPage() {
                     type="email"
                     value={emailLogin}
                     onChange={(e) => setEmailLogin(e.target.value)}
-                    placeholder="yuli.rv@hotmail.com"
+                    placeholder="tu.correo@ejemplo.com"
                     required
                     className="w-full px-4 py-3 rounded-xl border border-outline-variant bg-surface text-sm text-on-surface focus:outline-none focus:border-primary"
                   />

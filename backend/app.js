@@ -3,6 +3,7 @@ import cors from 'cors';
 import dotenv from 'dotenv';
 import { fileURLToPath } from 'url';
 import { sequelize, testConnection } from './config/database.js';
+import { ensurePostgresRunning } from './config/setupPostgres.js';
 import authRoutes from './routes/authRoutes.js';
 import productoRoutes, { categoriaRouter } from './routes/productoRoutes.js';
 import pedidoRoutes from './routes/pedidoRoutes.js';
@@ -10,6 +11,7 @@ import inventarioRoutes from './routes/inventarioRoutes.js';
 import publicacionRoutes from './routes/publicacionRoutes.js';
 import gestionNegocioRoutes from './routes/gestionNegocioRoutes.js';
 import facebookRoutes from './routes/facebookRoutes.js';
+import aiRoutes from './routes/aiRoutes.js';
 import { iniciarProgramadorFacebook } from './services/facebookSyncService.js';
 import { securityHeaders } from './middlewares/security.js';
 import { notFoundHandler, errorHandler } from './middlewares/errorHandler.js';
@@ -81,6 +83,7 @@ app.use('/api/inventario', inventarioRoutes);
 app.use('/api/publicaciones', publicacionRoutes);
 app.use('/api/gestion', gestionNegocioRoutes);
 app.use('/api/facebook', facebookRoutes);
+app.use('/api/ia', aiRoutes);
 
 // 5. Manejo de rutas inexistentes (404) y middleware centralizado de errores
 app.use(notFoundHandler);
@@ -93,6 +96,13 @@ const startServer = async () => {
     process.exit(1);
   }
 
+  // Si PostgreSQL local está apagado, encenderlo automáticamente antes de conectar
+  try {
+    await ensurePostgresRunning();
+  } catch (err) {
+    console.warn(`[AVISO] Auto-inicio de PostgreSQL omitido: ${err.message}`);
+  }
+
   const dbConnected = await testConnection();
   if (!dbConnected && process.env.NODE_ENV === 'production') {
     console.error(`[ERROR] Sin conexión a ${DB_LABEL} en producción. Abortando arranque.`);
@@ -102,7 +112,9 @@ const startServer = async () => {
   app.listen(PORT, () => {
     console.log(`[OK] Servidor Express de Creaciones Yuli ejecutándose en http://localhost:${PORT}`);
     console.log(`[OK] Healthcheck disponible en http://localhost:${PORT}/api/health`);
-    iniciarProgramadorFacebook();
+    if (dbConnected) {
+      iniciarProgramadorFacebook();
+    }
   });
 };
 

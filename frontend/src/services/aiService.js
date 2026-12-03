@@ -1,37 +1,73 @@
+import api from './api';
+
+export const listarAgentesIA = async () => {
+  const res = await api.get('/ia/agentes');
+  return res.data?.data || [];
+};
+
+export const obtenerHistorialMolly = async (sesionChat) => {
+  const res = await api.get('/ia/molly/historial', {
+    params: { sesion: sesionChat }
+  });
+  return Array.isArray(res.data?.data) ? res.data.data : [];
+};
+
+export const limpiarHistorialMolly = async (sesionChat) => {
+  const res = await api.delete('/ia/molly/historial', {
+    params: { sesion: sesionChat }
+  });
+  return res.data;
+};
+
+export const consultarMolly = async (mensaje, { historial = [], sesionChat = '' } = {}) => {
+  const res = await api.post(
+    '/ia/molly',
+    {
+      mensaje,
+      historial,
+      sesion_chat: sesionChat
+    },
+    { timeout: 45000 }
+  );
+  return res.data?.data;
+};
+
+export const consultarAgenteIA = async (agentId, mensaje, { contexto = null, historial = [] } = {}) => {
+  const res = await api.post(
+    `/ia/agentes/${encodeURIComponent(agentId)}/consultar`,
+    {
+      mensaje,
+      contexto,
+      historial
+    },
+    { timeout: 60000 }
+  );
+  return res.data?.data;
+};
+
 /**
- * Servicio de Asistente IA Personal de la Dueña (preparado para conectar /api/ia/* en Fase 4).
- * Aísla la lógica de respuestas del componente de interfaz AdminDashboardPage.
+ * Servicio del Asistente Inteligente de Creaciones Yuli conectado a DeepSeek vía /api/ia.
  */
-export const consultarAsistentePersonal = async (pregunta, { totalCotizaciones = 0, pendientes = 0 } = {}) => {
-  const q = String(pregunta || '').toLowerCase();
-
-  if (q.includes('cotiza') || q.includes('precio') || q.includes('piñata') || q.includes('costo')) {
-    return (
-      'Sugerencia de cotización artesanal:\n' +
-      '- Materiales estimados: cartón reforzado, papel crepé italiano, silicón y foamy escarchado (~₡8.600).\n' +
-      '- Mano de obra artesanal (5-6 horas): ~₡8.500.\n' +
-      '- Rango sugerido de venta: ₡17.500 – ₡19.500 (con 50% de adelanto por SINPE Móvil).'
-    );
-  }
-
-  if (q.includes('publica') || q.includes('texto') || q.includes('post')) {
-    return (
-      'Borrador para tu publicación:\n' +
-      '"Cada detalle cuenta cuando se confecciona a mano. Compartimos este pedido personalizado recién terminado en el taller de Creaciones Yuli. Puedes solicitar tu diseño subiendo tu foto de referencia en la plataforma."'
-    );
-  }
-
-  if (q.includes('pendiente') || q.includes('agenda') || q.includes('pedido')) {
-    return (
-      `Resumen de tu agenda:\n` +
-      `- Total de pedidos registrados: ${totalCotizaciones}\n` +
-      `- Pendientes de aprobación: ${pendientes}\n` +
-      `Revisa primero los pedidos con fecha de entrega más cercana en la pestaña "Cotizaciones y Pedidos".`
-    );
+export const consultarAsistentePersonal = async (
+  pregunta,
+  { totalCotizaciones = 0, pendientes = 0, agentId = 'agente_1' } = {}
+) => {
+  try {
+    const resultado = await consultarAgenteIA(agentId, pregunta, {
+      contexto: {
+        total_cotizaciones: totalCotizaciones,
+        cotizaciones_pendientes: pendientes
+      }
+    });
+    if (resultado?.respuesta) {
+      return resultado.respuesta;
+    }
+  } catch {
+    // Respaldo amigable si el servicio externo no responde temporalmente
   }
 
   return (
-    `Nota preliminar sobre "${pregunta}":\n` +
-    `Verifica las existencias de cartulina y papel crepé en la pestaña "Materiales e Inventario" y solicita al menos 5 días hábiles de anticipación con 50% de adelanto.`
+    `No pudimos completar la consulta con el asistente en este instante. ` +
+    `Tienes ${totalCotizaciones} pedido(s) registrado(s) y ${pendientes} pendiente(s) de revisión.`
   );
 };

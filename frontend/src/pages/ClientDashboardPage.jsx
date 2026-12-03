@@ -3,8 +3,10 @@ import { useSearchParams } from'react-router-dom';
 import Navbar from'../components/Navbar';
 import BuntingGarland from'../components/BuntingGarland';
 import Footer from'../components/Footer';
-import FeedbackBanner from'../components/FeedbackBanner';
-import { useAuth } from'../context/AuthContext';
+import FeedbackBanner from '../components/FeedbackBanner';
+import ClientAgentPanel from '../components/ClientAgentPanel';
+import MollyPoodleAvatar from '../components/MollyPoodleAvatar';
+import { useAuth } from '../context/AuthContext';
 import { useWorkshop, CATEGORIAS_PEDIDO } from'../context/WorkshopContext';
 
 const ALLOWED_IMAGE_MIMES = ['image/jpeg','image/png','image/webp'];
@@ -236,6 +238,19 @@ export default function ClientDashboardPage() {
                   {pedidosAceptadosCount} aceptado
                 </span>
               )}
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setSeccionActiva('asesor_ia')}
+              className={`px-4 py-2 rounded-full text-xs sm:text-sm font-bold flex items-center gap-2 transition-all cursor-pointer ${
+                seccionActiva === 'asesor_ia'
+                  ? 'bg-secondary text-on-secondary shadow-md'
+                  : 'bg-secondary-fixed text-secondary hover:bg-secondary hover:text-on-secondary'
+              }`}
+            >
+              <MollyPoodleAvatar size="xs" />
+              <span>Habla con Molly</span>
             </button>
           </div>
         </header>
@@ -679,6 +694,9 @@ export default function ClientDashboardPage() {
             )}
           </section>
         )}
+
+        {/* SECCIÓN 4: CHATBOT MASCOTA MOLLY EXCLUSIVO DEL ROL DE USUARIOS */}
+        {seccionActiva === 'asesor_ia' && <ClientAgentPanel />}
       </main>
 
       <Footer />

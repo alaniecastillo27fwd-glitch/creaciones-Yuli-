@@ -14,6 +14,7 @@ import { InsumoInventario } from './InsumoInventario.js';
 import { HistorialTipoCambio } from './HistorialTipoCambio.js';
 import { FacturaGasto } from './FacturaGasto.js';
 import { BitacoraAgenteIA } from './BitacoraAgenteIA.js';
+import { MensajeChatMolly } from './MensajeChatMolly.js';
 import { Publicacion } from './Publicacion.js';
 import { ComentarioPublicacion } from './ComentarioPublicacion.js';
 import { FacebookSyncConfig } from './FacebookSyncConfig.js';
@@ -96,9 +97,12 @@ FacturaGasto.belongsTo(Proveedor, { foreignKey: 'id_proveedor', as: 'proveedor' 
 HistorialTipoCambio.hasMany(FacturaGasto, { foreignKey: 'id_tipo_cambio', as: 'facturas' });
 FacturaGasto.belongsTo(HistorialTipoCambio, { foreignKey: 'id_tipo_cambio', as: 'tipo_cambio' });
 
-// 7. Bitácora IA
+// 7. Bitácora IA y Chat de la Mascota Molly
 Usuario.hasMany(BitacoraAgenteIA, { foreignKey: 'id_usuario', as: 'eventos_ia' });
 BitacoraAgenteIA.belongsTo(Usuario, { foreignKey: 'id_usuario', as: 'usuario' });
+
+Usuario.hasMany(MensajeChatMolly, { foreignKey: 'id_usuario', as: 'mensajes_molly' });
+MensajeChatMolly.belongsTo(Usuario, { foreignKey: 'id_usuario', as: 'usuario' });
 
 // 8. Muro de Publicaciones y Comentarios
 Usuario.hasMany(Publicacion, { foreignKey: 'id_usuario', as: 'publicaciones' });
@@ -126,6 +130,7 @@ export {
   HistorialTipoCambio,
   FacturaGasto,
   BitacoraAgenteIA,
+  MensajeChatMolly,
   Publicacion,
   ComentarioPublicacion,
   FacebookSyncConfig,

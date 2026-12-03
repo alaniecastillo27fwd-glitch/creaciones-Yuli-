@@ -402,17 +402,17 @@ export default function RightFestiveDecorations() {
       </svg>
 
       {/* 6. Gorrito de fiesta artesanal + caramelo turquesa */}
-      <div className="yuli-float-3 absolute top-[76%] right-4 2xl:right-7 opacity-95 drop-shadow-sm">
+      <div className="yuli-float-3 absolute top-[72%] right-4 2xl:right-7 opacity-95 drop-shadow-sm">
         <GorroFiestaSVG />
       </div>
 
-      <div className="yuli-float-2 absolute top-[82%] right-14 2xl:right-20 opacity-90">
+      <div className="yuli-float-2 absolute top-[77%] right-14 2xl:right-20 opacity-90">
         <CarameloSVG color="#26B6C6" accent="#E91E8C" className="w-8 h-auto drop-shadow-sm" />
       </div>
 
       <svg
         viewBox="0 0 24 24"
-        className="yuli-sparkle absolute top-[84%] right-4 2xl:right-6 w-4 h-4 text-[#D81B7A]"
+        className="yuli-sparkle absolute top-[79%] right-4 2xl:right-6 w-4 h-4 text-[#D81B7A]"
         style={{ animationDelay: '1.2s' }}
       >
         <path
@@ -421,8 +421,8 @@ export default function RightFestiveDecorations() {
         />
       </svg>
 
-      {/* 7. Sello decorativo flotante del logotipo oficial con fondo blanco limpio */}
-      <div className="yuli-logo-surface yuli-float-1 absolute bottom-4 right-3 2xl:right-5 w-[76px] h-[52px] rounded-2xl bg-white px-1.5 py-1 border-2 border-primary-fixed-dim/90 shadow-[0_8px_20px_rgba(0,123,138,0.18)] flex items-center justify-center">
+      {/* 7. Sello decorativo flotante del logotipo oficial (ubicado arriba del botón flotante de Molly) */}
+      <div className="yuli-logo-surface yuli-float-1 absolute bottom-28 right-3 2xl:right-5 w-[72px] h-[48px] rounded-2xl bg-white px-1.5 py-1 border-2 border-primary-fixed-dim/90 shadow-[0_8px_20px_rgba(0,123,138,0.18)] flex items-center justify-center">
         <img
           src={logoOficial}
           alt=""
