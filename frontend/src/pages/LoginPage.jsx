@@ -16,9 +16,10 @@ export default function LoginPage() {
   // Dos modos limpios y seguros:'login' (todos los roles: Cliente, Admin, Colaborador, Auditor) |'registro' (nuevo Cliente)
   const [modo, setModo] = useState('login');
 
-  // Campos de inicio de sesión
+  // Campos de inicio de sesión (siempre en blanco, bloqueando autorrelleno automático del navegador)
   const [emailLogin, setEmailLogin] = useState('');
   const [passwordLogin, setPasswordLogin] = useState('');
+  const [camposDesbloqueados, setCamposDesbloqueados] = useState(false);
 
   // Campos de registro de nuevo usuario (casillas Ley N.º 8968 desmarcadas por defecto: opt-in expreso)
   const [nombreCompleto, setNombreCompleto] = useState('');
@@ -209,14 +210,19 @@ export default function LoginPage() {
                 </p>
               </div>
 
-              <form onSubmit={handleLogin} noValidate className="space-y-4">
+              <form onSubmit={handleLogin} autoComplete="off" noValidate className="space-y-4">
                 <div>
                   <label htmlFor="login-email" className="block text-sm font-bold text-on-surface mb-1">
                     Correo electrónico *
                   </label>
                   <input
                     id="login-email"
+                    name="cy_acceso_correo"
                     type="email"
+                    autoComplete="off"
+                    readOnly={!camposDesbloqueados}
+                    onFocus={() => setCamposDesbloqueados(true)}
+                    onMouseDown={() => setCamposDesbloqueados(true)}
                     value={emailLogin}
                     onChange={(e) => setEmailLogin(e.target.value)}
                     placeholder="tu.correo@ejemplo.com"
@@ -231,10 +237,15 @@ export default function LoginPage() {
                   </label>
                   <input
                     id="login-password"
+                    name="cy_acceso_clave"
                     type="password"
+                    autoComplete="new-password"
+                    readOnly={!camposDesbloqueados}
+                    onFocus={() => setCamposDesbloqueados(true)}
+                    onMouseDown={() => setCamposDesbloqueados(true)}
                     value={passwordLogin}
                     onChange={(e) => setPasswordLogin(e.target.value)}
-                    placeholder="••••••••"
+                    placeholder="Ingresa tu contraseña"
                     required
                     className="w-full px-4 py-3 rounded-xl border border-outline-variant bg-surface text-sm text-on-surface focus:outline-none focus:border-primary"
                   />
@@ -260,7 +271,7 @@ export default function LoginPage() {
                 </p>
               </div>
 
-              <form onSubmit={handleRegistro} noValidate className="space-y-3.5">
+              <form onSubmit={handleRegistro} autoComplete="off" noValidate className="space-y-3.5">
                 <div>
                   <label htmlFor="reg-nombre" className="block text-sm font-bold text-on-surface mb-1">
                     Nombre completo *
@@ -282,7 +293,9 @@ export default function LoginPage() {
                   </label>
                   <input
                     id="reg-email"
+                    name="cy_registro_correo"
                     type="email"
+                    autoComplete="off"
                     value={emailReg}
                     onChange={(e) => setEmailReg(e.target.value)}
                     placeholder="correo@ejemplo.cr"
@@ -311,7 +324,9 @@ export default function LoginPage() {
                   </label>
                   <input
                     id="reg-pass"
+                    name="cy_registro_clave"
                     type="password"
+                    autoComplete="new-password"
                     value={passwordReg}
                     onChange={(e) => setPasswordReg(e.target.value)}
                     placeholder="Mínimo 8 caracteres, 1 mayúscula, 1 minúscula y 1 número"

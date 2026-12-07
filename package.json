@@ -1,0 +1,17 @@
+{
+  "name": "creaciones-yuli-fullstack",
+  "version": "1.0.0",
+  "private": true,
+  "license": "MIT",
+  "description": "Plataforma Full Stack Creaciones Yuli (Frontend React + Backend Express + PostgreSQL)",
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "scripts": {
+    "build": "npm --prefix backend install && npm --prefix frontend install && npm --prefix frontend run build",
+    "start": "npm --prefix backend start",
+    "dev:backend": "npm --prefix backend run dev",
+    "dev:frontend": "npm --prefix frontend run dev",
+    "test": "npm --prefix backend test"
+  }
+}

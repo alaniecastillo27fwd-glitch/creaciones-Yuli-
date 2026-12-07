@@ -54,6 +54,10 @@ const waitForPort = async (host, port, maxWaitMs = 8000) => {
  * Si el puerto ya responde (servicio externo o ya iniciado), retorna inmediatamente.
  */
 export const ensurePostgresRunning = async () => {
+  if (process.env.DATABASE_URL || process.env.NODE_ENV === 'production' || process.platform !== 'win32') {
+    return true;
+  }
+
   const dialect = (process.env.DB_DIALECT || 'postgres').toLowerCase();
   if (dialect !== 'postgres') return true;
 
@@ -246,6 +250,69 @@ export const startAndSeedPostgres = async () => {
   console.log(tablesRes.rows.map((r) => ` - ${r.table_name}`).join('\n'));
 
   await appClient.end();
+};
+
+/**
+ * Inicializa automáticamente el esquema y los datos semilla si la base de datos PostgreSQL
+ * (por ejemplo en Render o la nube) está recién creada y todavía no tiene tablas.
+ */
+export const seedCloudDatabaseIfEmpty = async () => {
+  const dbUrl = String(process.env.DATABASE_URL || '').trim();
+  if (!dbUrl && process.env.NODE_ENV !== 'production') return false;
+
+  const client = new pg.Client(
+    dbUrl
+      ? {
+          connectionString: dbUrl,
+          ssl: process.env.DB_SSL === 'false' ? false : { rejectUnauthorized: false }
+        }
+      : {
+          host: PG_HOST,
+          port: PG_PORT,
+          user: PG_USER,
+          password: PG_PASSWORD,
+          database: PG_DB,
+          ssl: process.env.DB_SSL === 'true' ? { rejectUnauthorized: false } : false
+        }
+  );
+
+  try {
+    await client.connect();
+    const check = await client.query(
+      "SELECT to_regclass('public.usuarios') AS tabla_usuarios, to_regclass('public.publicaciones') AS tabla_publicaciones;"
+    );
+    const yaInicializada = Boolean(check.rows?.[0]?.tabla_usuarios && check.rows?.[0]?.tabla_publicaciones);
+    if (yaInicializada) {
+      return false;
+    }
+
+    console.log('[INFO] Base de datos PostgreSQL vacía detectada. Ejecutando esquema y semillas iniciales...');
+    const schemaSql = fs.readFileSync(
+      path.resolve(__dirname, '../../database/01_schema_postgres.sql'),
+      'utf8'
+    );
+    const seedSql = fs.readFileSync(
+      path.resolve(__dirname, '../../database/02_seed_postgres.sql'),
+      'utf8'
+    );
+    const fbPublicacionesSqlPath = path.resolve(
+      __dirname,
+      '../../database/03_seed_facebook_publicaciones_postgres.sql'
+    );
+
+    await client.query(schemaSql);
+    await client.query(seedSql);
+    if (fs.existsSync(fbPublicacionesSqlPath)) {
+      await client.query(fs.readFileSync(fbPublicacionesSqlPath, 'utf8'));
+    }
+    console.log('[OK] Esquema y catálogo inicial cargados automáticamente en PostgreSQL.');
+    return true;
+  } catch (err) {
+    console.warn('[AVISO] Inicialización automática de BD omitida:', err.message);
+    return false;
+  } finally {
+    await client.end().catch(() => {});
+  }
 };
 
 if (process.argv[1] === __filename) {

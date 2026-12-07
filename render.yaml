@@ -1,0 +1,29 @@
+services:
+  - type: web
+    name: creaciones-yuli
+    runtime: node
+    plan: free
+    buildCommand: npm run build
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DB_DIALECT
+        value: postgres
+      - key: DATABASE_URL
+        fromDatabase:
+          name: creaciones-yuli-db
+          property: connectionString
+      - key: JWT_SECRET
+        generateValue: true
+      - key: DEEPSEEK_API_KEY
+        sync: false
+      - key: DEEPSEEK_MODEL
+        value: deepseek-chat
+
+databases:
+  - name: creaciones-yuli-db
+    plan: free
+    databaseName: creaciones_yuli
+    user: creaciones_yuli_user

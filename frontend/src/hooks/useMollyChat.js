@@ -134,7 +134,7 @@ export function useMollyChat() {
       }));
 
       const conUsuario = [...mensajes, { emisor: 'usuario', texto }];
-      sincronizarLista(conUsuario);
+      setMensajes(conUsuario);
       setEscribiendo(true);
 
       try {
@@ -150,6 +150,8 @@ export function useMollyChat() {
         sincronizarLista([...conUsuario, { emisor: 'molly', texto: textoRespuesta }]);
         return true;
       } catch (error) {
+        // Revertir la burbuja no enviada para evitar mensajes duplicados al reintentar
+        setMensajes(mensajes);
         const status = error.response?.status;
         const mensajeServidor = error.response?.data?.mensaje || '';
         const esErrorTecnico =
