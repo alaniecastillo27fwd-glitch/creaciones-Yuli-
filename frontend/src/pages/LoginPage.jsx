@@ -1,10 +1,11 @@
-import { useState } from'react';
+import { useState, useEffect, useCallback } from 'react';
 import { Link, useNavigate } from'react-router-dom';
 import Navbar from'../components/Navbar';
 import BuntingGarland from'../components/BuntingGarland';
 import Footer from'../components/Footer';
 import FeedbackBanner from'../components/FeedbackBanner';
 import { useAuth } from'../context/AuthContext';
+import { buscarContribuyentePorCedula } from '../services/haciendaService';
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const PASSWORD_REGEX = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).{8,}$/;
@@ -21,8 +22,13 @@ export default function LoginPage() {
   const [passwordLogin, setPasswordLogin] = useState('');
   const [camposDesbloqueados, setCamposDesbloqueados] = useState(false);
 
-  // Campos de registro de nuevo usuario (casillas Ley N.º 8968 desmarcadas por defecto: opt-in expreso)
+  // Campos de registro de nuevo usuario (cédula verificada con Hacienda + casillas Ley N.º 8968)
+  const [cedulaReg, setCedulaReg] = useState('');
   const [nombreCompleto, setNombreCompleto] = useState('');
+  const [tipoIdentificacion, setTipoIdentificacion] = useState('');
+  const [consultandoCedula, setConsultandoCedula] = useState(false);
+  const [errorCedula, setErrorCedula] = useState('');
+  const [ingresoManualNombre, setIngresoManualNombre] = useState(false);
   const [emailReg, setEmailReg] = useState('');
   const [telefono, setTelefono] = useState('');
   const [passwordReg, setPasswordReg] = useState('');
@@ -31,6 +37,53 @@ export default function LoginPage() {
 
   const [enviando, setEnviando] = useState(false);
   const [feedback, setFeedback] = useState(null);
+
+  const consultarCedulaHacienda = useCallback(async (valorRaw) => {
+    const digits = String(valorRaw || '').replace(/\D/g, '');
+    if (digits.length < 9 || digits.length > 12) {
+      setErrorCedula('Ingresa una cédula o identificación de 9 a 12 dígitos.');
+      setNombreCompleto('');
+      setTipoIdentificacion('');
+      return;
+    }
+
+    setConsultandoCedula(true);
+    setErrorCedula('');
+    try {
+      const datos = await buscarContribuyentePorCedula(digits);
+      setNombreCompleto(datos.nombre || '');
+      setTipoIdentificacion(datos.tipo_identificacion || 'Identificación CR');
+      setIngresoManualNombre(false);
+    } catch (err) {
+      setNombreCompleto('');
+      setTipoIdentificacion('');
+      setErrorCedula(err.message || 'No encontramos esa cédula registrada en Hacienda.');
+    } finally {
+      setConsultandoCedula(false);
+    }
+  }, []);
+
+  // Consulta automática al completar 9 a 12 dígitos de cédula en la pestaña de registro
+  useEffect(() => {
+    if (modo !== 'registro' || ingresoManualNombre) return;
+    const digits = cedulaReg.replace(/\D/g, '');
+    if (digits.length < 9) {
+      setNombreCompleto('');
+      setTipoIdentificacion('');
+      setErrorCedula('');
+      return;
+    }
+    if (digits.length > 12) {
+      setErrorCedula('La identificación debe tener máximo 12 dígitos.');
+      return;
+    }
+
+    const timer = setTimeout(() => {
+      consultarCedulaHacienda(digits);
+    }, 550);
+
+    return () => clearTimeout(timer);
+  }, [cedulaReg, modo, ingresoManualNombre, consultarCedulaHacienda]);
 
   const redirigirPorRol = (rol) => {
     if (rol ==='Administrador') navigate('/admin');
@@ -80,9 +133,10 @@ export default function LoginPage() {
 
     if (!nombreCompleto.trim() || nombreCompleto.trim().length < 3) {
       setFeedback({
-        tipo:'aviso',
-        titulo:'Nombre incompleto',
-        mensaje:'El nombre completo debe tener al menos 3 caracteres.'
+        tipo: 'aviso',
+        titulo: 'Identificación sin verificar',
+        mensaje:
+          'Ingresa tu número de cédula para obtener tu nombre desde Hacienda antes de crear la cuenta.'
       });
       return;
     }
@@ -272,19 +326,87 @@ export default function LoginPage() {
               </div>
 
               <form onSubmit={handleRegistro} autoComplete="off" noValidate className="space-y-3.5">
-                <div>
-                  <label htmlFor="reg-nombre" className="block text-sm font-bold text-on-surface mb-1">
-                    Nombre completo *
+                <div className="space-y-2">
+                  <label htmlFor="reg-cedula" className="block text-sm font-bold text-on-surface mb-1">
+                    Número de cédula / identificación *
                   </label>
-                  <input
-                    id="reg-nombre"
-                    type="text"
-                    value={nombreCompleto}
-                    onChange={(e) => setNombreCompleto(e.target.value)}
-                    placeholder="Ej. Alanie Castillo"
-                    required
-                    className="w-full px-4 py-2.5 rounded-xl border border-outline-variant bg-surface text-sm"
-                  />
+                  <div className="flex gap-2">
+                    <input
+                      id="reg-cedula"
+                      name="cy_registro_cedula"
+                      type="text"
+                      inputMode="numeric"
+                      autoComplete="off"
+                      value={cedulaReg}
+                      onChange={(e) => {
+                        setCedulaReg(e.target.value);
+                        if (ingresoManualNombre) setIngresoManualNombre(false);
+                      }}
+                      placeholder="Ej. 604560789 o 2100042005"
+                      required={!ingresoManualNombre}
+                      className="flex-1 px-4 py-2.5 rounded-xl border border-outline-variant bg-surface text-sm text-on-surface focus:outline-none focus:border-primary"
+                    />
+                    <button
+                      type="button"
+                      disabled={consultandoCedula || cedulaReg.replace(/\D/g, '').length < 9}
+                      onClick={() => consultarCedulaHacienda(cedulaReg)}
+                      className="px-4 py-2.5 rounded-xl bg-primary text-on-primary hover:bg-primary-container disabled:opacity-50 text-xs font-bold cursor-pointer inline-flex items-center gap-1 whitespace-nowrap"
+                    >
+                      <span className="material-symbols-outlined text-base">search</span>
+                      <span>{consultandoCedula ? 'Buscando...' : 'Consultar'}</span>
+                    </button>
+                  </div>
+
+                  {/* Nombre obtenido automáticamente desde Hacienda */}
+                  {nombreCompleto && !ingresoManualNombre && (
+                    <div className="p-3 rounded-xl bg-[#e6f4ea] border border-[#137333]/30 flex items-start gap-2.5 text-xs">
+                      <span className="material-symbols-outlined text-base text-[#137333] mt-0.5">
+                        verified
+                      </span>
+                      <div className="min-w-0">
+                        <span className="block text-[11px] font-bold uppercase text-[#137333]">
+                          Nombre verificado ({tipoIdentificacion || 'Hacienda CR'})
+                        </span>
+                        <strong className="text-sm text-[#0f5132] block break-words">
+                          {nombreCompleto}
+                        </strong>
+                      </div>
+                    </div>
+                  )}
+
+                  {errorCedula && !ingresoManualNombre && (
+                    <p className="text-xs text-[#c5221f] font-semibold mb-0">{errorCedula}</p>
+                  )}
+
+                  {!ingresoManualNombre ? (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setIngresoManualNombre(true);
+                        setErrorCedula('');
+                      }}
+                      className="text-[11px] text-primary hover:underline font-semibold cursor-pointer"
+                    >
+                      ¿No tienes cédula de Costa Rica? Ingresar nombre manualmente
+                    </button>
+                  ) : (
+                    <div className="pt-1 space-y-1">
+                      <label htmlFor="reg-nombre-manual" className="block text-xs font-bold text-on-surface">
+                        Nombre completo (sin cédula CR) *
+                      </label>
+                      <input
+                        id="reg-nombre-manual"
+                        name="cy_registro_nombre_manual"
+                        type="text"
+                        autoComplete="off"
+                        value={nombreCompleto}
+                        onChange={(e) => setNombreCompleto(e.target.value)}
+                        placeholder="Escribe tu nombre completo"
+                        required
+                        className="w-full px-4 py-2.5 rounded-xl border border-outline-variant bg-surface text-sm text-on-surface"
+                      />
+                    </div>
+                  )}
                 </div>
 
                 <div>

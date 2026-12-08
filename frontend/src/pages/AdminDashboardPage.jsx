@@ -7,6 +7,7 @@ import MaterialsManager from'../components/MaterialsManager';
 import ConfirmDeleteModal from'../components/ConfirmDeleteModal';
 import FacebookSyncPanel from '../components/FacebookSyncPanel';
 import AdminAgentsHub from '../components/AdminAgentsHub';
+import TipoCambioBadge from '../components/TipoCambioBadge';
 import TreintaGestionHub from '../components/gestion/TreintaGestionHub';
 import { useWorkshop, CATEGORIAS_PEDIDO } from '../context/WorkshopContext';
 
@@ -36,6 +37,8 @@ export default function AdminDashboardPage() {
   } = useWorkshop();
 
   const [tabActiva, setTabActiva] = useState('cotizaciones');
+  const [pedidoParaAgentes, setPedidoParaAgentes] = useState(null);
+  const [agenteInicialId, setAgenteInicialId] = useState('lector_facturas');
   const [feedback, setFeedback] = useState(null);
 
   // Estado de alerta de seguridad para eliminaciones del administrador
@@ -280,9 +283,10 @@ export default function AdminDashboardPage() {
             <h1 className="font-display text-3xl text-on-surface mb-1">
               Centro de Control de la Dueña
             </h1>
-            <p className="text-sm text-on-surface-variant mb-0">
-              Administra cotizaciones, ventas, publicaciones, comentarios, materiales y tu asistente personal.
+            <p className="text-sm text-on-surface-variant mb-2">
+              Administra cotizaciones, ventas, publicaciones, comentarios, materiales y tus herramientas del taller.
             </p>
+            <TipoCambioBadge compact />
           </div>
 
           {/* 4 Pestañas del Panel de la Dueña */}
@@ -340,8 +344,8 @@ export default function AdminDashboardPage() {
                   :'bg-surface-container text-on-surface-variant hover:text-on-surface'
               }`}
             >
-              <span className="material-symbols-outlined text-base">smart_toy</span>
-              <span>Asistente IA Personal</span>
+              <span className="material-symbols-outlined text-base">auto_awesome</span>
+              <span>Herramientas del Taller</span>
             </button>
           </div>
         </header>
@@ -519,6 +523,19 @@ export default function AdminDashboardPage() {
                                 </button>
                               </>
                             )}
+
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setPedidoParaAgentes(cot.id_pedido);
+                                setAgenteInicialId('cotizador_medida');
+                                setTabActiva('asistente_ia');
+                              }}
+                              className="px-4 py-2.5 rounded-full bg-primary text-on-primary hover:bg-primary-container text-xs font-bold shadow-sm flex items-center gap-1.5 cursor-pointer"
+                            >
+                              <span className="material-symbols-outlined text-base">calculate</span>
+                              <span>Estimar cotización</span>
+                            </button>
 
                             <button
                               type="button"
@@ -854,13 +871,46 @@ export default function AdminDashboardPage() {
         )}
 
         {/* APARTADO 3: MATERIALES E INVENTARIO */}
-        {tabActiva ==='materiales' && <MaterialsManager />}
+        {tabActiva ==='materiales' && (
+          <div className="space-y-4">
+            <div className="bg-surface-container-lowest rounded-2xl border border-outline-variant p-4 shadow-sm flex flex-wrap items-center justify-between gap-3">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-xl bg-tertiary-fixed text-tertiary flex items-center justify-center shrink-0">
+                  <span className="material-symbols-outlined">inventory_2</span>
+                </div>
+                <div>
+                  <strong className="text-sm text-on-surface block">
+                    Lector de Facturas y Cotizador a Medida conectados a este inventario
+                  </strong>
+                  <span className="text-xs text-on-surface-variant">
+                    Registra facturas de librerías o ferreterías automáticamente y cotiza usando los costos reales de tus materiales.
+                  </span>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  setAgenteInicialId('lector_facturas');
+                  setTabActiva('asistente_ia');
+                }}
+                className="px-4 py-2 rounded-full bg-tertiary text-on-tertiary text-xs font-bold shadow-sm cursor-pointer inline-flex items-center gap-1.5"
+              >
+                <span className="material-symbols-outlined text-base">receipt_long</span>
+                <span>Abrir Lector de Facturas</span>
+              </button>
+            </div>
+            <MaterialsManager />
+          </div>
+        )}
 
-        {/* APARTADO 4: CENTRO DE 3 AGENTES IA EXCLUSIVOS DEL ADMINISTRADOR */}
+        {/* APARTADO 4: CENTRO DE 3 AGENTES INTERNOS DE COTIZACIONES Y STOCK (EXCLUSIVO ADMINISTRADOR) */}
         {tabActiva === 'asistente_ia' && (
           <AdminAgentsHub
+            cotizaciones={cotizaciones}
             totalCotizaciones={cotizaciones.length}
             pendientes={cotizaciones.filter((c) => c.estado === 'pendiente').length}
+            pedidoInicialId={pedidoParaAgentes}
+            agenteInicialId={agenteInicialId}
             onPublicarBorrador={async (borrador) => {
               await crearPublicacion({
                 titulo: borrador.titulo,
@@ -870,6 +920,31 @@ export default function AdminDashboardPage() {
                 descripcion: borrador.descripcion,
                 imagen: '/assets/creaciones/portada-creaciones-yuli.jpg'
               });
+            }}
+            onAplicarPropuestaCotizacion={(propuesta) => {
+              const targetId = propuesta?.id_pedido || pedidoParaAgentes;
+              if (targetId) {
+                setMontosCotizados((prev) => ({
+                  ...prev,
+                  [targetId]: String(propuesta.precio_sugerido_crc)
+                }));
+                setNotasRespuesta((prev) => ({
+                  ...prev,
+                  [targetId]: propuesta.mensaje_cliente
+                }));
+                setFeedback({
+                  tipo: 'exito',
+                  titulo: `Cotización optimizada aplicada al Pedido #${targetId}`,
+                  mensaje: `Precio sugerido ₡${Number(propuesta.precio_sugerido_crc).toLocaleString('es-CR')} y mensaje cargados. Revísalos y confirma el pedido cuando gustes.`
+                });
+                setTabActiva('cotizaciones');
+              } else {
+                setFeedback({
+                  tipo: 'info',
+                  titulo: 'Propuesta de cotización lista',
+                  mensaje: `Precio sugerido: ₡${Number(propuesta.precio_sugerido_crc).toLocaleString('es-CR')} (adelanto 50%: ₡${Number(propuesta.adelanto_sinpe_crc).toLocaleString('es-CR')}). Selecciona un pedido si deseas precargarla automáticamente.`
+                });
+              }
             }}
           />
         )}

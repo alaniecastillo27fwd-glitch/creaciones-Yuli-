@@ -1,0 +1,1512 @@
+{
+  "publicaciones": [
+    {
+      "id_publicacion": 154,
+      "titulo": "Cajita Dulcero Personalizada La Casa de Muñecas de Gabby",
+      "categoria": "Manualidad",
+      "cliente_referencia": "Dulceros de Fiesta • Gabby",
+      "precio_referencia_crc": 1800,
+      "descripcion": "Cajita para confites en cartulina rosa pastel con orejitas de gatito en foam escarchado dorado, lazo con número y etiqueta personalizada de Gabby.",
+      "imagen": "/assets/creaciones/cajita-dulcero-gabby-dollhouse-orejitas.jpg"
+    },
+    {
+      "id_publicacion": 153,
+      "titulo": "Piñata Número 4 La Casa de Muñecas de Gabby con Palo",
+      "categoria": "Piñata",
+      "cliente_referencia": "Cumpleaños Gabby • Número 4",
+      "precio_referencia_crc": 17500,
+      "descripcion": "Piñata numérica 4 temática de La Casa de Muñecas de Gabby en tonos pastel rosa, celeste y lila con técnica de escamas, personajes, nombre personalizado y palo decorado.",
+      "imagen": "/assets/creaciones/pinata-numero-4-gabby-dollhouse-palo.jpg"
+    },
+    {
+      "id_publicacion": 152,
+      "titulo": "Peineta Artesanal de Rosas Rojas Escarchadas con Perlas",
+      "categoria": "Manualidad",
+      "cliente_referencia": "Accesorios Artesanales • Tocado",
+      "precio_referencia_crc": 4500,
+      "descripcion": "Tocado peineta hecho a mano con tres rosas en foam rojo escarchado y ramitas delicadas de perlas blancas, ideal para presentaciones, bailes típicos y eventos.",
+      "imagen": "/assets/creaciones/peineta-flores-rojas-escarchadas-perlas.jpg"
+    },
+    {
+      "id_publicacion": 151,
+      "titulo": "Marco de Fotos Arcoíris y Nubes Personalizado — Baby Shower",
+      "categoria": "Decoración de fiesta",
+      "cliente_referencia": "Baby Shower • Marco Selfie",
+      "precio_referencia_crc": 11500,
+      "descripcion": "Marco selfie artesanal para Baby Shower con arcoíris pastel, nubes en foam blanco escarchado, corazones de colores y nombre personalizado en rosa brillante.",
+      "imagen": "/assets/creaciones/marco-fotos-baby-shower-arcoiris-emma.jpg"
+    },
+    {
+      "id_publicacion": 150,
+      "titulo": "Maqueta 3D Puente Hidráulico Completo con Barco y Carretera",
+      "categoria": "Maqueta",
+      "cliente_referencia": "Feria Científica • Puente Levadizo",
+      "precio_referencia_crc": 19500,
+      "descripcion": "Maqueta completa de puente hidráulico levadizo con barco navegando por el canal, carretera con vehículos, palmeras y señalización vial artesanal.",
+      "imagen": "/assets/creaciones/maqueta-puente-hidraulico-completo-barco.jpg"
+    },
+    {
+      "id_publicacion": 149,
+      "titulo": "Maqueta 3D Ecosistema de Manglares de Costa Rica",
+      "categoria": "Maqueta",
+      "cliente_referencia": "Feria Científica • Ecosistema",
+      "precio_referencia_crc": 17500,
+      "descripcion": "Maqueta artesanal del ecosistema de manglar con río texturizado, vegetación costera, pelícanos, garzas, cangrejos, peces, cocodrilo y bote con bandera de Costa Rica.",
+      "imagen": "/assets/creaciones/maqueta-ecosistema-manglares-costa-rica.jpg"
+    },
+    {
+      "id_publicacion": 148,
+      "titulo": "Maqueta Funcional Puente Hidráulico con Jeringas (Detalle)",
+      "categoria": "Maqueta",
+      "cliente_referencia": "Feria Científica • Sistema Hidráulico",
+      "precio_referencia_crc": 18500,
+      "descripcion": "Detalle del sistema hidráulico funcional de puente elevadizo con jeringas, mangueras y torres estructurales pintadas a mano para feria científica.",
+      "imagen": "/assets/creaciones/maqueta-puente-hidraulico-mecanismo.jpg"
+    },
+    {
+      "id_publicacion": 147,
+      "titulo": "Trifoliar Feria Científica — Puente Hidráulico (Ley de Pascal)",
+      "categoria": "Maqueta",
+      "cliente_referencia": "Feria Científica • Ley de Pascal",
+      "precio_referencia_crc": 11500,
+      "descripcion": "Trifoliar escolar estructurado para feria científica sobre el principio de Pascal y el puente hidráulico, con materiales, procedimiento paso a paso y resultados.",
+      "imagen": "/assets/creaciones/trifoliar-feria-cientifica-puente-hidraulico.jpg"
+    },
+    {
+      "id_publicacion": 146,
+      "titulo": "Set de Bolsitas Mochila en Tela — Mario, Peach y Luigi",
+      "categoria": "Manualidad",
+      "cliente_referencia": "Recuerdos de Fiesta • Mario Bros",
+      "precio_referencia_crc": 2800,
+      "descripcion": "Bolsitas tipo mochila en tela roja, rosa y verde con aplicaciones en fieltro de la letra M de Mario, corona de Peach y letra L de Luigi.",
+      "imagen": "/assets/creaciones/bolsitas-tela-mario-peach-luigi.jpg"
+    },
+    {
+      "id_publicacion": 145,
+      "titulo": "Trifoliar y Carpeta Feria Científica — La Importancia de los Manglares",
+      "categoria": "Maqueta",
+      "cliente_referencia": "Feria Científica • Manglares",
+      "precio_referencia_crc": 12500,
+      "descripcion": "Set completo para feria científica sobre los manglares de Puntarenas y Costa Rica, incluyendo trifoliar ilustrado, carpeta de experimento y folletos informativos.",
+      "imagen": "/assets/creaciones/trifoliar-feria-cientifica-manglares-puntarenas.jpg"
+    },
+    {
+      "id_publicacion": 144,
+      "titulo": "Ramo de Maquillaje y Rosas Eternas con Lazo Fucsia",
+      "categoria": "Manualidad",
+      "cliente_referencia": "Regalo Sorpresa • Personalizado",
+      "precio_referencia_crc": 16500,
+      "descripcion": "Ramo sorpresa personalizado con rosas eternas rosadas, productos de maquillaje, detalle en forma de corazón, envoltura blanca con dorado y lazo satinado fucsia.",
+      "imagen": "/assets/creaciones/ramo-maquillaje-corazon-rosas-eternas.jpg"
+    },
+    {
+      "id_publicacion": 143,
+      "titulo": "Piñata 3D Mario Kart en Carro Rojo",
+      "categoria": "Piñata",
+      "cliente_referencia": "Videojuegos • Piñata 3D",
+      "precio_referencia_crc": 22000,
+      "descripcion": "Piñata tridimensional de Mario Bros conduciendo su kart rojo, elaborada a mano en papel crepé con volante, llantas en relieve y emblema M escarchado.",
+      "imagen": "/assets/creaciones/pinata-3d-mario-kart-rojo.jpg"
+    },
+    {
+      "id_publicacion": 142,
+      "titulo": "Ramo de Rosas Eternas Rosa y Morado con Mariposa Dorada",
+      "categoria": "Manualidad",
+      "cliente_referencia": "Detalle Artesanal • Rosas Eternas",
+      "precio_referencia_crc": 9500,
+      "descripcion": "Ramo artesanal de rosas eternas elaboradas a mano en cinta satinada rosa y morado intenso, decorado con mariposa en foam escarchado dorado y envoltura elegante.",
+      "imagen": "/assets/creaciones/ramo-rosas-eternas-rosa-morado-mariposa.jpg"
+    },
+    {
+      "id_publicacion": 141,
+      "titulo": "Piñata Escudo Real Madrid con Corona Real",
+      "categoria": "Piñata",
+      "cliente_referencia": "Fútbol • Real Madrid",
+      "precio_referencia_crc": 15000,
+      "descripcion": "Piñata artesanal del escudo oficial del Real Madrid en azul vibrante, blanco y dorado con corona detallada y forrado a mano en papel crepé.",
+      "imagen": "/assets/creaciones/pinata-escudo-real-madrid-azul.jpg"
+    },
+    {
+      "id_publicacion": 140,
+      "titulo": "Teatrino Artesanal de Títeres con Cortinas Rojas y Corona Dorada",
+      "categoria": "Maqueta",
+      "cliente_referencia": "Proyecto Escolar • Teatro de Títeres",
+      "precio_referencia_crc": 14500,
+      "descripcion": "Teatrino para títeres y presentaciones escolares elaborado a mano en foam escarchado rojo y dorado con telón drapeado y máscaras de teatro.",
+      "imagen": "/assets/creaciones/teatrino-titeres-escarchado-rojo-dorado.jpg"
+    },
+    {
+      "id_publicacion": 139,
+      "titulo": "Lazo Navideño Rojo Escarchado con Tul y Copo de Nieve",
+      "categoria": "Manualidad",
+      "cliente_referencia": "Colección Navideña • Hecho a mano",
+      "precio_referencia_crc": 3500,
+      "descripcion": "Lazo navideño artesanal en cinta roja con capa de foam rojo escarchado, tul rojo y centro brillante de copo de nieve plateado.",
+      "imagen": "/assets/creaciones/lazo-navideno-rojo-tul-copo-nieve.jpg"
+    },
+    {
+      "id_publicacion": 138,
+      "titulo": "Centro de Mesa El Rey León (Simba) Personalizado",
+      "categoria": "Decoración de fiesta",
+      "cliente_referencia": "Cumpleaños Infantil • El Rey León",
+      "precio_referencia_crc": 4500,
+      "descripcion": "Centro de mesa temático de El Rey León en foam café escarchado con cinta de pedrería dorada, figuras de Simba y Zazú y topper personalizado con nombre.",
+      "imagen": "/assets/creaciones/centro-mesa-rey-leon-simba-personalizado.jpg"
+    },
+    {
+      "id_publicacion": 137,
+      "titulo": "Arreglo de Graduación Angel (Stitch Rosa) con Globo Burbuja",
+      "categoria": "Decoración de fiesta",
+      "cliente_referencia": "Graduación • Angel Rosa",
+      "precio_referencia_crc": 18500,
+      "descripcion": "Arreglo personalizado de graduación con peluche Angel rosa con birrete, golosinas, estrella dorada con nombre y globo burbuja con globos fucsia metálicos.",
+      "imagen": "/assets/creaciones/arreglo-graduacion-angel-stitch-rosa.jpg"
+    },
+    {
+      "id_publicacion": 136,
+      "titulo": "Arreglo de Graduación Stitch con Globo Burbuja y Dulces",
+      "categoria": "Decoración de fiesta",
+      "cliente_referencia": "Graduación • Stitch",
+      "precio_referencia_crc": 18500,
+      "descripcion": "Caja de regalo de graduación con peluche de Stitch con birrete, chocolates y confites surtidos, estrella escarchada personalizada y globo burbuja transparente con globos celestes.",
+      "imagen": "/assets/creaciones/arreglo-graduacion-stitch-azul-dulces.jpg"
+    },
+    {
+      "id_publicacion": 135,
+      "titulo": "Arreglo de Graduación Hello Kitty con Globo Rose Gold",
+      "categoria": "Decoración de fiesta",
+      "cliente_referencia": "Graduación • Arreglo Personalizado",
+      "precio_referencia_crc": 18500,
+      "descripcion": "Arreglo personalizado de graduación con peluche Hello Kitty graduada, golosinas, globo burbuja rose gold Felicidades Graduada, estrellas metálicas y base decorada.",
+      "imagen": "/assets/creaciones/arreglo-graduacion-hello-kitty-globo-rose-gold.jpg"
+    },
+    {
+      "id_publicacion": 134,
+      "titulo": "Caja de Regalo Blanca con Lazo Azul — Algo Especial para Ti",
+      "categoria": "Manualidad",
+      "cliente_referencia": "Regalo Personalizado • Hecho a mano",
+      "precio_referencia_crc": 7000,
+      "descripcion": "Caja sorpresa blanca con cinta satinada azul rey, corazones en relieve y frase personalizada Aquí dentro hay algo especial para ti.",
+      "imagen": "/assets/creaciones/caja-regalo-blanca-azul-algo-especial.jpg"
+    },
+    {
+      "id_publicacion": 133,
+      "titulo": "Centro de Mesa 15 Años Rosa y Dorado con Mariposa",
+      "categoria": "Decoración de fiesta",
+      "cliente_referencia": "15 Años • Centro de Mesa",
+      "precio_referencia_crc": 6500,
+      "descripcion": "Centro de mesa artesanal para 15 años con número 15 en foam escarchado rosa, flores doradas, mariposa metalizada y base cilíndrica escarchada.",
+      "imagen": "/assets/creaciones/centro-mesa-15-anos-rosa-dorado.jpg"
+    },
+    {
+      "id_publicacion": 132,
+      "titulo": "Piñata Dual Spider-Man y Miles Morales con Palo",
+      "categoria": "Piñata",
+      "cliente_referencia": "Superhéroes • Diseño doble",
+      "precio_referencia_crc": 16500,
+      "descripcion": "Piñata doble temática mitad Spider-Man clásico y mitad Miles Morales negro con rojo, acompañada de palo decorado rojo y negro con flecos.",
+      "imagen": "/assets/creaciones/pinata-spiderman-miles-morales-mitad.jpg"
+    },
+    {
+      "id_publicacion": 131,
+      "titulo": "Piñata Artesanal Lilo y Stitch en Relieve",
+      "categoria": "Piñata",
+      "cliente_referencia": "Personajes Disney • Relieve",
+      "precio_referencia_crc": 17500,
+      "descripcion": "Piñata personalizada de Lilo y Stitch trabajada con papel crepé azul vibrante, ojos y detalles escarchados y flor hawaiana fucsia.",
+      "imagen": "/assets/creaciones/pinata-lilo-y-stitch-en-relieve.jpg"
+    },
+    {
+      "id_publicacion": 130,
+      "titulo": "Piñata Artesanal de Bob Esponja con Palo Decorado",
+      "categoria": "Piñata",
+      "cliente_referencia": "Cumpleaños Infantil • Con palo",
+      "precio_referencia_crc": 16500,
+      "descripcion": "Piñata de Bob Esponja forrada en papel crepé amarillo con detalles en foam, corbata roja escarchada, brazos y piernas en relieve, junto a palo turquesa con flecos.",
+      "imagen": "/assets/creaciones/pinata-bob-esponja-con-palo-decorado.jpg"
+    },
+    {
+      "id_publicacion": 129,
+      "titulo": "Par de Lazos Amarillos Artesanales con Cinta Estampada",
+      "categoria": "Manualidad",
+      "cliente_referencia": "Accesorios Escolares • Hecho a mano",
+      "precio_referencia_crc": 3500,
+      "descripcion": "Par de lazos escolares hechos a mano en cinta grosgrain amarilla vibrante con detalle central de cinta estampada infantil.",
+      "imagen": "/assets/creaciones/par-lazos-amarillos-escolares-cinta.jpg"
+    },
+    {
+      "id_publicacion": 128,
+      "titulo": "Decoración Completa Temática Bob Esponja — Cumpleaños 5 Años",
+      "categoria": "Decoración de fiesta",
+      "cliente_referencia": "Montaje Completo • Bob Esponja",
+      "precio_referencia_crc": 45000,
+      "descripcion": "Montaje completo de Bob Esponja con arco orgánico de globos amarillo, turquesa y rosa, fondo marino, mesa principal, exhibidor de bolsitas personalizadas y piñata artesanal.",
+      "imagen": "/assets/creaciones/decoracion-cumpleanos-bob-esponja-5.jpg"
+    },
+    {
+      "id_publicacion": 127,
+      "titulo": "Piñata Número 5 Temática Cars — Rayo McQueen",
+      "categoria": "Piñata",
+      "cliente_referencia": "Cumpleaños Cars • Número 5",
+      "precio_referencia_crc": 16500,
+      "descripcion": "Piñata numérica 5 estilo Cars de Rayo McQueen con diseño de bandera a cuadros, estrellas en foam escarchado, emblema personalizado, trofeo y Ruta 66.",
+      "imagen": "/assets/creaciones/pinata-numero-5-cars-rayo-mcqueen.jpg"
+    },
+    {
+      "id_publicacion": 126,
+      "titulo": "Decoración con Arco de Globos Primarios y Cortinas Metálicas",
+      "categoria": "Decoración de fiesta",
+      "cliente_referencia": "Montaje Cumpleaños • Globos",
+      "precio_referencia_crc": 32000,
+      "descripcion": "Montaje festivo con cortinas metálicas azul y rojo, arco orgánico de globos rojo, azul y amarillo, estrellas metálicas y columna con número dorado.",
+      "imagen": "/assets/creaciones/decoracion-arco-globos-colores-primarios-6.jpg"
+    },
+    {
+      "id_publicacion": 125,
+      "titulo": "Lazo Plateado Escarchado con Tul y Centro Brillante",
+      "categoria": "Manualidad",
+      "cliente_referencia": "Accesorios Artesanales • Hecho a mano",
+      "precio_referencia_crc": 3500,
+      "descripcion": "Lazo artesanal plateado en material brillante metalizado con malla de tul, botón central decorativo y peineta, ideal para presentaciones y eventos.",
+      "imagen": "/assets/creaciones/lazo-plateado-tul-brillante.jpg"
+    },
+    {
+      "id_publicacion": 124,
+      "titulo": "Trifoliar Escolar Ilustrado — Cuidados del Sistema Respiratorio",
+      "categoria": "Maqueta",
+      "cliente_referencia": "Proyecto Escolar • Ciencias",
+      "precio_referencia_crc": 9500,
+      "descripcion": "Trifoliar escolar completo y colorido del sistema respiratorio con concepto, función principal, anatomía ilustrada y consejos de cuidado.",
+      "imagen": "/assets/creaciones/trifoliar-escolar-sistema-respiratorio-colores.jpg"
+    },
+    {
+      "id_publicacion": 123,
+      "titulo": "Piñata Escudo Boca Juniors (CABJ)",
+      "categoria": "Piñata",
+      "cliente_referencia": "Fútbol • Diseño en relieve",
+      "precio_referencia_crc": 14500,
+      "descripcion": "Piñata artesanal del escudo de Boca Juniors en azul y amarillo con todas las estrellas recortadas a mano y letras CABJ en relieve.",
+      "imagen": "/assets/creaciones/pinata-escudo-boca-juniors-cabj.jpg"
+    },
+    {
+      "id_publicacion": 122,
+      "titulo": "Set de Corbatas y Bigote en Foam Escarchado — Día del Padre",
+      "categoria": "Manualidad",
+      "cliente_referencia": "Decoración Día del Padre • Foam",
+      "precio_referencia_crc": 3800,
+      "descripcion": "Decoración artesanal de corbatas negras escarchadas con franjas celestes, azules y plateadas junto con bigote decorativo, ideal para celebraciones del Día del Padre.",
+      "imagen": "/assets/creaciones/set-corbatas-bigote-dia-del-padre.jpg"
+    },
+    {
+      "id_publicacion": 121,
+      "titulo": "Portada Decorativa Escolar — El Principito",
+      "categoria": "Manualidad",
+      "cliente_referencia": "Material Escolar • El Principito",
+      "precio_referencia_crc": 7500,
+      "descripcion": "Portada y carpeta escolar decorada a mano con temática de El Principito sobre fondo azul rey con estrellas y detalles en foam escarchado dorado.",
+      "imagen": "/assets/creaciones/portada-libro-el-principito-foam.jpg"
+    },
+    {
+      "id_publicacion": 120,
+      "titulo": "Sombrero Loco Artesanal — El Principito",
+      "categoria": "Manualidad",
+      "cliente_referencia": "Sombrero Loco Escolar • El Principito",
+      "precio_referencia_crc": 11500,
+      "descripcion": "Sombrero loco escolar temático de El Principito en foam escarchado azul noche con estrellas doradas, asteroide 3D, rosa bajo cúpula, zorro y personaje principal.",
+      "imagen": "/assets/creaciones/sombrero-loco-el-principito-escarchado.jpg"
+    },
+    {
+      "id_publicacion": 119,
+      "titulo": "Piñata Artesanal de Fresita con Palo Decorado",
+      "categoria": "Piñata",
+      "cliente_referencia": "Personajes Clásicos • Con palo",
+      "precio_referencia_crc": 16500,
+      "descripcion": "Piñata en relieve de Fresita con sombrero de fresas escarchadas, cabello rizado artesanal y palo decorado a rayas rosa y rojo con fresa brillante.",
+      "imagen": "/assets/creaciones/pinata-fresita-con-palo-decorado.jpg"
+    },
+    {
+      "id_publicacion": 118,
+      "titulo": "Decoración Temática Fútbol — Feliz Día del Niño",
+      "categoria": "Decoración de fiesta",
+      "cliente_referencia": "Montaje Completo • Fútbol",
+      "precio_referencia_crc": 35000,
+      "descripcion": "Montaje festivo de fútbol para el Día del Niño con cortinas metálicas verde y fucsia, arco orgánico de globos con balones, rótulo personalizado y mobiliario exhibidor.",
+      "imagen": "/assets/creaciones/decoracion-dia-nino-futbol-verde-rosa.jpg"
+    },
+    {
+      "id_publicacion": 117,
+      "titulo": "Caja de Regalo Kraft Decorada a Mano — Algo Especial para Ti",
+      "categoria": "Manualidad",
+      "cliente_referencia": "Regalo Personalizado • Hecho a mano",
+      "precio_referencia_crc": 6500,
+      "descripcion": "Caja estilo kraft decorada con lettering artesanal, corazones en foam escarchado rojo, banderines ilustrados y cinta satinada roja.",
+      "imagen": "/assets/creaciones/caja-kraft-algo-especial-para-ti.jpg"
+    },
+    {
+      "id_publicacion": 116,
+      "titulo": "Trifoliar Escolar Ilustrado — Sistema Respiratorio",
+      "categoria": "Maqueta",
+      "cliente_referencia": "Proyecto Escolar • Ciencias",
+      "precio_referencia_crc": 9500,
+      "descripcion": "Trifoliar educativo escolar sobre el sistema respiratorio con diagrama anatómico etiquetado, explicación del proceso de respiración y principales enfermedades.",
+      "imagen": "/assets/creaciones/trifoliar-escolar-sistema-respiratorio-azul.jpg"
+    },
+    {
+      "id_publicacion": 115,
+      "titulo": "Caja Sorpresa Flork con Ramo de Rosas y Lazo Turquesa",
+      "categoria": "Manualidad",
+      "cliente_referencia": "Detalle Personalizado • Flork",
+      "precio_referencia_crc": 8500,
+      "descripcion": "Caja de regalo personalizada con diseño de Flork en foam escarchado, ramo de rosas artesanales en relieve y lazo satinado turquesa.",
+      "imagen": "/assets/creaciones/caja-regalo-flork-rosas-rojas.jpg"
+    },
+    {
+      "id_publicacion": 114,
+      "titulo": "Piñata Cola de Sirena Personalizada con Escamas Pastel",
+      "categoria": "Piñata",
+      "cliente_referencia": "Cumpleaños Sirena • Personalizada",
+      "precio_referencia_crc": 15500,
+      "descripcion": "Piñata artesanal en forma de cola de sirena morada con escamas en tonos pastel, estrellas de mar escarchadas, algas, concha marina y nombres personalizados.",
+      "imagen": "/assets/creaciones/pinata-cola-sirena-isabella-iva.jpg"
+    },
+    {
+      "id_publicacion": 113,
+      "titulo": "Piñata 3D Monstruo Amarillo y Azul",
+      "categoria": "Piñata",
+      "cliente_referencia": "Piñata 3D • Cuerpo completo",
+      "precio_referencia_crc": 18500,
+      "descripcion": "Piñata 3D de cuerpo completo de monstruito amarillo con cuernos, alas y rayas azules, elaborada totalmente a mano con papel crepé y detalles en foam.",
+      "imagen": "/assets/creaciones/pinata-3d-monstruo-amarillo-azul.jpg"
+    },
+    {
+      "id_publicacion": 112,
+      "titulo": "Piñata Artesanal Boyfriend — Friday Night Funkin'",
+      "categoria": "Piñata",
+      "cliente_referencia": "Videojuegos • Diseño en relieve",
+      "precio_referencia_crc": 16500,
+      "descripcion": "Piñata personalizada del personaje Boyfriend de Friday Night Funkin' en relieve, trabajada con papel crepé en técnica fina y detalles definidos en foam.",
+      "imagen": "/assets/creaciones/pinata-friday-night-funkin-boyfriend.jpg"
+    },
+    {
+      "id_publicacion": 111,
+      "titulo": "Piñata 3D Cabezal Camión Rojo Personalizado",
+      "categoria": "Piñata",
+      "cliente_referencia": "Piñata 3D • Personalizada con logo",
+      "precio_referencia_crc": 22000,
+      "descripcion": "Piñata tridimensional de cabezal de camión rojo elaborada con técnica de papel crepé en churritos, llantas en relieve, logotipo personalizado y palo decorado rojo con plateado.",
+      "imagen": "/assets/creaciones/pinata-3d-camion-cabezal-rojo.jpg"
+    },
+    {
+      "id_publicacion": 110,
+      "titulo": "Decoración Temática Mundial 2026 — Bienvenidos",
+      "categoria": "Decoración de fiesta",
+      "cliente_referencia": "Montaje Temático • Fútbol 2026",
+      "precio_referencia_crc": 35000,
+      "descripcion": "Set decorativo de bienvenida con arco de globos tricolor, panel rojo de la copa Mundial 2026, rosetones de mascotas, balón de fútbol y mueble exhibidor.",
+      "imagen": "/assets/creaciones/decoracion-mundial-2026-bienvenidos.jpg"
+    },
+    {
+      "id_publicacion": 109,
+      "titulo": "Maqueta Escolar de Energía Eólica con Aerogenerador",
+      "categoria": "Maqueta",
+      "cliente_referencia": "Feria Científica • Energía Renovable",
+      "precio_referencia_crc": 16000,
+      "descripcion": "Maqueta funcional para feria científica sobre energía eólica renovable, con aerogenerador, tendido eléctrico, casita de madera artesanal y paisaje verde.",
+      "imagen": "/assets/creaciones/maqueta-energia-eolica-escolar.jpg"
+    },
+    {
+      "id_publicacion": 108,
+      "titulo": "Piñata Artesanal de Spider-Man con Palo Decorado",
+      "categoria": "Piñata",
+      "cliente_referencia": "Superhéroes • Con palo incluido",
+      "precio_referencia_crc": 16500,
+      "descripcion": "Piñata en relieve de Spider-Man forrada a mano con detalles de telaraña en negro y azul escarchado, acompañada de palo decorado rojo y azul con flecos.",
+      "imagen": "/assets/creaciones/pinata-spiderman-con-palo.jpg"
+    },
+    {
+      "id_publicacion": 107,
+      "titulo": "Decoración Temática Toy Story — Feliz Día del Niño",
+      "categoria": "Decoración de fiesta",
+      "cliente_referencia": "Montaje Completo • Día del Niño",
+      "precio_referencia_crc": 35000,
+      "descripcion": "Montaje completo estilo Toy Story con fondo de nubes, arco orgánico de globos primarios y de vaquita, rosetones, panel cuadriculado de Woody y rótulo Feliz Día del Niño.",
+      "imagen": "/assets/creaciones/decoracion-dia-del-nino-toy-story.jpg"
+    },
+    {
+      "id_publicacion": 106,
+      "titulo": "Farol Artesanal Mapa de Costa Rica con Luz LED",
+      "categoria": "Manualidad",
+      "cliente_referencia": "Mes Patrio • 15 de Setiembre",
+      "precio_referencia_crc": 8500,
+      "descripcion": "Farol patrio con la silueta del mapa de Costa Rica en foam escarchado verde, luz interna, bandera nacional, guaria morada, escudo, marimba, colibrí y oso perezoso.",
+      "imagen": "/assets/creaciones/farol-mapa-costa-rica-independencia.jpg"
+    },
+    {
+      "id_publicacion": 105,
+      "titulo": "Piñata Mancuerna 50 Años Temática Gimnasio",
+      "categoria": "Piñata",
+      "cliente_referencia": "Cumpleaños Temático • 50 Años",
+      "precio_referencia_crc": 14500,
+      "descripcion": "Piñata artesanal en forma de pesa mancuerna negra con agarre plateado y número 50 personalizado, perfecta para celebraciones temáticas de gimnasio y cumpleaños de adultos.",
+      "imagen": "/assets/creaciones/pinata-pesa-mancuerna-50.jpg"
+    },
+    {
+      "id_publicacion": 104,
+      "titulo": "Ramo de Rosa Eterna Amarilla en Cinta Satinada",
+      "categoria": "Manualidad",
+      "cliente_referencia": "Detalle Artesanal • Rosa Eterna",
+      "precio_referencia_crc": 4500,
+      "descripcion": "Rosa eterna elaborada pétalo a pétalo en cinta satinada amarilla con hojas verdes, envoltura elegante negra con borde dorado y lazo amarillo.",
+      "imagen": "/assets/creaciones/ramo-rosa-eterna-amarilla-negro.jpg"
+    },
+    {
+      "id_publicacion": 103,
+      "titulo": "Set de Sombreros Negros con Cinta de Lentejuelas Plateadas",
+      "categoria": "Manualidad",
+      "cliente_referencia": "Presentaciones y Eventos • Hecho a mano",
+      "precio_referencia_crc": 3500,
+      "descripcion": "Juego de sombreros artesanales en color negro con cinta brillante de lentejuelas plateadas, ideales para presentaciones escolares, actos cívicos y fiestas temáticas.",
+      "imagen": "/assets/creaciones/sombreros-negros-lentejuelas-plateadas.jpg"
+    },
+    {
+      "id_publicacion": 102,
+      "titulo": "Cake Topper Personalizado Sonic en Foam Escarchado",
+      "categoria": "Toppers",
+      "cliente_referencia": "Cumpleaños Infantil • Personalizado",
+      "precio_referencia_crc": 4500,
+      "descripcion": "Cake topper artesanal de Sonic personalizado con nombre y edad en foam escarchado dorado, azul y rojo, decorado con estrellas y acabado brillante.",
+      "imagen": "/assets/creaciones/cake-topper-sonic-benji-4.jpg"
+    },
+    {
+      "id_publicacion": 101,
+      "titulo": "Maqueta Escolar 3D Caballito de Mar (Sea Horse)",
+      "categoria": "Maqueta",
+      "cliente_referencia": "Proyecto Escolar • Hecho a medida",
+      "precio_referencia_crc": 12500,
+      "descripcion": "Maqueta escolar artesanal del fondo marino con caballito de mar morado en relieve, corales, algas marinas, base con olas escarchadas y rótulo Sea Horse.",
+      "imagen": "/assets/creaciones/maqueta-caballito-mar-seahorse.jpg"
+    },
+    {
+      "id_publicacion": 100,
+      "titulo": "Lazo Navideño Escarchado con Bastón de Caramelo",
+      "categoria": "Manualidad",
+      "cliente_referencia": "Colección Navideña • Hecho a mano",
+      "precio_referencia_crc": 3500,
+      "descripcion": "Lazo artesanal navideño hecho a mano con foam escarchado verde y rojo, cinta a rayas verde con blanco y detalle de bastoncito de caramelo con peineta.",
+      "imagen": "/assets/creaciones/lazo-navideno-baston-escarchado.jpg"
+    },
+    {
+      "id_publicacion": 99,
+      "titulo": "Creaciones Yuli — Hecho con Amor (Portada Oficial)",
+      "categoria": "Otro",
+      "cliente_referencia": "Barranca, Puntarenas • Delivery disponible",
+      "precio_referencia_crc": 0,
+      "descripcion": "Confección de piñatas, decoración y manualidades de todo tipo para fiestas y eventos. ¡Yo las creo, tú las revientas! WhatsApp 5714-7889.",
+      "imagen": "/assets/creaciones/portada-creaciones-yuli.jpg"
+    },
+    {
+      "id_publicacion": 98,
+      "titulo": "Nuestros Servicios Oficiales — Creaciones Yuli",
+      "categoria": "Otro",
+      "cliente_referencia": "2 de octubre de 2022 • Flyer Oficial",
+      "precio_referencia_crc": 0,
+      "descripcion": "Confección de piñatas, centros de mesa, bolsitas y dulceros, video invitaciones, invitaciones digitales, cajas decoradas y manualidades en foam. Barranca, Puntarenas • 5714-7889.",
+      "imagen": "/assets/creaciones/flyer-servicios-creaciones-yuli.jpg"
+    },
+    {
+      "id_publicacion": 97,
+      "titulo": "Decoración Personalizada de 15 Años",
+      "categoria": "Decoración de fiesta",
+      "cliente_referencia": "Álbum Creaciones Varias",
+      "precio_referencia_crc": 25000,
+      "descripcion": "Decoración temática de 15 años con detalles hechos a mano por Creaciones Yuli.",
+      "imagen": "/assets/creaciones/varias-album-04.jpg"
+    },
+    {
+      "id_publicacion": 96,
+      "titulo": "Cajas Dulceros Artesanales Personalizadas",
+      "categoria": "Manualidad",
+      "cliente_referencia": "Álbum Creaciones Varias",
+      "precio_referencia_crc": 2200,
+      "descripcion": "Cajitas y dulceros artesanales decorados según la temática y colores de tu celebración.",
+      "imagen": "/assets/creaciones/varias-album-03.jpg"
+    },
+    {
+      "id_publicacion": 95,
+      "titulo": "Tablero Interactivo \"Explota y lo Sabrás\"",
+      "categoria": "Decoración de fiesta",
+      "cliente_referencia": "Álbum Creaciones Varias",
+      "precio_referencia_crc": 14000,
+      "descripcion": "Tablero sorpresa interactivo \"Explota y lo sabrás\" para fiestas, dinámicas y revelaciones.",
+      "imagen": "/assets/creaciones/varias-album-02.jpg"
+    },
+    {
+      "id_publicacion": 94,
+      "titulo": "Marco Decorativo Rosa y Verde para Fotos",
+      "categoria": "Decoración de fiesta",
+      "cliente_referencia": "Álbum Creaciones Varias",
+      "precio_referencia_crc": 9500,
+      "descripcion": "Marco selfie decorativo en tonos rosa y verde hecho a mano para capturar recuerdos de tu fiesta.",
+      "imagen": "/assets/creaciones/varias-album-01.jpg"
+    },
+    {
+      "id_publicacion": 93,
+      "titulo": "Letra \"S\" Moldeada en Estereofón con Flor",
+      "categoria": "Decoración de fiesta",
+      "cliente_referencia": "Álbum Creaciones Varias",
+      "precio_referencia_crc": 4800,
+      "descripcion": "Inicial \"S\" esculpida en estereofón y decorada con flor artesanal para eventos especiales.",
+      "imagen": "/assets/creaciones/letra-s-estereofon.jpg"
+    },
+    {
+      "id_publicacion": 92,
+      "titulo": "Letras Doradas \"ALE\" en Estereofón",
+      "categoria": "Decoración de fiesta",
+      "cliente_referencia": "Álbum Creaciones Varias",
+      "precio_referencia_crc": 8500,
+      "descripcion": "Nombre \"ALE\" moldeado en estereofón con acabado dorado brillante para decoración de eventos.",
+      "imagen": "/assets/creaciones/letras-ale-doradas.jpg"
+    },
+    {
+      "id_publicacion": 91,
+      "titulo": "Letra Decorativa \"V\" en Fucsia",
+      "categoria": "Decoración de fiesta",
+      "cliente_referencia": "Álbum Creaciones Varias",
+      "precio_referencia_crc": 4500,
+      "descripcion": "Letra decorativa \"V\" en tono fucsia con acabados artesanales para mesas de cumpleaños.",
+      "imagen": "/assets/creaciones/letra-v-fucsia.jpg"
+    },
+    {
+      "id_publicacion": 90,
+      "titulo": "Cortina de Flores Artesanales en Papel",
+      "categoria": "Decoración de fiesta",
+      "cliente_referencia": "Álbum Creaciones Varias",
+      "precio_referencia_crc": 12000,
+      "descripcion": "Cortina decorativa de flores elaboradas a mano en papel para fondos de eventos y mesas principales.",
+      "imagen": "/assets/creaciones/cortina-flores-papel.jpg"
+    },
+    {
+      "id_publicacion": 89,
+      "titulo": "Sombreros Locos Verdes en Foam",
+      "categoria": "Manualidad",
+      "cliente_referencia": "Álbum Manualidades en Foami",
+      "precio_referencia_crc": 8500,
+      "descripcion": "Sombreros locos temáticos en color verde confeccionados artesanalmente en foam.",
+      "imagen": "/assets/creaciones/foami-album-07.jpg"
+    },
+    {
+      "id_publicacion": 88,
+      "titulo": "Corona Plateada Escarchada en Foam",
+      "categoria": "Manualidad",
+      "cliente_referencia": "Álbum Manualidades en Foami",
+      "precio_referencia_crc": 3500,
+      "descripcion": "Corona plateada escarchada en foam hecha a mano para cumpleaños, fotos o princesas.",
+      "imagen": "/assets/creaciones/foami-album-06.jpg"
+    },
+    {
+      "id_publicacion": 87,
+      "titulo": "Visera Mickey Mouse en Foam",
+      "categoria": "Manualidad",
+      "cliente_referencia": "Álbum Manualidades en Foami",
+      "precio_referencia_crc": 2500,
+      "descripcion": "Visera temática de Mickey Mouse en foam perfecta para cumpleaños y recuerdos infantiles.",
+      "imagen": "/assets/creaciones/foami-album-05.jpg"
+    },
+    {
+      "id_publicacion": 86,
+      "titulo": "Escudo Floral Azul en Foam",
+      "categoria": "Manualidad",
+      "cliente_referencia": "Álbum Manualidades en Foami",
+      "precio_referencia_crc": 5500,
+      "descripcion": "Escudo decorativo con flores artesanales en foam azul para eventos y regalos.",
+      "imagen": "/assets/creaciones/foami-album-04.jpg"
+    },
+    {
+      "id_publicacion": 85,
+      "titulo": "Aplique Corazón Rojo Decorativo en Foam",
+      "categoria": "Manualidad",
+      "cliente_referencia": "Álbum Manualidades en Foami",
+      "precio_referencia_crc": 3500,
+      "descripcion": "Aplique en forma de corazón rojo elaborado a mano en foam para detalles y decoración.",
+      "imagen": "/assets/creaciones/foami-album-03.jpg"
+    },
+    {
+      "id_publicacion": 84,
+      "titulo": "Dulcero Conejo Bing en Foam",
+      "categoria": "Manualidad",
+      "cliente_referencia": "Álbum Manualidades en Foami",
+      "precio_referencia_crc": 1800,
+      "descripcion": "Dulcero artesanal del Conejo Bing confeccionado en foam con detalles a mano.",
+      "imagen": "/assets/creaciones/foami-album-02.jpg"
+    },
+    {
+      "id_publicacion": 83,
+      "titulo": "Traje de Fresita en Foam",
+      "categoria": "Manualidad",
+      "cliente_referencia": "Álbum Manualidades en Foami",
+      "precio_referencia_crc": 11000,
+      "descripcion": "Traje artesanal de fresita hecho a mano en foam para presentaciones escolares y festivales.",
+      "imagen": "/assets/creaciones/foami-album-01.jpg"
+    },
+    {
+      "id_publicacion": 82,
+      "titulo": "Visera Sonic en Foam",
+      "categoria": "Manualidad",
+      "cliente_referencia": "Álbum Manualidades en Foami",
+      "precio_referencia_crc": 2500,
+      "descripcion": "Visera infantil personalizada de Sonic hecha en foam suave ideal para recuerdos de fiesta.",
+      "imagen": "/assets/creaciones/visera-sonic-foam.jpg"
+    },
+    {
+      "id_publicacion": 81,
+      "titulo": "Dulcero y Decoración Flamingo Rosa en Foam",
+      "categoria": "Manualidad",
+      "cliente_referencia": "Álbum Manualidades en Foami",
+      "precio_referencia_crc": 4500,
+      "descripcion": "Decoración tropical de flamingo rosa elaborada artesanalmente en foam con detalles brillantes.",
+      "imagen": "/assets/creaciones/dulcero-flamingo-foam.jpg"
+    },
+    {
+      "id_publicacion": 80,
+      "titulo": "Jirafa Decorativa en Foam",
+      "categoria": "Manualidad",
+      "cliente_referencia": "Álbum Manualidades en Foami",
+      "precio_referencia_crc": 6800,
+      "descripcion": "Figura decorativa de jirafa elaborada a mano en foam para ambientación de fiestas safari o cuartos infantiles.",
+      "imagen": "/assets/creaciones/jirafa-decorativa-foam.jpg"
+    },
+    {
+      "id_publicacion": 79,
+      "titulo": "Piñata Minnie Mouse Clásica",
+      "categoria": "Piñata",
+      "cliente_referencia": "Álbum Piñatas • Creaciones Yuli",
+      "precio_referencia_crc": 14500,
+      "descripcion": "Piñata artesanal de Minnie Mouse con su lazo característico y acabados en crepé y foam.",
+      "imagen": "/assets/creaciones/pinata-album-09.jpg"
+    },
+    {
+      "id_publicacion": 78,
+      "titulo": "Piñata Baby Shark Azul",
+      "categoria": "Piñata",
+      "cliente_referencia": "Álbum Piñatas • Creaciones Yuli",
+      "precio_referencia_crc": 13500,
+      "descripcion": "Piñata infantil Baby Shark en color azul confeccionada a mano con mucho amor.",
+      "imagen": "/assets/creaciones/pinata-album-08.jpg"
+    },
+    {
+      "id_publicacion": 77,
+      "titulo": "Piñata Conejo Bing Celeste",
+      "categoria": "Piñata",
+      "cliente_referencia": "Álbum Piñatas • Creaciones Yuli",
+      "precio_referencia_crc": 13800,
+      "descripcion": "Piñata temática del Conejo Bing en tonos celeste con detalles en foam y papel crepé.",
+      "imagen": "/assets/creaciones/pinata-album-07.jpg"
+    },
+    {
+      "id_publicacion": 76,
+      "titulo": "Piñata Attack on Titan (Levi)",
+      "categoria": "Piñata",
+      "cliente_referencia": "Álbum Piñatas • Creaciones Yuli",
+      "precio_referencia_crc": 15000,
+      "descripcion": "Piñata personalizada de anime Attack on Titan elaborada totalmente a solicitud del cliente.",
+      "imagen": "/assets/creaciones/pinata-album-06.jpg"
+    },
+    {
+      "id_publicacion": 75,
+      "titulo": "Piñata #1 Pocoyó",
+      "categoria": "Piñata",
+      "cliente_referencia": "Álbum Piñatas • Creaciones Yuli",
+      "precio_referencia_crc": 14000,
+      "descripcion": "Piñata del número 1 temática Pocoyó ideal para el primer cumpleaños infantil.",
+      "imagen": "/assets/creaciones/pinata-album-05.jpg"
+    },
+    {
+      "id_publicacion": 74,
+      "titulo": "Piñata Spider-Man (Hombre Araña)",
+      "categoria": "Piñata",
+      "cliente_referencia": "Álbum Piñatas • Creaciones Yuli",
+      "precio_referencia_crc": 14500,
+      "descripcion": "Piñata artesanal de Spider-Man con telarañas en relieve y colores clásicos rojo y azul.",
+      "imagen": "/assets/creaciones/pinata-album-04.jpg"
+    },
+    {
+      "id_publicacion": 73,
+      "titulo": "Piñata Elekid (Pokémon)",
+      "categoria": "Piñata",
+      "cliente_referencia": "Álbum Piñatas • Creaciones Yuli",
+      "precio_referencia_crc": 14500,
+      "descripcion": "Piñata personalizada de Elekid (Pokémon) hecha con cartón reforzado, papel crepé y foam.",
+      "imagen": "/assets/creaciones/pinata-album-03.jpg"
+    },
+    {
+      "id_publicacion": 72,
+      "titulo": "Piñata Vestido de Princesa Rosa",
+      "categoria": "Piñata",
+      "cliente_referencia": "Álbum Piñatas • Creaciones Yuli",
+      "precio_referencia_crc": 15000,
+      "descripcion": "Piñata artesanal en forma de vestido de princesa en tonos rosados y capas de papel crepé.",
+      "imagen": "/assets/creaciones/pinata-album-02.jpg"
+    },
+    {
+      "id_publicacion": 71,
+      "titulo": "Piñata Friday Night Funkin'",
+      "categoria": "Piñata",
+      "cliente_referencia": "Álbum Piñatas • Creaciones Yuli",
+      "precio_referencia_crc": 14200,
+      "descripcion": "Piñata personalizada temática Friday Night Funkin' elaborada a mano para cumpleaños gamer.",
+      "imagen": "/assets/creaciones/pinata-album-01.jpg"
+    },
+    {
+      "id_publicacion": 70,
+      "titulo": "Piñata Sonic en Rombo Verde",
+      "categoria": "Piñata",
+      "cliente_referencia": "Álbum Piñatas • Creaciones Yuli",
+      "precio_referencia_crc": 14000,
+      "descripcion": "Piñata temática de Sonic sobre estructura de rombo verde con detalles en foam brillante.",
+      "imagen": "/assets/creaciones/pinata-sonic-rombo.jpg"
+    },
+    {
+      "id_publicacion": 69,
+      "titulo": "Piñata Baby Shark Amarillo",
+      "categoria": "Piñata",
+      "cliente_referencia": "Álbum Piñatas • Creaciones Yuli",
+      "precio_referencia_crc": 13500,
+      "descripcion": "Piñata infantil de Baby Shark amarillo decorada a mano en papel crepé y detalles en foam.",
+      "imagen": "/assets/creaciones/pinata-baby-shark-amarillo.jpg"
+    },
+    {
+      "id_publicacion": 68,
+      "titulo": "Piñata Venom (Marvel)",
+      "categoria": "Piñata",
+      "cliente_referencia": "Álbum Piñatas • Creaciones Yuli",
+      "precio_referencia_crc": 15500,
+      "descripcion": "Piñata artesanal del personaje Venom con acabados detallados en papel crepé negro y relieve en foam.",
+      "imagen": "/assets/creaciones/pinata-venom.jpg"
+    },
+    {
+      "id_publicacion": 67,
+      "titulo": "Centro de Mesa Minnie Dorado y Rosa (\"Mía 1 Año\")",
+      "categoria": "Decoración de fiesta",
+      "cliente_referencia": "7 de octubre de 2022 • Primer Añito Mía",
+      "precio_referencia_crc": 4500,
+      "descripcion": "Centro de mesa temático de Minnie Mouse en tonos rosa y dorado personalizado para el primer añito de Mía.",
+      "imagen": "/assets/creaciones/centro-mesa-minnie-mia.jpg"
+    },
+    {
+      "id_publicacion": 66,
+      "titulo": "Cajita para Confites — Tema Conejo Bing",
+      "categoria": "Manualidad",
+      "cliente_referencia": "7 de octubre de 2022 • Bolsitas y Dulceros",
+      "precio_referencia_crc": 1200,
+      "descripcion": "Cajita personalizada para confites con temática del Conejo Bing hecha a mano.",
+      "imagen": "/assets/creaciones/cajita-confites-conejo-bing.jpg"
+    },
+    {
+      "id_publicacion": 65,
+      "titulo": "Esferas Navideñas Artesanales en Papel y Cinta",
+      "categoria": "Manualidad",
+      "cliente_referencia": "20 de octubre de 2022 • Catálogo Navidad",
+      "precio_referencia_crc": 2400,
+      "descripcion": "Esferas decorativas artesanales en papel de colores y lazos de cinta para decoración navideña.",
+      "imagen": "/assets/creaciones/esferas-navidenas-papel.jpg"
+    },
+    {
+      "id_publicacion": 64,
+      "titulo": "Esferas Navideñas de Mickey Mouse en Foam",
+      "categoria": "Manualidad",
+      "cliente_referencia": "20 de octubre de 2022 • Catálogo Navidad",
+      "precio_referencia_crc": 2500,
+      "descripcion": "Adornos y esferas navideñas temáticas de Mickey Mouse elaboradas a mano en foam escarchado.",
+      "imagen": "/assets/creaciones/esferas-mickey-navidad.jpg"
+    },
+    {
+      "id_publicacion": 63,
+      "titulo": "Flor de Pascua Navideña Escarchada en Foam",
+      "categoria": "Manualidad",
+      "cliente_referencia": "20 de octubre de 2022 • Catálogo Navidad",
+      "precio_referencia_crc": 2800,
+      "descripcion": "Flor de Pascua navideña hecha a mano en foam con brillo festivo para árboles y guirnaldas.",
+      "imagen": "/assets/creaciones/flor-pascua-escarchada.jpg"
+    },
+    {
+      "id_publicacion": 62,
+      "titulo": "Flores Navideñas Azul y Dorado en Foam",
+      "categoria": "Manualidad",
+      "cliente_referencia": "20 de octubre de 2022 • Catálogo Navidad",
+      "precio_referencia_crc": 3200,
+      "descripcion": "Flores navideñas en tonos azul rey y dorado escarchado elaboradas a mano en foam.",
+      "imagen": "/assets/creaciones/flores-navidenas-azul-dorado.jpg"
+    },
+    {
+      "id_publicacion": 61,
+      "titulo": "Esfera Navideña Roja y Plateada en Foam",
+      "categoria": "Manualidad",
+      "cliente_referencia": "20 de octubre de 2022 • Catálogo Navidad",
+      "precio_referencia_crc": 2500,
+      "descripcion": "Esfera navideña artesanal en foam rojo y plateado escarchado para decorar el árbol o el hogar.",
+      "imagen": "/assets/creaciones/esfera-navidena-roja.jpg"
+    },
+    {
+      "id_publicacion": 60,
+      "titulo": "Piñata #9 Personalizada Temática de Dinosaurios",
+      "categoria": "Piñata",
+      "cliente_referencia": "30 de octubre de 2022 • Cumpleaños #9",
+      "precio_referencia_crc": 14800,
+      "descripcion": "Piñata personalizada del número 9 con temática de dinosaurios. Pedidos al 5714-7889, será un gusto atenderle.",
+      "imagen": "/assets/creaciones/reel-b4-304.jpg"
+    },
+    {
+      "id_publicacion": 59,
+      "titulo": "Micrófonos en Fieltro para Terapia de Lenguaje",
+      "categoria": "Manualidad",
+      "cliente_referencia": "7 de noviembre de 2022 • Material Educativo",
+      "precio_referencia_crc": 8900,
+      "descripcion": "Micrófonos artesanales confeccionados en fieltro para sesiones de terapia de lenguaje y actividades infantiles. Pedidos al 5714-7889.",
+      "imagen": "/assets/creaciones/microfonos-fieltro-terapia.jpg"
+    },
+    {
+      "id_publicacion": 58,
+      "titulo": "Arco de Globos y Cortina \"Feliz Navidad\" con Fuente de Chocolate",
+      "categoria": "Decoración de fiesta",
+      "cliente_referencia": "4 de diciembre de 2022 • Fiesta Fin de Año",
+      "precio_referencia_crc": 24000,
+      "descripcion": "Decoración fiesta de fin de año con arco de globos rojo, verde y dorado, copos de nieve en foam y cortina festiva.",
+      "imagen": "/assets/creaciones/reel-b3-288.jpg"
+    },
+    {
+      "id_publicacion": 57,
+      "titulo": "Decoración Mesa Navideña \"Feliz Navidad\"",
+      "categoria": "Decoración de fiesta",
+      "cliente_referencia": "4 de diciembre de 2022 • Fiesta Fin de Año",
+      "precio_referencia_crc": 22000,
+      "descripcion": "Montaje completo de mesa principal navideña con letrero \"Feliz Navidad\", copos dorados y decoración artesanal.",
+      "imagen": "/assets/creaciones/mesa-navidena-feliz-navidad.jpg"
+    },
+    {
+      "id_publicacion": 56,
+      "titulo": "Camión Navideño Rojo en Foam — Decoración Fin de Año",
+      "categoria": "Decoración de fiesta",
+      "cliente_referencia": "4 de diciembre de 2022 • Decoración Navideña",
+      "precio_referencia_crc": 11000,
+      "descripcion": "Camión navideño rojo decorativo hecho en foam con arbolito para fiestas y sesiones de fotos de Navidad.",
+      "imagen": "/assets/creaciones/camion-navideno-foam.jpg"
+    },
+    {
+      "id_publicacion": 55,
+      "titulo": "Bolsitas Navideñas de Santa Claus — Fiesta Fin de Año",
+      "categoria": "Decoración de fiesta",
+      "cliente_referencia": "4 de diciembre de 2022 • Decoración Navideña",
+      "precio_referencia_crc": 1500,
+      "descripcion": "Bolsitas dulceras navideñas de Santa Claus confeccionadas a mano para fiestas de fin de año.",
+      "imagen": "/assets/creaciones/decoracion-navidena.jpg"
+    },
+    {
+      "id_publicacion": 54,
+      "titulo": "Piñata Tambor Pequeña 25 cm (\"Victoria 3\")",
+      "categoria": "Piñata",
+      "cliente_referencia": "11 de diciembre de 2022 • Técnica Churritos",
+      "precio_referencia_crc": 8500,
+      "descripcion": "Piñata tambor pequeña de 25 cm de diámetro, técnica churritos de papel crepé y detalles en foami. #YoLasCreoTúLasRevientas.",
+      "imagen": "/assets/creaciones/pinata-tambor-25cm.jpg"
+    },
+    {
+      "id_publicacion": 53,
+      "titulo": "Piñata #2 La Granja de Zenón para el Pequeño Nick",
+      "categoria": "Piñata",
+      "cliente_referencia": "29 de diciembre de 2022 • Cumpleaños de Nick",
+      "precio_referencia_crc": 14500,
+      "descripcion": "Piñata La Granja de Zenón para el pequeño Nick que cumple 2 añitos. Dos técnicas de forrado en barbitas y detalles en relieve.",
+      "imagen": "/assets/creaciones/reel-b3-291.jpg"
+    },
+    {
+      "id_publicacion": 52,
+      "titulo": "Piñata #1 La Granja de Zenón (\"La Granja de Lucca\")",
+      "categoria": "Piñata",
+      "cliente_referencia": "13 de enero de 2023 • Primer Añito Lucca",
+      "precio_referencia_crc": 14500,
+      "descripcion": "Piñata número 1 tema La Granja de Zenón de 45 cm de alto, dos técnicas de barbitas y detalles en foam.",
+      "imagen": "/assets/creaciones/reel-b3-290.jpg"
+    },
+    {
+      "id_publicacion": 51,
+      "titulo": "Granja de 45 cm de Alto en Foam para Fondo de Cumpleaños",
+      "categoria": "Decoración de fiesta",
+      "cliente_referencia": "13 de enero de 2023 • Fondo de Decoración",
+      "precio_referencia_crc": 11500,
+      "descripcion": "Granja de 45 cm de alto elaborada en foam para fondo de decoración en cumpleaños infantiles.",
+      "imagen": "/assets/creaciones/granja-45cm-foam.jpg"
+    },
+    {
+      "id_publicacion": 50,
+      "titulo": "Caja para Revelación de Género (30 cm) con Cinta de Mensaje",
+      "categoria": "Decoración de fiesta",
+      "cliente_referencia": "2 de febrero de 2023 • Baby Shower / Revelación",
+      "precio_referencia_crc": 13500,
+      "descripcion": "Caja para revelación de género Niño o Niña de 30 cm con cinta desplegable de mensaje, huellitas en foam y lazos.",
+      "imagen": "/assets/creaciones/reel-b3-293.jpg"
+    },
+    {
+      "id_publicacion": 49,
+      "titulo": "Bolsitas para Confites Decoradas con Foam Escarchado",
+      "categoria": "Manualidad",
+      "cliente_referencia": "8 de febrero de 2023 • Bolsitas y Dulceros",
+      "precio_referencia_crc": 1200,
+      "descripcion": "Bolsitas para confites temáticas de sirena decoradas con foam escarchado y detalles brillantes.",
+      "imagen": "/assets/creaciones/bolsitas-confites-foam.jpg"
+    },
+    {
+      "id_publicacion": 48,
+      "titulo": "Centro de Mesa Aro Cola de Sirena",
+      "categoria": "Decoración de fiesta",
+      "cliente_referencia": "8 de febrero de 2023 • Mesa de Invitados",
+      "precio_referencia_crc": 4200,
+      "descripcion": "Centro de mesa aro cola de sirena con detalles en papel crepé. #CreacionesHechasConAmor • Pedidos al 5714-7889.",
+      "imagen": "/assets/creaciones/centro-mesa-cola-sirena.jpg"
+    },
+    {
+      "id_publicacion": 47,
+      "titulo": "Piñata Cola de Sirena (50 cm) con Escamas en Foam Escarchado",
+      "categoria": "Piñata",
+      "cliente_referencia": "8 de febrero de 2023 • Creaciones Yuli",
+      "precio_referencia_crc": 14500,
+      "descripcion": "Piñata cola de sirena de 50 cm de alto con detalles de escamas en foam escarchado y papel crepé. #YoLasCreoTúLasRevientas.",
+      "imagen": "/assets/creaciones/pinata-cola-sirena-50cm.jpg"
+    },
+    {
+      "id_publicacion": 46,
+      "titulo": "Caja Flork — Interior con Cascada de Mensajes y Dulces",
+      "categoria": "Manualidad",
+      "cliente_referencia": "14 de febrero de 2023 • Cajas Sorpresa",
+      "precio_referencia_crc": 11500,
+      "descripcion": "Interior personalizado de la Caja Flork con cascada desplegable de mensajes, cinta turquesa y golosinas.",
+      "imagen": "/assets/creaciones/reel-b3-295.jpg"
+    },
+    {
+      "id_publicacion": 45,
+      "titulo": "Caja Flork con Rosas en Foam (San Valentín)",
+      "categoria": "Manualidad",
+      "cliente_referencia": "14 de febrero de 2023 • Cajas Sorpresa",
+      "precio_referencia_crc": 11500,
+      "descripcion": "Caja Flork artesanal con ramo de rosas hechas a mano en foam para sorprender a esa persona especial.",
+      "imagen": "/assets/creaciones/reel-b3-296.jpg"
+    },
+    {
+      "id_publicacion": 44,
+      "titulo": "Caja de Regalo Sorpresa Naruto e Hinata",
+      "categoria": "Manualidad",
+      "cliente_referencia": "2 de marzo de 2023 • Cajas Sorpresa",
+      "precio_referencia_crc": 12500,
+      "descripcion": "Caja de regalo sorpresa totalmente personalizada tema Naruto e Hinata con chocolates, fotografías y cupones de amor.",
+      "imagen": "/assets/creaciones/reel-b3-294.jpg"
+    },
+    {
+      "id_publicacion": 43,
+      "titulo": "Sombrero Loco Mario Bros en Foam",
+      "categoria": "Manualidad",
+      "cliente_referencia": "12 de abril de 2023 • Sombreros Locos",
+      "precio_referencia_crc": 10500,
+      "descripcion": "Sombrero loco Mario Bros con estructura y figuras 3D en foam, bloque sorpresa y tubería verde. Creaciones Yuli • 5714-7889.",
+      "imagen": "/assets/creaciones/reel-b3-292.jpg"
+    },
+    {
+      "id_publicacion": 42,
+      "titulo": "Cartel \"NO + Bullying\" — Detalle de Acabados",
+      "categoria": "Manualidad",
+      "cliente_referencia": "1 de mayo de 2023 • Trabajos Escolares",
+      "precio_referencia_crc": 6500,
+      "descripcion": "Acercamiento de acabados y rotulación del cartel escolar contra el bullying.",
+      "imagen": "/assets/creaciones/varias-album-05.jpg"
+    },
+    {
+      "id_publicacion": 41,
+      "titulo": "Cartel \"NO + Bullying\" — Presentación con Soporte",
+      "categoria": "Manualidad",
+      "cliente_referencia": "1 de mayo de 2023 • Trabajos Escolares",
+      "precio_referencia_crc": 6500,
+      "descripcion": "Cartel educativo \"NO + Bullying\" listo para marcha y actividad escolar. #CreacionesYuli.",
+      "imagen": "/assets/creaciones/reel-b3-297.jpg"
+    },
+    {
+      "id_publicacion": 40,
+      "titulo": "Cartel Día Mundial contra el Bullying y Cyberbullying",
+      "categoria": "Manualidad",
+      "cliente_referencia": "1 de mayo de 2023 • Trabajos Escolares",
+      "precio_referencia_crc": 6500,
+      "descripcion": "Cartel escolar \"NO + Bullying\" elaborado para el Día Mundial de la lucha contra el Bullying y el Cyberbullying.",
+      "imagen": "/assets/creaciones/creaciones-varias-mayo.jpg"
+    },
+    {
+      "id_publicacion": 39,
+      "titulo": "Coronas y Diademas Frutales de Fresas en Foam",
+      "categoria": "Manualidad",
+      "cliente_referencia": "20 de mayo de 2023 • Manualidades en Foami",
+      "precio_referencia_crc": 3800,
+      "descripcion": "Coronas y diademas de fresas hechas en foam con detalles pintados y cortados a mano.",
+      "imagen": "/assets/creaciones/foami-album-10.jpg"
+    },
+    {
+      "id_publicacion": 38,
+      "titulo": "Traje de Piña en Foam para Acto Cívico / Escolar",
+      "categoria": "Manualidad",
+      "cliente_referencia": "20 de mayo de 2023 • Manualidades en Foami",
+      "precio_referencia_crc": 11500,
+      "descripcion": "Disfraz y traje artesanal de piña confeccionado en foam para actividades escolares y festivales.",
+      "imagen": "/assets/creaciones/foami-album-09.jpg"
+    },
+    {
+      "id_publicacion": 37,
+      "titulo": "Sombreros en Foam — Colección Semana de las Frutas",
+      "categoria": "Manualidad",
+      "cliente_referencia": "20 de mayo de 2023 • Manualidades en Foami",
+      "precio_referencia_crc": 7500,
+      "descripcion": "Variedad de sombreros temáticos de frutas elaborados en foam ligero y cómodo para niños.",
+      "imagen": "/assets/creaciones/foami-album-08.jpg"
+    },
+    {
+      "id_publicacion": 36,
+      "titulo": "Sombreros Frutales en Foam para Actividades Escolares",
+      "categoria": "Manualidad",
+      "cliente_referencia": "20 de mayo de 2023 • Semana de las Frutas",
+      "precio_referencia_crc": 7500,
+      "descripcion": "Sombreros coloridos en foam elaborados a mano para presentaciones escolares y Semana de las Frutas.",
+      "imagen": "/assets/creaciones/manualidad-foami-destacada.jpg"
+    },
+    {
+      "id_publicacion": 35,
+      "titulo": "Cake Topper en Foam \"Melina 18\"",
+      "categoria": "Toppers",
+      "cliente_referencia": "20 de mayo de 2023 • Creaciones Yuli",
+      "precio_referencia_crc": 5500,
+      "descripcion": "Cake toppers hechos a mano en foam con capas brillantes y nombre personalizado. Pedidos al 5714-7889.",
+      "imagen": "/assets/creaciones/cake-toppers-foam.jpg"
+    },
+    {
+      "id_publicacion": 34,
+      "titulo": "Piñata Cola de Sirena Personalizada \"Isabella y Lua\"",
+      "categoria": "Piñata",
+      "cliente_referencia": "20 de mayo de 2023 • Cumpleaños Isabella y Lua",
+      "precio_referencia_crc": 14800,
+      "descripcion": "Piñata cola de sirena en tonos lila, menta y rosado con estrellitas doradas y nombres Isabella y Lua. #CreacionesYuli.",
+      "imagen": "/assets/creaciones/reel-b3-289.jpg"
+    },
+    {
+      "id_publicacion": 33,
+      "titulo": "Detalle Set 6 Meses — Topper 1/2 y Corbatín Azul",
+      "categoria": "Toppers",
+      "cliente_referencia": "25 de mayo de 2023 • Sesión de Fotos Bebé",
+      "precio_referencia_crc": 9500,
+      "descripcion": "Acercamiento del topper 1/2 escarchado y corbatín en foam del set para sesión de fotos de 6 meses.",
+      "imagen": "/assets/creaciones/reel-b2-255.jpg"
+    },
+    {
+      "id_publicacion": 32,
+      "titulo": "Set para Sesión de Fotos de 6 Meses (Gorrito, Corbatín y Topper)",
+      "categoria": "Manualidad",
+      "cliente_referencia": "25 de mayo de 2023 • Sesión de Fotos Bebé",
+      "precio_referencia_crc": 9500,
+      "descripcion": "Set para sesión de fotos de 6 meses: gorrito, corbatín y cake topper 1/2 en foam. Creaciones Yuli • 5714-7889.",
+      "imagen": "/assets/creaciones/set-sesion-fotos-6-meses.jpg"
+    },
+    {
+      "id_publicacion": 31,
+      "titulo": "Piñata Mexicana Tradicional Pull-String (de Listones)",
+      "categoria": "Piñata",
+      "cliente_referencia": "3 de junio de 2023 • A solicitud del cliente",
+      "precio_referencia_crc": 14500,
+      "descripcion": "Piñata Mexicana multicolor con sistema Pull-String (apertura con cintas) elaborada a solicitud del cliente.",
+      "imagen": "/assets/creaciones/reel-b2-263.jpg"
+    },
+    {
+      "id_publicacion": 30,
+      "titulo": "Topper Barbie en Foam \"Samirah 11\"",
+      "categoria": "Toppers",
+      "cliente_referencia": "24 de julio de 2023 • Creaciones Yuli",
+      "precio_referencia_crc": 5500,
+      "descripcion": "Topper silueta Barbie en foam escarchado fucsia con nombre Samirah y corazón número 11.",
+      "imagen": "/assets/creaciones/reel-b2-261.jpg"
+    },
+    {
+      "id_publicacion": 29,
+      "titulo": "Muñeca Típica Costarricense (70 cm de Alto)",
+      "categoria": "Manualidad",
+      "cliente_referencia": "24 de julio de 2023 • Fiestas Patrias CR",
+      "precio_referencia_crc": 14500,
+      "descripcion": "Muñeca típica de 70 cm de alto hecha a mano en cartulina con aplicaciones en foam y vuelos en papel crepé.",
+      "imagen": "/assets/creaciones/reel-b2-256.jpg"
+    },
+    {
+      "id_publicacion": 28,
+      "titulo": "Piñata #2 Carritos — Vista Detallada con Sol y Avión",
+      "categoria": "Piñata",
+      "cliente_referencia": "16 de septiembre de 2023 • Cumpleaños de Samuel",
+      "precio_referencia_crc": 13800,
+      "descripcion": "Vista completa de la piñata número 2 tema carritos con sol, avioncito y carretera en foam escarchado.",
+      "imagen": "/assets/creaciones/reel-b2-260.jpg"
+    },
+    {
+      "id_publicacion": 27,
+      "titulo": "Piñata #2 Tema Carritos para el Pequeño Samuel",
+      "categoria": "Piñata",
+      "cliente_referencia": "16 de septiembre de 2023 • Cumpleaños de Samuel",
+      "precio_referencia_crc": 13800,
+      "descripcion": "Piñata #2 para el pequeño Samuel con temática de carritos, pista y detalles en foam. #CreacionesYuli #YoLasCreoTúLasRevientas.",
+      "imagen": "/assets/creaciones/pinata-numero-2-samuel.jpg"
+    },
+    {
+      "id_publicacion": 26,
+      "titulo": "Piñata Redonda Pokébola / Pokémon en Barbitas y Foam",
+      "categoria": "Piñata",
+      "cliente_referencia": "8 de agosto de 2024 • Creaciones Yuli",
+      "precio_referencia_crc": 13500,
+      "descripcion": "Piñata redonda con técnica de barbitas en papel crepé y detalles en foam temática Pokébola Pokémon.",
+      "imagen": "/assets/creaciones/pinata-pokebola.jpg"
+    },
+    {
+      "id_publicacion": 25,
+      "titulo": "Piñata #3 Paw Patrol",
+      "categoria": "Piñata",
+      "cliente_referencia": "8 de agosto de 2024 • Creaciones Yuli",
+      "precio_referencia_crc": 14500,
+      "descripcion": "Piñata personalizada del número 3 con la patrulla canina Paw Patrol hecha a mano.",
+      "imagen": "/assets/creaciones/pinata-3-paw-patrol.jpg"
+    },
+    {
+      "id_publicacion": 24,
+      "titulo": "Piñata #1 Payasito Plim Plim con Detalles en Foam",
+      "categoria": "Piñata",
+      "cliente_referencia": "8 de agosto de 2024 • Primer Añito",
+      "precio_referencia_crc": 14500,
+      "descripcion": "Piñata numérica #1 del Payasito Plim Plim decorada con detalles en foam y colores vibrantes.",
+      "imagen": "/assets/creaciones/pinata-plim-plim-1.jpg"
+    },
+    {
+      "id_publicacion": 23,
+      "titulo": "Piñata Silueta Barbie Rosa",
+      "categoria": "Piñata",
+      "cliente_referencia": "8 de agosto de 2024 • Creaciones Yuli",
+      "precio_referencia_crc": 14800,
+      "descripcion": "Piñata Barbie elaborada a mano en tonos rosa y fucsia con detalles brillantes en foam.",
+      "imagen": "/assets/creaciones/pinata-barbie-rosa.jpg"
+    },
+    {
+      "id_publicacion": 22,
+      "titulo": "Piñata Tambor Temática Peppa Pig / Cerdito Rosa",
+      "categoria": "Piñata",
+      "cliente_referencia": "8 de agosto de 2024 • Creaciones Yuli",
+      "precio_referencia_crc": 12800,
+      "descripcion": "Piñata artesanal en tonos rosados con acabado prolijo en papel crepé y detalles en foam.",
+      "imagen": "/assets/creaciones/pinata-peppa-pig.jpg"
+    },
+    {
+      "id_publicacion": 21,
+      "titulo": "Topper para Queque Paw Patrol \"Kylian 3 años\"",
+      "categoria": "Toppers",
+      "cliente_referencia": "8 de agosto de 2024 • Cumpleaños de Kylian",
+      "precio_referencia_crc": 5500,
+      "descripcion": "Topper para queque Paw Patrol personalizado con el nombre Kylian y número 3 años.",
+      "imagen": "/assets/creaciones/topper-paw-patrol-kylian.jpg"
+    },
+    {
+      "id_publicacion": 20,
+      "titulo": "Cake Topper Personalizado Paw Patrol",
+      "categoria": "Toppers",
+      "cliente_referencia": "8 de agosto de 2024 • Toppers en Foam",
+      "precio_referencia_crc": 5200,
+      "descripcion": "Topper artesanal temático Paw Patrol con detalles en relieve para decorar tu queque.",
+      "imagen": "/assets/creaciones/topper-paw-patrol-1.jpg"
+    },
+    {
+      "id_publicacion": 19,
+      "titulo": "Piñata Diseño Musical \"HUGO\"",
+      "categoria": "Piñata",
+      "cliente_referencia": "8 de agosto de 2024 • Creaciones Yuli",
+      "precio_referencia_crc": 13500,
+      "descripcion": "Piñata personalizada con diseño de nota musical en color negro y nombre \"HUGO\" en relieve.",
+      "imagen": "/assets/creaciones/pinata-musical-hugo.jpg"
+    },
+    {
+      "id_publicacion": 18,
+      "titulo": "Sombrero Loco en Foam — Bajo el Mar / Sebastián",
+      "categoria": "Manualidad",
+      "cliente_referencia": "8 de agosto de 2024 • Sombreros Locos",
+      "precio_referencia_crc": 9500,
+      "descripcion": "Sombrero loco elaborado totalmente a mano en foam con temática marina y el cangrejo Sebastián.",
+      "imagen": "/assets/creaciones/sombrero-loco-bajo-el-mar.jpg"
+    },
+    {
+      "id_publicacion": 17,
+      "titulo": "Cajas para Decoración — Serie Intensamente",
+      "categoria": "Decoración de fiesta",
+      "cliente_referencia": "8 de agosto de 2024 • Creaciones Yuli",
+      "precio_referencia_crc": 13500,
+      "descripcion": "Cajas para decoración temática de Intensamente para mesa principal y sesión de fotos de cumpleaños.",
+      "imagen": "/assets/creaciones/cajas-intensamente-serie.jpg"
+    },
+    {
+      "id_publicacion": 16,
+      "titulo": "Piñata Globo Aerostático Plim Plim en Foam y Relieve",
+      "categoria": "Piñata",
+      "cliente_referencia": "9 de agosto de 2024 • Creaciones Yuli",
+      "precio_referencia_crc": 15000,
+      "descripcion": "Hermosa piñata Plim Plim estilo globo aerostático con detalles en foam, relieve y colores alegres.",
+      "imagen": "/assets/creaciones/reel-b2-264.jpg"
+    },
+    {
+      "id_publicacion": 15,
+      "titulo": "Cajas para Decoración — Tema Intensamente (con Vergüenza)",
+      "categoria": "Decoración de fiesta",
+      "cliente_referencia": "9 de septiembre de 2024 • Edición Especial",
+      "precio_referencia_crc": 13500,
+      "descripcion": "Cajas para decoración tema Intensamente. Esta vez agregamos al personaje Vergüenza hecho con mucho amor. Creaciones Yuli • 5714-7889.",
+      "imagen": "/assets/creaciones/cajas-intensamente-verguenza.jpg"
+    },
+    {
+      "id_publicacion": 14,
+      "titulo": "Cajas para Decoración — Tema Mario Bros",
+      "categoria": "Decoración de fiesta",
+      "cliente_referencia": "9 de septiembre de 2024 • Creaciones Yuli",
+      "precio_referencia_crc": 12500,
+      "descripcion": "Cajas para decoración tema Mario Bros confeccionadas completamente a mano. Creaciones Yuli • Pedidos al 5714-7889.",
+      "imagen": "/assets/creaciones/cajas-mario-bros.jpg"
+    },
+    {
+      "id_publicacion": 13,
+      "titulo": "Diadema Tema Tarzán en Tela y Foam",
+      "categoria": "Manualidad",
+      "cliente_referencia": "10 de octubre de 2024 • Accesorios",
+      "precio_referencia_crc": 4800,
+      "descripcion": "Diadema personalizada tema Tarzán confeccionada con tela estampada, foam escarchado verde esmeralda y detalles dorados.",
+      "imagen": "/assets/creaciones/reel-b2-257.jpg"
+    },
+    {
+      "id_publicacion": 12,
+      "titulo": "Piñata One Piece (Luffy)",
+      "categoria": "Piñata",
+      "cliente_referencia": "10 de octubre de 2024 • Creaciones Yuli",
+      "precio_referencia_crc": 14500,
+      "descripcion": "Piñata temática de One Piece con Monkey D. Luffy en acabado artesanal de papel crepé rojo y detalles impresos de alta nitidez.",
+      "imagen": "/assets/creaciones/reel-b2-259.jpg"
+    },
+    {
+      "id_publicacion": 11,
+      "titulo": "Maqueta Puente Hidráulico para Feria Científica",
+      "categoria": "Maqueta",
+      "cliente_referencia": "5 de junio de 2025 • Feria Científica",
+      "precio_referencia_crc": 18500,
+      "descripcion": "También confeccionamos maquetas para la feria científica o trabajos escolares, como este Puente Hidráulico funcional.",
+      "imagen": "/assets/creaciones/reel-b1-63.jpg"
+    },
+    {
+      "id_publicacion": 10,
+      "titulo": "Maqueta \"Cuidemos el Medio Ambiente\" con Reciclaje y Foam",
+      "categoria": "Maqueta",
+      "cliente_referencia": "5 de junio de 2025 • Trabajos Escolares",
+      "precio_referencia_crc": 15500,
+      "descripcion": "Maqueta Cuidemos el medio ambiente realizada con materiales reciclados y decorada a mano con foam.",
+      "imagen": "/assets/creaciones/reel-b1-64.jpg"
+    },
+    {
+      "id_publicacion": 9,
+      "titulo": "Maqueta Manglares con Materiales Naturales y Foam",
+      "categoria": "Maqueta",
+      "cliente_referencia": "5 de junio de 2025 • Trabajos Escolares",
+      "precio_referencia_crc": 16500,
+      "descripcion": "Maqueta escolar de Manglares elaborada con materiales naturales, figuras ilustrativas y detalles en foam.",
+      "imagen": "/assets/creaciones/reel-b1-65.jpg"
+    },
+    {
+      "id_publicacion": 8,
+      "titulo": "Forrado Lateral Artesanal — Piñata Real Madrid",
+      "categoria": "Piñata",
+      "cliente_referencia": "17 de agosto de 2025 • Proceso en Taller",
+      "precio_referencia_crc": 13500,
+      "descripcion": "Forrado lateral en técnica plisada de papel crepé azul para la piñata Real Madrid de 40 cm de alto.",
+      "imagen": "/assets/creaciones/reel-b1-66.jpg"
+    },
+    {
+      "id_publicacion": 7,
+      "titulo": "Piñata Escudo Real Madrid (40 cm) con Confeti",
+      "categoria": "Piñata",
+      "cliente_referencia": "17 de agosto de 2025 • Hala Madrid",
+      "precio_referencia_crc": 13500,
+      "descripcion": "¡Hala Madrid! Piñata escudo Real Madrid de 40 cm de alto con logo impreso en opalina, forrado artesanal y bolsita de confeti incluida.",
+      "imagen": "/assets/creaciones/reel-b1-67.jpg"
+    },
+    {
+      "id_publicacion": 6,
+      "titulo": "Decoración con Globos Morados, Plateados y Mariposas en Foam",
+      "categoria": "Decoración de fiesta",
+      "cliente_referencia": "18 de octubre de 2025 • Creaciones Yuli",
+      "precio_referencia_crc": 22000,
+      "descripcion": "Arco de globos en tonos lila, morado cromado y plateado decorado con mariposas escarchadas hechas a mano en foam.",
+      "imagen": "/assets/creaciones/reel-b1-62.jpg"
+    },
+    {
+      "id_publicacion": 5,
+      "titulo": "Flores en Papel Crepé Morado y Plateado para Piñata",
+      "categoria": "Decoración de fiesta",
+      "cliente_referencia": "18 de octubre de 2025 • Creaciones Yuli",
+      "precio_referencia_crc": 14500,
+      "descripcion": "Detalle de flores artesanales en papel crepé en tonos lila, morado y plateado con acabado escarchado. #YoLasCreoTúLasRevientas.",
+      "imagen": "/assets/creaciones/reel-b1-60.jpg"
+    },
+    {
+      "id_publicacion": 4,
+      "titulo": "Detalle de Brillos — Piñata Mariposa Morada",
+      "categoria": "Piñata",
+      "cliente_referencia": "18 de octubre de 2025 • Creaciones Yuli",
+      "precio_referencia_crc": 15500,
+      "descripcion": "¡Mis piñatas también brillan! Proceso artesanal aplicando destellos sobre las alas en foam y papel crepé morado.",
+      "imagen": "/assets/creaciones/reel-b1-59.jpg"
+    },
+    {
+      "id_publicacion": 3,
+      "titulo": "Hermosa Piñata de Mariposa Morada con Brillos (50 cm)",
+      "categoria": "Piñata",
+      "cliente_referencia": "18 de octubre de 2025 • Creaciones Yuli",
+      "precio_referencia_crc": 15500,
+      "descripcion": "Hermosa piñata de mariposa de 50 cm de alto con detalles en foam, flores en papel crepé y técnica con brillos. #YoLasCreoTúLasRevientas • Pedidos al 5714-7889.",
+      "imagen": "/assets/creaciones/pinata-mariposa-2025.jpg"
+    },
+    {
+      "id_publicacion": 2,
+      "titulo": "Decoración de Girasoles y Número 50 Iluminado",
+      "categoria": "Decoración de fiesta",
+      "cliente_referencia": "22 de octubre de 2025 • Creaciones Yuli",
+      "precio_referencia_crc": 24500,
+      "descripcion": "Hermosa decoración de girasoles con número 50 iluminado y montaje artesanal para celebración especial. Creaciones Yuli • Hecho con amor.",
+      "imagen": "/assets/creaciones/reel-b1-58.jpg"
+    },
+    {
+      "id_publicacion": 1,
+      "titulo": "Aniversario Creaciones Yuli — Gracias por este tiempo compartido",
+      "categoria": "Otro",
+      "cliente_referencia": "2 de octubre de 2026 • Creaciones Yuli",
+      "precio_referencia_crc": 0,
+      "descripcion": "Gracias por este tiempo compartido confiando en nuestras manos para sus piñatas, decoraciones y manualidades hechas con amor. Barranca, Puntarenas • WhatsApp 5714-7889.",
+      "imagen": "/assets/creaciones/reel-b1-61.jpg"
+    }
+  ],
+  "productos": [
+    {
+      "id_producto": 1,
+      "id_categoria": 1,
+      "nombre": "Piñata Cola de Sirena (50 cm)",
+      "descripcion": "Piñata de 50 cm de alto con detalles de escamas en foam escarchado y papel crepé. #YoLasCreoTúLasRevientas",
+      "precio_base_crc": 14500,
+      "tiempo_elaboracion_dias": 5,
+      "imagen_url": "/assets/creaciones/pinata-cola-sirena-50cm.jpg",
+      "personalizable": true
+    },
+    {
+      "id_producto": 2,
+      "id_categoria": 2,
+      "nombre": "Cake Toppers Personalizados en Foam",
+      "descripcion": "Cake toppers hechos a mano en foam con capas, brillos y nombre o personaje temático para tu queque.",
+      "precio_base_crc": 5500,
+      "tiempo_elaboracion_dias": 2,
+      "imagen_url": "/assets/creaciones/cake-toppers-foam.jpg",
+      "personalizable": true
+    },
+    {
+      "id_producto": 3,
+      "id_categoria": 3,
+      "nombre": "Centro de Mesa Aro Cola de Sirena",
+      "descripcion": "Centro de mesa artesanal con aro decorado, cola de sirena y detalles en papel crepé hechos con amor.",
+      "precio_base_crc": 4200,
+      "tiempo_elaboracion_dias": 3,
+      "imagen_url": "/assets/creaciones/centro-mesa-cola-sirena.jpg",
+      "personalizable": true
+    },
+    {
+      "id_producto": 4,
+      "id_categoria": 4,
+      "nombre": "Cajas para Decoración — Tema Mario Bros",
+      "descripcion": "Set de cajas decorativas temáticas de Mario Bros para mesa principal, fotos y ambientación de fiestas.",
+      "precio_base_crc": 12500,
+      "tiempo_elaboracion_dias": 4,
+      "imagen_url": "/assets/creaciones/cajas-mario-bros.jpg",
+      "personalizable": true
+    },
+    {
+      "id_producto": 5,
+      "id_categoria": 5,
+      "nombre": "Micrófonos en Fieltro y Material Didáctico",
+      "descripcion": "Manualidades educativas hechas a mano en fieltro y foam (terapia de lenguaje, maquetas escolares y feria científica).",
+      "precio_base_crc": 8900,
+      "tiempo_elaboracion_dias": 4,
+      "imagen_url": "/assets/creaciones/microfonos-fieltro-terapia.jpg",
+      "personalizable": true
+    },
+    {
+      "id_producto": 6,
+      "id_categoria": 6,
+      "nombre": "Decoración Artesanal de Temporada y Fin de Año",
+      "descripcion": "Adornos temáticos en foam, cartulina y papel crepé para celebraciones especiales y decoración del hogar.",
+      "precio_base_crc": 13500,
+      "tiempo_elaboracion_dias": 3,
+      "imagen_url": "/assets/creaciones/decoracion-navidena.jpg",
+      "personalizable": true
+    },
+    {
+      "id_producto": 7,
+      "id_categoria": 1,
+      "nombre": "Piñata Artesanal Mariposa con Brillos (50 cm)",
+      "descripcion": "Hermosa piñata de 50 cm de alto con detalles en foam, flores en papel crepé y técnica con brillos.",
+      "precio_base_crc": 15500,
+      "tiempo_elaboracion_dias": 5,
+      "imagen_url": "/assets/creaciones/pinata-mariposa-2025.jpg",
+      "personalizable": true
+    },
+    {
+      "id_producto": 8,
+      "id_categoria": 1,
+      "nombre": "Piñata Numérica Personalizada (Tema Carritos)",
+      "descripcion": "Piñata con el número del cumpleaños y personaje favorito (ej. carritos), reforzada y decorada a mano.",
+      "precio_base_crc": 13800,
+      "tiempo_elaboracion_dias": 5,
+      "imagen_url": "/assets/creaciones/pinata-numero-2-samuel.jpg",
+      "personalizable": true
+    },
+    {
+      "id_producto": 9,
+      "id_categoria": 1,
+      "nombre": "Piñata Tambor Pequeña (25 cm — Técnica Churritos)",
+      "descripcion": "Piñata tambor de 25 cm de diámetro elaborada con técnica de churritos en papel crepé y detalles en foami.",
+      "precio_base_crc": 8500,
+      "tiempo_elaboracion_dias": 3,
+      "imagen_url": "/assets/creaciones/pinata-tambor-25cm.jpg",
+      "personalizable": true
+    },
+    {
+      "id_producto": 10,
+      "id_categoria": 4,
+      "nombre": "Cajas para Decoración — Tema Intensamente",
+      "descripcion": "Cajas temáticas de Intensamente personalizadas con todos los personajes, incluyendo Vergüenza y Alegría.",
+      "precio_base_crc": 13500,
+      "tiempo_elaboracion_dias": 4,
+      "imagen_url": "/assets/creaciones/cajas-intensamente-verguenza.jpg",
+      "personalizable": true
+    },
+    {
+      "id_producto": 11,
+      "id_categoria": 3,
+      "nombre": "Bolsitas y Cajitas para Confites en Foam Escarchado",
+      "descripcion": "Bolsitas y cajitas dulceras (como Conejo Bing o cualquier temática) decoradas con foam escarchado.",
+      "precio_base_crc": 1200,
+      "tiempo_elaboracion_dias": 3,
+      "imagen_url": "/assets/creaciones/bolsitas-confites-foam.jpg",
+      "personalizable": true
+    },
+    {
+      "id_producto": 12,
+      "id_categoria": 4,
+      "nombre": "Set para Sesión de Fotos de Bebé (Gorrito, Corbatín y Topper)",
+      "descripcion": "Set completo en foam para sesión de fotos de meses o primer añito: gorrito, corbatín y cake topper.",
+      "precio_base_crc": 9500,
+      "tiempo_elaboracion_dias": 3,
+      "imagen_url": "/assets/creaciones/set-sesion-fotos-6-meses.jpg",
+      "personalizable": true
+    }
+  ]
+}

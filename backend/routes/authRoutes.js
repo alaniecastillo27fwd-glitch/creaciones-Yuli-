@@ -2,6 +2,8 @@ import { Router } from 'express';
 import {
   register,
   login,
+  logout,
+  getSession,
   getProfile,
   updateProfile,
   requestAccountDeletion,
@@ -12,7 +14,7 @@ import {
   validateLogin,
   validateProfileUpdate
 } from '../middlewares/validators.js';
-import { authJWT } from '../middlewares/authJWT.js';
+import { authJWT, optionalAuthJWT } from '../middlewares/authJWT.js';
 import { checkRole } from '../middlewares/checkRole.js';
 import { createRateLimiter } from '../middlewares/security.js';
 
@@ -22,6 +24,8 @@ const authRateLimiter = createRateLimiter({ windowMs: 15 * 60 * 1000, max: 30 })
 // Rutas públicas con rate limiting, validación y cumplimiento Ley N.º 8968
 router.post('/register', authRateLimiter, validateRegister, register);
 router.post('/login', authRateLimiter, validateLogin, login);
+router.post('/logout', logout);
+router.get('/session', optionalAuthJWT, getSession);
 
 // Rutas protegidas de perfil y Derechos ARCO (Ley N.º 8968)
 router.get(

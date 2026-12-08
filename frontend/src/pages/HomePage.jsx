@@ -175,9 +175,9 @@ export default function HomePage() {
                 </div>
               </div>
 
-              {/* Columna Derecha: Mosaico Visual Stitch + Logo Oficial */}
-              <div className="lg:col-span-5 relative">
-                <div className="relative bg-surface-container-lowest p-3 rounded-xl shadow-xl border border-outline-variant/60 transform lg:rotate-1 hover:rotate-0 transition-transform duration-500">
+              {/* Columna Derecha: Tarjetas Destacadas sin superposición */}
+              <div className="lg:col-span-5 flex flex-col gap-4">
+                <div className="bg-surface-container-lowest p-3 rounded-xl shadow-xl border border-outline-variant/60">
                   <div className="relative h-80 sm:h-96 w-full rounded-lg overflow-hidden bg-surface-container">
                     <img
                       className="w-full h-full object-cover"
@@ -201,7 +201,7 @@ export default function HomePage() {
                     </a>
                   </div>
 
-                  <div className="p-3 flex items-center justify-between gap-2">
+                  <div className="p-3 flex items-center justify-between gap-3">
                     <div>
                       <p className="text-base text-on-surface font-bold mb-0.5">
                         Piñata Artesanal Creaciones Yuli
@@ -214,21 +214,21 @@ export default function HomePage() {
                   </div>
                 </div>
 
-                {/* Tarjeta Flotante de Toppers */}
-                <div className="hidden sm:flex absolute -bottom-5 -left-6 bg-surface-container-lowest p-2.5 rounded-xl shadow-lg border border-outline-variant items-center gap-3 z-20 max-w-xs transform -rotate-2 hover:rotate-0 transition-transform">
-                  <div className="w-12 h-12 rounded-lg overflow-hidden bg-surface-container flex-shrink-0">
+                {/* Tarjeta Destacada de Toppers ubicada debajo, sin tapar la tarjeta principal */}
+                <div className="flex bg-surface-container-lowest p-3 rounded-xl shadow-md border border-outline-variant/80 items-center gap-3.5">
+                  <div className="w-14 h-14 rounded-lg overflow-hidden bg-surface-container flex-shrink-0">
                     <img
                       className="w-full h-full object-cover"
                       alt="Cake toppers hechos a mano en foam"
                       src="/assets/creaciones/cake-toppers-foam.jpg"
                     />
                   </div>
-                  <div>
-                    <span className="text-xs font-bold text-primary block">
+                  <div className="min-w-0">
+                    <span className="text-sm font-bold text-primary block">
                       Cake Toppers en Foam
                     </span>
-                    <span className="text-xs text-on-surface-variant">
-                      100% hechos a mano y a medida
+                    <span className="text-xs text-on-surface-variant block">
+                      100% hechos a mano y a medida para tu pastel
                     </span>
                   </div>
                 </div>

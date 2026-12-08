@@ -14,6 +14,7 @@ import publicacionRoutes from './routes/publicacionRoutes.js';
 import gestionNegocioRoutes from './routes/gestionNegocioRoutes.js';
 import facebookRoutes from './routes/facebookRoutes.js';
 import aiRoutes from './routes/aiRoutes.js';
+import haciendaRoutes from './routes/haciendaRoutes.js';
 import { iniciarProgramadorFacebook } from './services/facebookSyncService.js';
 import { securityHeaders } from './middlewares/security.js';
 import { notFoundHandler, errorHandler } from './middlewares/errorHandler.js';
@@ -32,11 +33,12 @@ const ALLOWED_ORIGINS = String(process.env.FRONTEND_URL || 'http://localhost:517
   .filter(Boolean);
 const LOCAL_DEV_ORIGIN_RE = /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/;
 const RENDER_ORIGIN_RE = /^https:\/\/[a-z0-9-]+\.onrender\.com$/i;
+const VERCEL_ORIGIN_RE = /^https:\/\/[a-z0-9-]+\.vercel\.app$/i;
 
 // Confiar en 1 salto de proxy para req.ip sin exponer x-forwarded-for arbitrario
 app.set('trust proxy', 1);
 
-// 1. Cabeceras de seguridad y CORS (estricto en producción, flexible con puertos locales y Render)
+// 1. Cabeceras de seguridad y CORS (estricto en producción, flexible con puertos locales, Render y Vercel)
 app.use(securityHeaders);
 app.use(
   cors({
@@ -45,7 +47,7 @@ app.use(
       if (process.env.NODE_ENV !== 'production' && LOCAL_DEV_ORIGIN_RE.test(origin)) {
         return callback(null, true);
       }
-      if (process.env.RENDER === 'true' && RENDER_ORIGIN_RE.test(origin)) {
+      if (RENDER_ORIGIN_RE.test(origin) || VERCEL_ORIGIN_RE.test(origin)) {
         return callback(null, true);
       }
       return callback(null, false);
@@ -96,6 +98,7 @@ app.use('/api/publicaciones', publicacionRoutes);
 app.use('/api/gestion', gestionNegocioRoutes);
 app.use('/api/facebook', facebookRoutes);
 app.use('/api/ia', aiRoutes);
+app.use('/api/hacienda', haciendaRoutes);
 
 // 5. Servir el frontend compilado (despliegue unificado en Render / producción)
 const frontendDistDir = path.resolve(__dirname, '../frontend/dist');

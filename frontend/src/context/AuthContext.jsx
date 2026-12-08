@@ -3,15 +3,12 @@ import api from '../services/api';
 
 const AuthContext = createContext(null);
 
-const leerUsuarioGuardado = () => {
+const limpiarCredencialesLegacyLocalStorage = () => {
   try {
-    const token = localStorage.getItem('cy_token');
-    const raw = localStorage.getItem('cy_usuario');
-    if (!token || !raw) return null;
-    const parsed = JSON.parse(raw);
-    return parsed && parsed.id_usuario ? parsed : null;
+    localStorage.removeItem('cy_token');
+    localStorage.removeItem('cy_usuario');
   } catch {
-    return null;
+    // Ignorar restricciones de almacenamiento
   }
 };
 
@@ -25,79 +22,70 @@ const normalizarPerfil = (perfil) => ({
 });
 
 export const AuthProvider = ({ children }) => {
-  const [usuario, setUsuario] = useState(leerUsuarioGuardado);
-  const [cargando, setCargando] = useState(() => Boolean(localStorage.getItem('cy_token')));
+  const [usuario, setUsuario] = useState(null);
+  const [cargando, setCargando] = useState(true);
 
-  const logout = useCallback(() => {
-    localStorage.removeItem('cy_token');
-    localStorage.removeItem('cy_usuario');
+  const logout = useCallback(async () => {
+    limpiarCredencialesLegacyLocalStorage();
     setUsuario(null);
+    try {
+      await api.post('/auth/logout');
+    } catch {
+      // Aunque el servidor no responda, el estado local ya cerró sesión
+    }
   }, []);
 
   const refrescarPerfil = useCallback(async () => {
-    const token = localStorage.getItem('cy_token');
-    if (!token) {
-      setUsuario(null);
-      return null;
-    }
-
-    const res = await api.get('/auth/profile', {
+    const res = await api.get('/auth/session', {
       headers: { 'Cache-Control': 'no-cache' },
       params: { _t: Date.now() }
     });
 
-    if (res.data?.ok && res.data?.data) {
+    if (res.data?.ok && res.data?.autenticado && res.data?.data) {
       const usuarioVerificado = normalizarPerfil(res.data.data);
       setUsuario(usuarioVerificado);
-      localStorage.setItem('cy_usuario', JSON.stringify(usuarioVerificado));
       return usuarioVerificado;
     }
 
-    logout();
+    setUsuario(null);
     return null;
-  }, [logout]);
+  }, []);
 
-  // Verifica y sincroniza la sesión real al iniciar la aplicación
+  // Limpia cualquier credencial antigua en localStorage y valida la cookie HttpOnly al iniciar
   useEffect(() => {
-    const token = localStorage.getItem('cy_token');
-    if (!token) {
-      setCargando(false);
-      return;
-    }
+    limpiarCredencialesLegacyLocalStorage();
 
     refrescarPerfil()
-      .catch((error) => {
-        // Solo cerrar sesión si el servidor rechazó el acceso (401/403/404)
-        const status = error?.response?.status;
-        if (status === 401 || status === 403 || status === 404) {
-          logout();
-        }
+      .catch(() => {
+        setUsuario(null);
       })
       .finally(() => {
         setCargando(false);
       });
-  }, [refrescarPerfil, logout]);
+  }, [refrescarPerfil]);
 
   useEffect(() => {
-    const handleExpired = () => logout();
+    const handleExpired = () => {
+      limpiarCredencialesLegacyLocalStorage();
+      setUsuario(null);
+    };
     window.addEventListener('cy:session-expired', handleExpired);
     return () => window.removeEventListener('cy:session-expired', handleExpired);
-  }, [logout]);
+  }, []);
 
   const login = async (email, password) => {
+    limpiarCredencialesLegacyLocalStorage();
     const response = await api.post('/auth/login', {
       email: email.trim().toLowerCase(),
       password
     });
 
-    const { token, usuario: datosUsuario } = response.data;
-    if (!token || !datosUsuario) {
+    const { usuario: datosUsuario } = response.data || {};
+    if (!datosUsuario) {
       throw new Error('Respuesta de inicio de sesión incompleta del servidor.');
     }
 
     const normalizado = normalizarPerfil(datosUsuario);
-    localStorage.setItem('cy_token', token);
-    localStorage.setItem('cy_usuario', JSON.stringify(normalizado));
     setUsuario(normalizado);
     return normalizado;
   };
@@ -109,7 +97,7 @@ export const AuthProvider = ({ children }) => {
     password,
     acepta_privacidad,
     acepta_terminos,
-    version_politica = 'v1.0-2026'
+    version_politica = 'v2.0-2026'
   }) => {
     const regResponse = await api.post('/auth/register', {
       nombre_completo: nombre_completo.trim(),
@@ -148,12 +136,7 @@ export const AuthProvider = ({ children }) => {
       throw new Error(res.data?.mensaje || 'No se pudo confirmar el guardado del perfil.');
     }
 
-    if (res.data.token) {
-      localStorage.setItem('cy_token', res.data.token);
-    }
-
     const actualizado = normalizarPerfil(res.data.data);
-    localStorage.setItem('cy_usuario', JSON.stringify(actualizado));
     setUsuario(actualizado);
     window.dispatchEvent(new CustomEvent('cy:profile-updated', { detail: actualizado }));
     return actualizado;

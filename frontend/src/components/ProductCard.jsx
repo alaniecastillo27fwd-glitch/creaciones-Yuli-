@@ -8,7 +8,7 @@ const CATEGORY_REAL_IMAGES = {
   6: '/assets/creaciones/decoracion-navidena.jpg'
 };
 
-export default function ProductCard({ producto, onCotizar }) {
+export default function ProductCard({ producto, tipoCambioVenta = null, onCotizar }) {
   const {
     id_categoria,
     nombre,
@@ -24,6 +24,10 @@ export default function ProductCard({ producto, onCotizar }) {
   const precioFormateado = precioNumerico.toLocaleString('es-CR', {
     minimumFractionDigits: 0
   });
+  const precioUsd =
+    precioNumerico > 0 && Number(tipoCambioVenta) > 0
+      ? (precioNumerico / Number(tipoCambioVenta)).toFixed(2)
+      : null;
 
   const imagenMostrar =
     imagen_url && (imagen_url.startsWith('/') || imagen_url.startsWith('http'))
@@ -75,9 +79,16 @@ export default function ProductCard({ producto, onCotizar }) {
           <span className="text-xs text-on-surface-variant font-semibold">
             {precioNumerico > 0 ? 'Precio base desde:' : 'Precio:'}
           </span>
-          <span className="text-xl font-bold text-primary-container">
-            {precioNumerico > 0 ? `₡${precioFormateado}` : 'A cotizar'}
-          </span>
+          <div className="text-right">
+            <span className="text-xl font-bold text-primary-container block leading-tight">
+              {precioNumerico > 0 ? `₡${precioFormateado}` : 'A cotizar'}
+            </span>
+            {precioUsd && (
+              <span className="text-[11px] font-semibold text-on-surface-variant">
+                ≈ ${precioUsd} USD
+              </span>
+            )}
+          </div>
         </div>
 
         <div className="flex items-center gap-2">

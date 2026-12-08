@@ -1,12 +1,27 @@
 import jwt from 'jsonwebtoken';
+import { AUTH_COOKIE_NAME, parseCookies } from '../utils/authCookies.js';
+
+const extraerToken = (req) => {
+  const cookies = parseCookies(req.headers?.cookie);
+  if (cookies[AUTH_COOKIE_NAME]) {
+    return cookies[AUTH_COOKIE_NAME];
+  }
+
+  const authHeader = req.headers?.authorization;
+  if (authHeader && authHeader.startsWith('Bearer ')) {
+    return authHeader.split(' ')[1];
+  }
+
+  return null;
+};
 
 export const authJWT = (req, res, next) => {
-  const authHeader = req.headers.authorization;
+  const token = extraerToken(req);
 
-  if (!authHeader || !authHeader.startsWith('Bearer ')) {
+  if (!token) {
     return res.status(401).json({
       ok: false,
-      mensaje: 'Acceso no autorizado: Token Bearer no proporcionado.'
+      mensaje: 'Acceso no autorizado: Token Bearer no proporcionado ni cookie de sesión activa.'
     });
   }
 
@@ -16,8 +31,6 @@ export const authJWT = (req, res, next) => {
       mensaje: 'Configuración de autenticación incompleta en el servidor.'
     });
   }
-
-  const token = authHeader.split(' ')[1];
 
   try {
     const decoded = jwt.verify(token, process.env.JWT_SECRET);
@@ -44,12 +57,11 @@ export const authJWT = (req, res, next) => {
 };
 
 export const optionalAuthJWT = (req, res, next) => {
-  const authHeader = req.headers.authorization;
-  if (!authHeader || !authHeader.startsWith('Bearer ') || !process.env.JWT_SECRET) {
+  const token = extraerToken(req);
+  if (!token || !process.env.JWT_SECRET) {
     return next();
   }
 
-  const token = authHeader.split(' ')[1];
   try {
     const decoded = jwt.verify(token, process.env.JWT_SECRET);
     if (decoded?.id_usuario && decoded?.rol) {
@@ -59,7 +71,7 @@ export const optionalAuthJWT = (req, res, next) => {
       };
     }
   } catch {
-    // Si el token venció o es inválido, continúa como visitante en rutas públicas de Molly
+    // Si la cookie o token venció, continúa como visitante en rutas públicas
   }
   return next();
 };

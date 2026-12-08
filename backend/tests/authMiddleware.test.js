@@ -42,6 +42,27 @@ describe('Suite de Seguridad y Gobernanza: authJWT, checkRole y validators', () 
       });
     });
 
+    test('Debe permitir el paso y asignar req.usuario cuando llega una cookie HttpOnly cy_auth_token válida', () => {
+      const payload = { id_usuario: 1, rol: 'Administrador' };
+      const tokenValido = jwt.sign(payload, process.env.JWT_SECRET, { expiresIn: '1h' });
+
+      const req = {
+        headers: {
+          cookie: `otro=1; cy_auth_token=${encodeURIComponent(tokenValido)}`
+        }
+      };
+      const res = createMockRes();
+      const next = jest.fn();
+
+      authJWT(req, res, next);
+
+      expect(next).toHaveBeenCalledTimes(1);
+      expect(req.usuario).toEqual({
+        id_usuario: 1,
+        rol: 'Administrador'
+      });
+    });
+
     test('Debe retornar 401 si el header Authorization está ausente', () => {
       const req = { headers: {} };
       const res = createMockRes();

@@ -18,19 +18,19 @@ router.get('/molly/historial', optionalAuthJWT, obtenerHistorialMolly);
 router.delete('/molly/historial', optionalAuthJWT, limpiarHistorialMolly);
 router.post('/molly', optionalAuthJWT, aiRateLimiter, consultarMollyPublico);
 
-// Catálogo filtrado por rol (3 agentes para Administrador, 1 agente para Cliente)
+// Catálogo filtrado por rol (Sección 4.3: 8 agentes con control RBAC por rol)
 router.get(
   '/agentes',
   authJWT,
-  checkRole(['Administrador', 'Cliente']),
+  checkRole(['Administrador', 'Colaborador', 'Auditor', 'Cliente']),
   listarAgentesIA
 );
 
-// Ejecución por agente específico (con validación de mínimo privilegio por rol dentro del servicio)
+// Ejecución por agente específico (con validación estricta de rol dentro del servicio)
 router.post(
   '/agentes/:agentId/consultar',
   authJWT,
-  checkRole(['Administrador', 'Cliente']),
+  checkRole(['Administrador', 'Colaborador', 'Auditor', 'Cliente']),
   aiRateLimiter,
   consultarAgenteIA
 );
@@ -39,7 +39,7 @@ router.post(
 router.post(
   '/consultar',
   authJWT,
-  checkRole(['Administrador', 'Cliente']),
+  checkRole(['Administrador', 'Colaborador', 'Auditor', 'Cliente']),
   aiRateLimiter,
   consultarAgenteIA
 );

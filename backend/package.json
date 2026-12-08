@@ -6,6 +6,8 @@
   "main": "app.js",
   "type": "module",
   "scripts": {
+    "build": "npm install",
+    "nani": "npm install",
     "start": "node app.js",
     "dev": "nodemon app.js",
     "db:postgres": "node config/setupPostgres.js",

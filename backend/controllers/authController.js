@@ -12,6 +12,7 @@ import {
   BitacoraAgenteIA,
   ComentarioPublicacion
 } from '../models/index.js';
+import { setAuthCookie, clearAuthCookie } from '../utils/authCookies.js';
 
 const SALT_ROUNDS = 10;
 
@@ -168,16 +169,72 @@ export const login = async (req, res, next) => {
       expiresIn: process.env.JWT_EXPIRES_IN || '8h'
     });
 
+    // Guardar el JWT en cookie HttpOnly segura (nunca en almacenamiento local del navegador)
+    setAuthCookie(res, req, token);
+
     return res.status(200).json({
       ok: true,
       mensaje: 'Inicio de sesión exitoso.',
-      token,
       usuario: {
         id_usuario: usuario.id_usuario,
         nombre_completo: usuario.nombre_completo,
         email: usuario.email,
         telefono: usuario.telefono,
         rol: rolPrincipal
+      }
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+// POST /api/auth/logout -> Elimina la cookie HttpOnly de sesión en el servidor
+export const logout = async (req, res) => {
+  clearAuthCookie(res, req);
+  return res.status(200).json({
+    ok: true,
+    mensaje: 'Sesión cerrada correctamente.'
+  });
+};
+
+// GET /api/auth/session -> Verifica la cookie HttpOnly activa sin devolver error 401 a visitantes
+export const getSession = async (req, res, next) => {
+  try {
+    if (!req.usuario?.id_usuario) {
+      return res.status(200).json({
+        ok: true,
+        autenticado: false,
+        data: null
+      });
+    }
+
+    const usuario = await Usuario.findByPk(req.usuario.id_usuario, {
+      attributes: { exclude: ['password_hash'] },
+      include: [
+        {
+          model: Rol,
+          as: 'roles',
+          attributes: ['id_rol', 'nombre'],
+          through: { attributes: [] }
+        }
+      ]
+    });
+
+    if (!usuario || !usuario.activo) {
+      clearAuthCookie(res, req);
+      return res.status(200).json({
+        ok: true,
+        autenticado: false,
+        data: null
+      });
+    }
+
+    return res.status(200).json({
+      ok: true,
+      autenticado: true,
+      data: {
+        ...usuario.toJSON(),
+        rol_activo: usuario.roles?.[0]?.nombre || req.usuario.rol
       }
     });
   } catch (error) {
@@ -315,10 +372,11 @@ export const updateProfile = async (req, res, next) => {
       { expiresIn: process.env.JWT_EXPIRES_IN || '8h' }
     );
 
+    setAuthCookie(res, req, tokenRenovado);
+
     return res.status(200).json({
       ok: true,
       mensaje: 'Información personal actualizada y guardada correctamente.',
-      token: tokenRenovado,
       data: {
         id_usuario: usuario.id_usuario,
         nombre_completo: usuario.nombre_completo,

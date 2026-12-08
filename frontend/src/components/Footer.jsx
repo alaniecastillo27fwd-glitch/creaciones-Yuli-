@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import BrandLogo from './BrandLogo';
+import TipoCambioBadge from './TipoCambioBadge';
 
 export default function Footer() {
   const anioActual = new Date().getFullYear();
@@ -135,6 +136,7 @@ export default function Footer() {
           <p className="mb-0">
             © {anioActual} Creaciones Yuli. Arte Festivo &amp; Piñatas Boutique. Todos los derechos reservados.
           </p>
+          <TipoCambioBadge compact />
           <div className="flex items-center gap-2">
             <span className="flex items-center gap-1 text-primary font-bold">
               <span className="material-symbols-outlined text-sm text-secondary">volunteer_activism</span>
