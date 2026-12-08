@@ -1,5 +1,5 @@
 import { Routes, Route, Link } from 'react-router-dom';
-import ProtectedRoute from '../components/ProtectedRoute';
+import { ProtectedRoute, AdminRoute, ClientRoute, StaffRoute } from './protected';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
 
@@ -52,40 +52,40 @@ export default function AppRoutes() {
       <Route path="/privacidad" element={<PrivacyPolicyPage />} />
       <Route path="/terminos" element={<TermsPage />} />
 
-      {/* 2. Rutas Privadas Protegidas por Rol */}
+      {/* 2. Rutas Privadas Protegidas por Rol (carpeta routes/protected) */}
       <Route
         path="/admin"
         element={
-          <ProtectedRoute allowedRoles={['Administrador']}>
+          <AdminRoute>
             <AdminDashboardPage />
-          </ProtectedRoute>
+          </AdminRoute>
         }
       />
 
       <Route
         path="/colaborador"
         element={
-          <ProtectedRoute allowedRoles={['Colaborador', 'Administrador']}>
+          <StaffRoute allowedRoles={['Colaborador', 'Administrador']}>
             <CollaboratorDashboardPage />
-          </ProtectedRoute>
+          </StaffRoute>
         }
       />
 
       <Route
         path="/cliente"
         element={
-          <ProtectedRoute allowedRoles={['Cliente']}>
+          <ClientRoute>
             <ClientDashboardPage />
-          </ProtectedRoute>
+          </ClientRoute>
         }
       />
 
       <Route
         path="/auditor"
         element={
-          <ProtectedRoute allowedRoles={['Auditor', 'Administrador']}>
+          <StaffRoute allowedRoles={['Auditor', 'Administrador']}>
             <AuditorDashboardPage />
-          </ProtectedRoute>
+          </StaffRoute>
         }
       />
 

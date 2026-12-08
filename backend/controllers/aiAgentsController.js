@@ -49,7 +49,14 @@ export const listarAgentesIA = async (req, res, next) => {
 export const consultarAgenteIA = async (req, res, next) => {
   try {
     const rol = req.usuario?.rol || 'Cliente';
-    const agentePorDefecto = rol === 'Administrador' ? 'agente_cotizador' : 'agente_asesor_cliente';
+    const agentePorDefecto =
+      rol === 'Administrador'
+        ? 'cotizador_medida'
+        : rol === 'Colaborador'
+          ? 'cotizador_medida'
+          : rol === 'Auditor'
+            ? 'cumplimiento_gobernanza'
+            : 'molly_rag';
     const agentId = req.params.agentId || req.body?.agente || agentePorDefecto;
     const {
       mensaje,
@@ -165,16 +172,21 @@ export const consultarMollyPublico = async (req, res, next) => {
       }
     }
 
+    // Permisos estrictos basados únicamente en el JWT verificado en cookie HttpOnly:
+    // Solo el único Administrador recibe permisos de seguimiento interno (stock, cotizaciones, pendientes y datos privados).
+    // Cualquier otro usuario o visitante queda estrictamente en modo Cliente (publicidad y asesoría de la página).
+    const rolVerificadoMolly = req.usuario?.rol === 'Administrador' ? 'Administrador' : 'Cliente';
+
     const resultado = await ejecutarAgenteDeepSeek({
-      agentId: 'agente_asesor_cliente',
+      agentId: 'molly_rag',
       mensaje: textoUsuario,
       contexto: null,
       historial: historialEfectivo,
       usuarioContexto: {
         id_usuario: idUsuario,
-        rol: 'Cliente'
+        rol: rolVerificadoMolly
       },
-      accion: 'chat_mascota_molly'
+      accion: rolVerificadoMolly === 'Administrador' ? 'chat_molly_administradora' : 'chat_mascota_molly'
     });
 
     // Persistir pregunta del usuario y respuesta de Molly en PostgreSQL

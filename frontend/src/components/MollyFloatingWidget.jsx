@@ -3,13 +3,20 @@ import { useLocation } from 'react-router-dom';
 import { useMollyChat } from '../hooks/useMollyChat';
 import MollyPoodleAvatar from './MollyPoodleAvatar';
 
-const RUTAS_OCULTAS_STAFF = ['/admin', '/colaborador', '/auditor'];
+const RUTAS_OCULTAS_STAFF = ['/colaborador', '/auditor'];
 
-const PREGUNTAS_RAPIDAS = [
+const PREGUNTAS_RAPIDAS_CLIENTE = [
   '¿Qué creaciones hacen en Creaciones Yuli?',
   '¿Con cuántos días debo pedir una piñata?',
   'Dame ideas para un cumpleaños infantil',
-  '¿Cómo funcionan los pagos y entregas?'
+  '¿Cómo solicito una cotización en la página?'
+];
+
+const PREGUNTAS_RAPIDAS_ADMIN = [
+  'Revísame todo el stock y alertas de materiales',
+  '¿Qué cotizaciones y pedidos pendientes tengo?',
+  'Dame seguimiento al trabajo de la página hoy',
+  'Ayúdame con publicidad para redes'
 ];
 
 export default function MollyFloatingWidget() {
@@ -20,12 +27,15 @@ export default function MollyFloatingWidget() {
   const chatEndRef = useRef(null);
 
   const {
+    esAdmin,
     mensajes,
     escribiendo,
     errorMsg,
     enviarMensaje,
     reiniciarConversacion
   } = useMollyChat();
+
+  const preguntasRapidas = esAdmin ? PREGUNTAS_RAPIDAS_ADMIN : PREGUNTAS_RAPIDAS_CLIENTE;
 
   const ocultarEnRuta = RUTAS_OCULTAS_STAFF.some(
     (ruta) => pathname === ruta || pathname.startsWith(`${ruta}/`)
@@ -69,10 +79,12 @@ export default function MollyFloatingWidget() {
               </div>
               <div className="min-w-0">
                 <h2 className="text-sm font-bold text-white leading-tight mb-0 truncate">
-                  Molly • French Poodle
+                  {esAdmin ? 'Molly • Modo Administradora' : 'Molly • French Poodle'}
                 </h2>
                 <p className="text-[11px] text-white/90 mb-0 truncate">
-                  Mascota oficial de Creaciones Yuli
+                  {esAdmin
+                    ? 'Stock, cotizaciones, seguimiento y publicidad'
+                    : 'Asesoría y catálogo de Creaciones Yuli'}
                 </p>
               </div>
             </div>
@@ -127,7 +139,7 @@ export default function MollyFloatingWidget() {
             {/* Sugerencias rápidas al inicio */}
             {mensajes.length === 1 && !escribiendo && (
               <div className="pt-1 flex flex-wrap gap-1.5">
-                {PREGUNTAS_RAPIDAS.map((pregunta) => (
+                {preguntasRapidas.map((pregunta) => (
                   <button
                     key={pregunta}
                     type="button"
@@ -196,10 +208,10 @@ export default function MollyFloatingWidget() {
               className="text-left cursor-pointer"
             >
               <span className="block text-xs font-bold text-secondary leading-tight">
-                ¡Guau! Soy Molly
+                {esAdmin ? '¡Guau! Hola Yuli' : '¡Guau! Soy Molly'}
               </span>
               <span className="block text-[11px] text-on-surface-variant leading-tight">
-                ¿Te ayudo con tu fiesta?
+                {esAdmin ? '¿Revisamos stock y pedidos?' : '¿Te ayudo con tu fiesta?'}
               </span>
             </button>
             <button

@@ -1,0 +1,8 @@
+{
+  "rewrites": [
+    {
+      "source": "/((?!api/|assets/|catalogo-creaciones\\.json|logo-creaciones-yuli\\.png).*)",
+      "destination": "/index.html"
+    }
+  ]
+}

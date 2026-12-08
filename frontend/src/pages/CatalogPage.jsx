@@ -5,6 +5,7 @@ import BuntingGarland from '../components/BuntingGarland';
 import Footer from '../components/Footer';
 import ProductCard from '../components/ProductCard';
 import FeedbackBanner from '../components/FeedbackBanner';
+import TipoCambioBadge from '../components/TipoCambioBadge';
 import { useAuth } from '../context/AuthContext';
 import api from '../services/api';
 
@@ -54,6 +55,7 @@ export default function CatalogPage() {
   const [visibleCount, setVisibleCount] = useState(ITEMS_POR_PAGINA);
   const [cargando, setCargando] = useState(true);
   const [aviso, setAviso] = useState(null);
+  const [tipoCambio, setTipoCambio] = useState(null);
 
   useEffect(() => {
     api
@@ -72,25 +74,47 @@ export default function CatalogPage() {
       .catch(() => {});
   }, []);
 
-  // Carga en paralelo los productos base y TODAS las publicaciones reales del taller
+  // Carga en paralelo los productos base y TODAS las publicaciones reales del taller,
+  // con respaldo estático automático (/catalogo-creaciones.json) si el backend remoto está fuera de línea
   useEffect(() => {
     let activo = true;
     setCargando(true);
     setAviso(null);
 
-    Promise.allSettled([api.get('/publicaciones'), api.get('/productos')])
-      .then(([resPubs, resProds]) => {
+    const cargarCatalogo = async () => {
+      try {
+        const [resPubs, resProds] = await Promise.allSettled([
+          api.get('/publicaciones'),
+          api.get('/productos')
+        ]);
+
         if (!activo) return;
 
-        const mapaCategorias = new Map(categorias.map((c) => [c.id_categoria, c.nombre]));
-        const publicacionesApi =
+        let publicacionesApi =
           resPubs.status === 'fulfilled' && Array.isArray(resPubs.value.data?.data)
             ? resPubs.value.data.data
             : [];
-        const productosApi =
+        let productosApi =
           resProds.status === 'fulfilled' && Array.isArray(resProds.value.data?.data)
             ? resProds.value.data.data
             : [];
+
+        // Si el backend no respondió (por ejemplo despliegue estático en Vercel sin backend activo),
+        // cargar el catálogo oficial empaquetado con todas las creaciones reales del taller
+        if (publicacionesApi.length === 0 && productosApi.length === 0) {
+          try {
+            const respLocal = await fetch('/catalogo-creaciones.json');
+            if (respLocal.ok) {
+              const respaldo = await respLocal.json();
+              publicacionesApi = Array.isArray(respaldo?.publicaciones) ? respaldo.publicaciones : [];
+              productosApi = Array.isArray(respaldo?.productos) ? respaldo.productos : [];
+            }
+          } catch {
+            // Continuar al aviso amigable solo si también falla el archivo local
+          }
+        }
+
+        if (!activo) return;
 
         if (publicacionesApi.length === 0 && productosApi.length === 0) {
           setAviso({
@@ -103,6 +127,7 @@ export default function CatalogPage() {
           return;
         }
 
+        const mapaCategorias = new Map(categorias.map((c) => [c.id_categoria, c.nombre]));
         const imagenesVistas = new Set();
         const items = [];
 
@@ -137,14 +162,22 @@ export default function CatalogPage() {
           const imgKey = String(prod.imagen_url || '').trim().toLowerCase();
           if (imgKey && imagenesVistas.has(imgKey)) continue;
           if (imgKey) imagenesVistas.add(imgKey);
-          items.push(prod);
+          items.push({
+            ...prod,
+            categoria: prod.categoria || {
+              id_categoria: prod.id_categoria,
+              nombre: mapaCategorias.get(Number(prod.id_categoria)) || 'Creaciones Yuli'
+            }
+          });
         }
 
         setCatalogoUnificado(items);
-      })
-      .finally(() => {
+      } finally {
         if (activo) setCargando(false);
-      });
+      }
+    };
+
+    cargarCatalogo();
 
     return () => {
       activo = false;
@@ -238,6 +271,10 @@ export default function CatalogPage() {
           </div>
         </header>
 
+        <div className="mb-6">
+          <TipoCambioBadge onLoaded={setTipoCambio} />
+        </div>
+
         {aviso && (
           <FeedbackBanner
             tipo={aviso.tipo}
@@ -324,6 +361,7 @@ export default function CatalogPage() {
                 <ProductCard
                   key={producto.id_producto}
                   producto={producto}
+                  tipoCambioVenta={tipoCambio?.venta_crc || null}
                   onCotizar={handleCotizarProducto}
                 />
               ))}

@@ -3,11 +3,18 @@ import { useMollyChat } from '../hooks/useMollyChat';
 import FeedbackBanner from './FeedbackBanner';
 import MollyPoodleAvatar from './MollyPoodleAvatar';
 
-const PREGUNTAS_MOLLY = [
+const PREGUNTAS_MOLLY_CLIENTE = [
   'Hola Molly, ¿qué creaciones hacen en Creaciones Yuli?',
   '¿Con cuántos días de anticipación debo pedir una piñata?',
   'Dame ideas bonitas para un cumpleaños infantil temático',
-  '¿Cómo funcionan los pagos y entregas en Barranca?'
+  '¿Cómo solicito una cotización y cómo funcionan los pagos?'
+];
+
+const PREGUNTAS_MOLLY_ADMIN = [
+  'Revísame todo el stock y dime qué materiales están en alerta',
+  '¿Qué cotizaciones y pedidos pendientes tengo por atender?',
+  'Dame seguimiento completo al trabajo y ventas de la página',
+  'Ayúdame con ideas de publicidad para promocionar nuestras piñatas'
 ];
 
 export default function ClientAgentPanel() {
@@ -15,6 +22,7 @@ export default function ClientAgentPanel() {
   const chatEndRef = useRef(null);
 
   const {
+    esAdmin,
     mensajes,
     escribiendo,
     errorMsg,
@@ -22,6 +30,8 @@ export default function ClientAgentPanel() {
     enviarMensaje,
     reiniciarConversacion
   } = useMollyChat();
+
+  const preguntasSugeridas = esAdmin ? PREGUNTAS_MOLLY_ADMIN : PREGUNTAS_MOLLY_CLIENTE;
 
   useEffect(() => {
     chatEndRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
@@ -50,13 +60,19 @@ export default function ClientAgentPanel() {
           <div>
             <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase text-secondary mb-0.5">
               <span className="material-symbols-outlined text-sm">pets</span>
-              <span>Mascota Oficial de Creaciones Yuli</span>
+              <span>
+                {esAdmin
+                  ? 'Modo Administradora • Seguimiento del Taller y Publicidad'
+                  : 'Mascota Oficial • Asesoría y Catálogo'}
+              </span>
             </span>
             <h2 className="text-2xl font-bold text-on-surface mb-0">
-              Molly, tu Perrita French Poodle
+              {esAdmin ? 'Molly • Asistente de la Dueña' : 'Molly, tu Perrita French Poodle'}
             </h2>
             <p className="text-xs text-on-surface-variant mb-0">
-              Pregúntale ideas para fiestas, tiempos de elaboración, entregas y cómo hacer tu pedido.
+              {esAdmin
+                ? 'Revisa stock, cotizaciones pendientes, seguimiento del trabajo de la página, datos del taller y publicidad.'
+                : 'Te asesoro sobre nuestra página, ideas para fiestas, tiempos de elaboración, entregas y cómo hacer tu pedido.'}
             </p>
           </div>
         </div>
@@ -82,7 +98,7 @@ export default function ClientAgentPanel() {
 
       {/* Preguntas rápidas sugeridas */}
       <div className="flex flex-wrap gap-2">
-        {PREGUNTAS_MOLLY.map((ej) => (
+        {preguntasSugeridas.map((ej) => (
           <button
             key={ej}
             type="button"
@@ -106,6 +122,19 @@ export default function ClientAgentPanel() {
                   Molly • Creaciones Yuli
                 </strong>
                 <div>{msg.texto}</div>
+                {esAdmin && Array.isArray(msg.herramientas) && msg.herramientas.length > 0 && (
+                  <div className="mt-2 pt-2 border-t border-outline-variant/50 flex flex-wrap items-center gap-1.5">
+                    <span className="text-[10px] font-bold text-on-surface-variant">Consultó:</span>
+                    {msg.herramientas.map((h) => (
+                      <span
+                        key={h}
+                        className="px-2 py-0.5 rounded-full bg-primary-fixed text-primary text-[10px] font-semibold"
+                      >
+                        {h}
+                      </span>
+                    ))}
+                  </div>
+                )}
               </div>
             </div>
           ) : (

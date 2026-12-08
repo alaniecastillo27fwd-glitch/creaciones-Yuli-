@@ -50,7 +50,7 @@ export const consultarAgenteIA = async (agentId, mensaje, { contexto = null, his
  */
 export const consultarAsistentePersonal = async (
   pregunta,
-  { totalCotizaciones = 0, pendientes = 0, agentId = 'agente_1' } = {}
+  { totalCotizaciones = 0, pendientes = 0, agentId = 'molly_rag' } = {}
 ) => {
   try {
     const resultado = await consultarAgenteIA(agentId, pregunta, {

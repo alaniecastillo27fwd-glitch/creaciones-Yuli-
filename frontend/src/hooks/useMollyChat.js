@@ -4,13 +4,17 @@ import {
   consultarMolly,
   limpiarHistorialMolly
 } from '../services/aiService';
+import { generarRespuestaRespaldoMolly } from '../utils/mollyRespuestas';
 import { useAuth } from '../context/AuthContext';
 
 const SESSION_KEY = 'cy_molly_session_id';
 const SYNC_EVENT = 'cy:molly-chat-sync';
 
 export const SALUDO_INICIAL_MOLLY =
-  '¡Guau! Hola, soy Molly, la perrita French Poodle y mascota oficial de Creaciones Yuli. Pregúntame por ideas para tu fiesta, piñatas, cake toppers, decoraciones, horarios o cómo hacer tu pedido.';
+  '¡Guau! Hola, soy Molly, la perrita French Poodle y mascota oficial de Creaciones Yuli. Te ayudo con asesoría sobre nuestra página, ideas para tu fiesta, piñatas, cake toppers, decoraciones, horarios y cómo solicitar tu pedido.';
+
+export const SALUDO_INICIAL_MOLLY_ADMIN =
+  '¡Guau! Hola Yulieth, soy Molly en modo Administradora. Además de apoyarte con la publicidad y asesoría del catálogo, tengo permiso para revisar contigo todo el stock de materiales, tus cotizaciones y pedidos pendientes, datos del negocio y dar seguimiento al trabajo en la página.';
 
 const obtenerOCrearSesion = () => {
   try {
@@ -24,8 +28,12 @@ const obtenerOCrearSesion = () => {
   }
 };
 
-const getStorageKey = (idUsuario, sesionChat) =>
-  idUsuario ? `cy_molly_msgs_user_${idUsuario}` : `cy_molly_msgs_guest_${sesionChat}`;
+const getStorageKey = (idUsuario, sesionChat, esAdmin = false) => {
+  if (idUsuario) {
+    return esAdmin ? `cy_molly_msgs_admin_${idUsuario}` : `cy_molly_msgs_user_${idUsuario}`;
+  }
+  return `cy_molly_msgs_guest_${sesionChat}`;
+};
 
 const leerCacheLocal = (storageKey) => {
   try {
@@ -48,14 +56,16 @@ const guardarCacheLocal = (storageKey, lista) => {
 };
 
 export function useMollyChat() {
-  const { usuario } = useAuth();
+  const { usuario, rol } = useAuth();
   const idUsuario = usuario?.id_usuario || null;
+  const esAdmin = rol === 'Administrador';
+  const saludoInicial = esAdmin ? SALUDO_INICIAL_MOLLY_ADMIN : SALUDO_INICIAL_MOLLY;
   const [sesionChat] = useState(() => obtenerOCrearSesion());
-  const storageKey = getStorageKey(idUsuario, sesionChat);
+  const storageKey = getStorageKey(idUsuario, sesionChat, esAdmin);
 
   const [mensajes, setMensajes] = useState(() => {
     const cache = leerCacheLocal(storageKey);
-    return cache || [{ emisor: 'molly', texto: SALUDO_INICIAL_MOLLY }];
+    return cache || [{ emisor: 'molly', texto: saludoInicial }];
   });
   const [escribiendo, setEscribiendo] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
@@ -82,7 +92,7 @@ export function useMollyChat() {
       if (cache) {
         setMensajes(cache);
       } else {
-        setMensajes([{ emisor: 'molly', texto: SALUDO_INICIAL_MOLLY }]);
+        setMensajes([{ emisor: 'molly', texto: saludoInicial }]);
       }
 
       try {
@@ -90,7 +100,7 @@ export function useMollyChat() {
         if (cancelado) return;
         if (historialBD.length > 0) {
           const normalizados = [
-            { emisor: 'molly', texto: SALUDO_INICIAL_MOLLY },
+            { emisor: 'molly', texto: saludoInicial },
             ...historialBD.map((m) => ({
               id: m.id,
               emisor: m.emisor === 'molly' ? 'molly' : 'usuario',
@@ -109,7 +119,7 @@ export function useMollyChat() {
     return () => {
       cancelado = true;
     };
-  }, [storageKey, sesionChat]);
+  }, [storageKey, sesionChat, saludoInicial]);
 
   // Mantener sincronizados el botón flotante y la pestaña "Habla con Molly" en tiempo real
   useEffect(() => {
@@ -147,41 +157,53 @@ export function useMollyChat() {
           resultado?.respuesta ||
           '¡Guau! No pude responder en este momento. Intenta preguntarme nuevamente.';
 
-        sincronizarLista([...conUsuario, { emisor: 'molly', texto: textoRespuesta }]);
+        const herramientasUsadas =
+          esAdmin && Array.isArray(resultado?.traza?.herramientas_usadas)
+            ? resultado.traza.herramientas_usadas
+            : [];
+
+        sincronizarLista([
+          ...conUsuario,
+          { emisor: 'molly', texto: textoRespuesta, herramientas: herramientasUsadas }
+        ]);
         return true;
       } catch (error) {
-        // Revertir la burbuja no enviada para evitar mensajes duplicados al reintentar
-        setMensajes(mensajes);
         const status = error.response?.status;
-        const mensajeServidor = error.response?.data?.mensaje || '';
-        const esErrorTecnico =
-          !status || status === 404 || status >= 500 || /ruta no encontrada|\/api\//i.test(mensajeServidor);
+        // Si se excedió el límite de peticiones (429) o fue un error de validación (400), mostrar aviso claro
+        if (status === 400 || status === 429) {
+          setMensajes(mensajes);
+          setErrorMsg(
+            error.response?.data?.mensaje ||
+              'Espera unos segundos antes de enviar otro mensaje a Molly.'
+          );
+          return false;
+        }
 
-        setErrorMsg(
-          !esErrorTecnico && mensajeServidor
-            ? mensajeServidor
-            : 'Molly está tomando un descansito y no pudo responder en este instante. Intenta de nuevo en unos segundos o escríbenos al WhatsApp 5714-7889.'
-        );
-        return false;
+        // Si el backend remoto está fuera de línea o aún desplegando (ej. Vercel sin backend),
+        // Molly responde inmediatamente con su guía oficial de Creaciones Yuli y guarda la charla
+        const respuestaRespaldo = generarRespuestaRespaldoMolly(texto);
+        sincronizarLista([...conUsuario, { emisor: 'molly', texto: respuestaRespaldo }]);
+        return true;
       } finally {
         setEscribiendo(false);
       }
     },
-    [mensajes, escribiendo, sesionChat, sincronizarLista]
+    [mensajes, escribiendo, sesionChat, sincronizarLista, esAdmin]
   );
 
   const reiniciarConversacion = useCallback(async () => {
     setErrorMsg('');
-    const inicial = [{ emisor: 'molly', texto: SALUDO_INICIAL_MOLLY }];
+    const inicial = [{ emisor: 'molly', texto: saludoInicial }];
     sincronizarLista(inicial);
     try {
       await limpiarHistorialMolly(sesionChat);
     } catch {
       // Ya se limpió localmente
     }
-  }, [sesionChat, sincronizarLista]);
+  }, [sesionChat, sincronizarLista, saludoInicial]);
 
   return {
+    esAdmin,
     mensajes,
     escribiendo,
     errorMsg,

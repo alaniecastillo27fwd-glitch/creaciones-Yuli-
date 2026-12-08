@@ -3,6 +3,7 @@ import Navbar from'../components/Navbar';
 import BuntingGarland from'../components/BuntingGarland';
 import Footer from'../components/Footer';
 import FeedbackBanner from'../components/FeedbackBanner';
+import AdminAgentsHub from '../components/AdminAgentsHub';
 import api from'../services/api';
 
 export default function AuditorDashboardPage() {
@@ -142,15 +143,18 @@ export default function AuditorDashboardPage() {
           </div>
         </section>
 
-        {/* 3. Bitácora Anonimizada de Agentes de IA */}
+        {/* 3. Bitácora Anonimizada del Sistema */}
         <section className="bg-primary-fixed/50 rounded-2xl border border-primary/30 p-5">
           <h2 className="text-lg font-bold text-primary mb-1">
-            Registro de Actividad del Asistente ({bitacoraIA.length} eventos)
+            Registro de Actividad del Sistema ({bitacoraIA.length} eventos)
           </h2>
           <p className="text-sm text-on-surface-variant mb-0">
-            Historial protegido y anónimo de consultas procesadas sin almacenar datos personales sensibles.
+            Historial protegido y anónimo de consultas procesadas con minimización de datos personales (Ley N.º 8968 CR).
           </p>
         </section>
+
+        {/* 4. Agente 8 Autorizado para Auditor: Cumplimiento y Gobernanza */}
+        <AdminAgentsHub agenteInicialId="cumplimiento_gobernanza" />
       </main>
 
       <Footer />

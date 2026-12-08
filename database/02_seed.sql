@@ -22,7 +22,7 @@ INSERT INTO roles (id_rol, nombre, descripcion) VALUES
 -- (Para pruebas reales de login desde el backend, generar o validar con bcrypt.hash('Yuli2026*', 10))
 -- =============================================================================
 INSERT INTO usuarios (id_usuario, nombre_completo, email, telefono, password_hash, activo) VALUES
-  (1,'Yulieth','yuli.rv@hotmail.com','+506 5714-7889','$2b$10$1ZlKg4m80yyyAx92u9obguWpUE0EZfoMWg6sF5rmjW0HtMFXnItbS', TRUE),
+  (1,'Yulieth','yuli.rv@hotmail.com','+506 5714-7889','$2b$10$TCqGqWmX/zl5Sjq/d0QWCeyiO8ga/vlemMdYsV8ZQYXSbnALNEQfm', TRUE),
   (2,'Valeria Solís (Colaboradora)','colaborador@creacionesyuli.cr','+506 8722-3344','$2b$10$/cWNP784cKNc7pavzuXP0.24Mj0EjLuUaHTt4HppS4tEONGAFgiGa', TRUE),
   (3,'Carlos Méndez Rojas (Cliente)','cliente@correo.cr','+506 8633-4455','$2b$10$/cWNP784cKNc7pavzuXP0.24Mj0EjLuUaHTt4HppS4tEONGAFgiGa', TRUE),
   (4,'Marco Vargas Castro (Auditor)','auditor@creacionesyuli.cr','+506 8544-5566','$2b$10$/cWNP784cKNc7pavzuXP0.24Mj0EjLuUaHTt4HppS4tEONGAFgiGa', TRUE);

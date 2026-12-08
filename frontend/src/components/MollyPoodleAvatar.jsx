@@ -18,7 +18,6 @@ export default function MollyPoodleAvatar({ size = 'md', className = '' }) {
   return (
     <span
       className={`inline-flex items-center justify-center rounded-full shrink-0 overflow-hidden bg-[#FFF4F9] border-2 border-secondary/40 shadow-sm ${sizeClass} ${className}`}
-      aria-hidden="true"
     >
       <svg
         viewBox="0 0 120 120"
