@@ -45,6 +45,31 @@ export const consultarAgenteIA = async (agentId, mensaje, { contexto = null, his
   return res.data?.data;
 };
 
+export const generarPortadaEstudioIA = async (idPublicacion, paleta = 'auto') => {
+  const res = await api.post(
+    '/ia/estudio-imagenes/generar',
+    {
+      id_publicacion: Number(idPublicacion),
+      paleta
+    },
+    { timeout: 60000 }
+  );
+  return res.data?.data;
+};
+
+export const previsualizarPortadaEstudioIA = async (imagen, paleta = 'auto', idPublicacion = null) => {
+  const res = await api.post(
+    '/ia/estudio-imagenes/previsualizar',
+    {
+      imagen,
+      paleta,
+      id_publicacion: idPublicacion
+    },
+    { timeout: 90000 }
+  );
+  return res.data?.data;
+};
+
 /**
  * Servicio del Asistente Inteligente de Creaciones Yuli conectado a DeepSeek vía /api/ia.
  */

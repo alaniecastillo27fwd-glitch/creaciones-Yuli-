@@ -117,13 +117,14 @@ export default function AuditorDashboardPage() {
                   <th className="py-3 px-4">Usuario</th>
                   <th className="py-3 px-4">Estado</th>
                   <th className="py-3 px-4">Motivo</th>
-                  <th className="py-3 px-4">Fecha Solicitud</th>
+                  <th className="py-3 px-4">Resolución / Conservación Legal</th>
+                  <th className="py-3 px-4">Fecha</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-outline-variant/50">
                 {solicitudes.length === 0? (
                   <tr>
-                    <td colSpan="5" className="py-6 text-center text-on-surface-variant">
+                    <td colSpan="6" className="py-6 text-center text-on-surface-variant">
                       No hay solicitudes de eliminación registradas.
                     </td>
                   </tr>
@@ -132,9 +133,16 @@ export default function AuditorDashboardPage() {
                     <tr key={s.id_solicitud}>
                       <td className="py-3 px-4">#{s.id_solicitud}</td>
                       <td className="py-3 px-4">Usuario #{s.id_usuario}</td>
-                      <td className="py-3 px-4">{s.estado_solicitud}</td>
+                      <td className="py-3 px-4 font-semibold">
+                        {String(s.estado_solicitud || '').replace(/_/g, ' ')}
+                      </td>
                       <td className="py-3 px-4">{s.motivo_solicitud ||'Sin motivo'}</td>
-                      <td className="py-3 px-4">{String(s.created_at ||'').slice(0, 10)}</td>
+                      <td className="py-3 px-4 text-xs text-on-surface-variant">
+                        {s.resolucion_observacion || 'Pendiente de resolución'}
+                      </td>
+                      <td className="py-3 px-4">
+                        {String(s.fecha_resolucion || s.created_at ||'').slice(0, 10)}
+                      </td>
                     </tr>
                   ))
                 )}

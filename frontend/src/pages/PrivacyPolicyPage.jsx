@@ -160,20 +160,20 @@ export default function PrivacyPolicyPage() {
 
           <section id="ia-externos" className="space-y-2.5 scroll-mt-24">
             <h2 className="text-xl font-bold text-on-surface mb-1">
-              5. Uso de Molly, Herramientas Inteligentes y Servicios Externos
+              5. Terceros, Inteligencia Artificial (DeepSeek) y APIs Externas
             </h2>
             <ul className="list-disc pl-5 space-y-1.5 mb-0">
               <li>
-                <strong>Chatbot mascota Molly:</strong> Cuando escribes a Molly, únicamente se procesa el texto de tu consulta y el hilo reciente de esa conversación para generar una respuesta útil sobre Creaciones Yuli. <strong>No compartimos tu contraseña, tu correo electrónico, tu teléfono ni datos financieros</strong> con servicios externos de inteligencia artificial.
+                <strong>Proveedor de Inteligencia Artificial (DeepSeek API):</strong> Se utiliza únicamente para procesar las consultas hacia <strong>Molly</strong> y las herramientas internas del taller. Antes de enviar cualquier mensaje al proveedor externo, aplicamos <strong>minimización automática de datos personales</strong> (ocultando correos personales, teléfonos de 8 dígitos, cédulas y tarjetas) y nunca compartimos contraseñas ni credenciales.
               </li>
               <li>
-                <strong>Asistentes internos de cotización y stock:</strong> El panel privado de la Administradora emplea tres asistentes especializados exclusivamente para verificar inventario, estimar tiempos de trabajo y calcular precios óptimos. Sus registros de auditoría guardan métricas de rendimiento y huellas anónimas, sin exponer datos personales sensibles.
+                <strong>API Pública del Ministerio de Hacienda de Costa Rica (api.hacienda.go.cr):</strong> Al registrarte, si consultas tu cédula de forma voluntaria, enviamos únicamente el número de identificación a Hacienda para obtener tu nombre oficial y evitar errores de digitación. También consultamos el indicador público del <strong>tipo de cambio oficial del dólar</strong> sin transmitir ningún dato personal del usuario.
               </li>
               <li>
-                <strong>Servicios externos voluntarios:</strong> Si decides abrir un enlace hacia WhatsApp o visitar nuestra página oficial de Facebook, la interacción dentro de dichas aplicaciones se regirá por sus respectivas políticas de privacidad.
+                <strong>Estudio Fotográfico IA (procesamiento local):</strong> Las portadas con fondo de marca sobre fotografías de productos del taller se procesan localmente en nuestro servidor sin enviar imágenes a plataformas externas.
               </li>
               <li>
-                <strong>Tipo de cambio referencial:</strong> Para gastos o referencias monetarias se consulta el tipo de cambio oficial del Banco Central de Costa Rica (BCCR), sin transmitir ningún dato personal del usuario.
+                <strong>Servicios externos voluntarios (WhatsApp / Facebook):</strong> Si decides abrir un enlace hacia WhatsApp o visitar nuestra página oficial de Facebook, la interacción dentro de dichas aplicaciones se regirá por sus respectivas políticas de privacidad.
               </li>
             </ul>
           </section>
@@ -188,8 +188,8 @@ export default function PrivacyPolicyPage() {
               Implementamos controles técnicos y organizativos razonables para resguardar tus datos frente a pérdida, uso indebido o acceso no autorizado:
             </p>
             <ul className="list-disc pl-5 space-y-1.5 mb-0">
-              <li>Cifrado irreversible de contraseñas desde el momento de su creación o cambio.</li>
-              <li>Sesiones firmadas con expiración controlada y cierre automático si detectan invalidez.</li>
+              <li>Cifrado irreversible de contraseñas (bcrypt) desde el momento de su creación o cambio.</li>
+              <li>Credenciales de sesión guardadas exclusivamente en <strong>cookies HttpOnly</strong> firmadas (<code>cy_auth_token</code>), nunca en almacenamiento local del navegador, con expiración controlada de 8 horas.</li>
               <li>Aislamiento estricto por rol: cada cliente únicamente puede ver sus propios pedidos y cotizaciones; nunca tiene visibilidad sobre solicitudes, teléfonos ni correos de otros usuarios.</li>
               <li>Validación de tipo y tamaño de archivos en fotografías subidas y límites de frecuencia contra usos abusivos.</li>
             </ul>

@@ -109,6 +109,12 @@ export const AuthProvider = ({ children }) => {
       version_politica
     });
 
+    if (regResponse.data?.usuario) {
+      const normalizado = normalizarPerfil(regResponse.data.usuario);
+      setUsuario(normalizado);
+      return { ...regResponse.data, usuario: normalizado };
+    }
+
     const usuarioLogueado = await login(email, password);
     return { ...regResponse.data, usuario: usuarioLogueado };
   };
@@ -142,9 +148,16 @@ export const AuthProvider = ({ children }) => {
     return actualizado;
   };
 
-  const solicitarEliminacionCuenta = async ({ password_actual, motivo_solicitud }) => {
+  const solicitarEliminacionCuenta = async ({
+    email_confirmacion,
+    password_actual,
+    confirmacion_identidad,
+    motivo_solicitud
+  }) => {
     const res = await api.post('/auth/delete-request', {
+      email_confirmacion,
       password_actual,
+      confirmacion_identidad,
       motivo_solicitud
     });
     return res.data;

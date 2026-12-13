@@ -15,6 +15,10 @@ import {
   GestionTransaccion
 } from '../models/index.js';
 import { detectarInyeccionPrompt } from './aiPrivacyService.js';
+import {
+  analizarImagenReal,
+  generarPortadaEstudioMarca
+} from './studioImageService.js';
 
 export { detectarInyeccionPrompt };
 
@@ -43,6 +47,9 @@ const extraerTokens = (texto = '') =>
  * Etiquetas en español sencillo para trazabilidad en pantalla (sin tecnicismos).
  */
 export const TOOL_LABELS_ES = {
+  listar_publicaciones_fotos: 'Galería de fotografías reales subidas',
+  analizar_foto_publicacion: 'Análisis visual de foto original',
+  generar_portada_estudio_ia: 'Generación de portada con fondo de marca',
   registrar_factura_gasto: 'Registro en facturas de gastos',
   consultar_facturas_gastos: 'Historial de facturas de insumos',
   buscar_catalogo_rag: 'Catálogo real y políticas de Creaciones Yuli',
@@ -418,6 +425,58 @@ export const TOOL_SCHEMAS = {
     }
   },
 
+  // ---- ESTUDIO FOTOGRÁFICO IA (PORTADAS CON FONDO DE MARCA) ----
+  listar_publicaciones_fotos: {
+    type: 'function',
+    function: {
+      name: 'listar_publicaciones_fotos',
+      description:
+        'Lista las publicaciones ya subidas en Creaciones Yuli con su fotografía real original y el estado de su portada de estudio.',
+      parameters: {
+        type: 'object',
+        properties: {
+          busqueda: { type: 'string', description: 'Palabra clave opcional para filtrar por título o categoría.' },
+          limite: { type: 'integer', description: 'Cantidad máxima de resultados (por defecto 12).' }
+        }
+      }
+    }
+  },
+  analizar_foto_publicacion: {
+    type: 'function',
+    function: {
+      name: 'analizar_foto_publicacion',
+      description:
+        'Analiza la fotografía real de una publicación existente (resolución, color dominante del objeto/decoración, fondo original y paleta oficial de Creaciones Yuli recomendada).',
+      parameters: {
+        type: 'object',
+        properties: {
+          id_publicacion: { type: 'integer', description: 'ID de la publicación cuya foto original se analizará.' }
+        },
+        required: ['id_publicacion']
+      }
+    }
+  },
+  generar_portada_estudio_ia: {
+    type: 'function',
+    function: {
+      name: 'generar_portada_estudio_ia',
+      description:
+        'Analiza la foto real de una publicación ya subida, conserva el objeto o decoración original fielmente, reemplaza el fondo por los colores oficiales de la página Creaciones Yuli y la guarda como portada principal para los espectadores (manteniendo la imagen real al entrar a la publicación).',
+      parameters: {
+        type: 'object',
+        properties: {
+          id_publicacion: { type: 'integer', description: 'ID de la publicación ya subida en la base de datos.' },
+          paleta: {
+            type: 'string',
+            enum: ['auto', 'crema_dorado', 'turquesa_marca', 'fucsia_fiesta', 'atelier_combinado'],
+            description: 'Paleta oficial de fondo de la página (usa "auto" para que se elija según el análisis de color del objeto).'
+          }
+        },
+        required: ['id_publicacion']
+      }
+    }
+  },
+
   // ---- AGENTE 8: ASISTENTE DE CUMPLIMIENTO Y GOBERNANZA (LEY N.º 8968) ----
   auditar_cumplimiento_ley_8968: {
     type: 'function',
@@ -443,7 +502,11 @@ export const TOOL_SCHEMAS = {
  * Matriz estricta de mínimo privilegio por agente (Catálogo Oficial de 8 Agentes).
  */
 export const HERRAMIENTAS_POR_AGENTE = {
-  lector_facturas: ['registrar_factura_gasto', 'consultar_facturas_gastos'],
+  estudio_imagenes: [
+    'listar_publicaciones_fotos',
+    'analizar_foto_publicacion',
+    'generar_portada_estudio_ia'
+  ],
   // Molly para usuarios/clientes: 0 herramientas internas (solo RAG público del catálogo y políticas)
   molly_rag: [],
   // Molly para la Administradora (verificado estrictamente por JWT en servidor):
@@ -496,6 +559,94 @@ export const ejecutarHerramientaAgente = async (agentId, toolName, rawArgs = {})
   const args = rawArgs && typeof rawArgs === 'object' ? rawArgs : {};
 
   switch (toolName) {
+    // ---- ESTUDIO FOTOGRÁFICO IA: PORTADAS CON FONDO DE MARCA ----
+    case 'listar_publicaciones_fotos': {
+      const limite = Math.min(Math.max(Number(args.limite) || 12, 1), 30);
+      const q = normalizarTexto(args.busqueda || '');
+      const pubs = await Publicacion.findAll({
+        where: { activa: true },
+        order: [['id_publicacion', 'DESC']],
+        limit: 160
+      });
+      const filtradas = q
+        ? pubs.filter((p) => normalizarTexto(`${p.titulo} ${p.categoria}`).includes(q))
+        : pubs;
+      return {
+        ok: true,
+        total: filtradas.length,
+        publicaciones: filtradas.slice(0, limite).map((p) => ({
+          id_publicacion: p.id_publicacion,
+          titulo: p.titulo,
+          categoria: p.categoria,
+          imagen_real: p.imagen,
+          tiene_portada_ia: Boolean(p.imagen_portada_ia),
+          imagen_portada_ia: p.imagen_portada_ia || null
+        }))
+      };
+    }
+
+    case 'analizar_foto_publicacion': {
+      const idPub = Number(args.id_publicacion);
+      if (!Number.isInteger(idPub) || idPub <= 0) {
+        return { ok: false, error: 'Indica un id_publicacion numérico válido.' };
+      }
+      const pub = await Publicacion.findByPk(idPub);
+      if (!pub || !pub.imagen) {
+        return { ok: false, error: `No se encontró una publicación con foto original para el ID #${idPub}.` };
+      }
+      const analisis = await analizarImagenReal(pub.imagen);
+      return {
+        ok: true,
+        id_publicacion: pub.id_publicacion,
+        titulo: pub.titulo,
+        categoria: pub.categoria,
+        imagen_real: pub.imagen,
+        analisis_visual: analisis
+      };
+    }
+
+    case 'generar_portada_estudio_ia': {
+      const idPub = Number(args.id_publicacion);
+      if (!Number.isInteger(idPub) || idPub <= 0) {
+        return { ok: false, error: 'Indica un id_publicacion numérico válido.' };
+      }
+      const pub = await Publicacion.findByPk(idPub);
+      if (!pub || !pub.imagen) {
+        return { ok: false, error: `No se encontró la publicación #${idPub} o no tiene foto original.` };
+      }
+
+      const resultado = await generarPortadaEstudioMarca({
+        idPublicacion: pub.id_publicacion,
+        imagenOriginal: pub.imagen,
+        paletaSolicitada: args.paleta || 'auto'
+      });
+
+      if (typeof pub.update === 'function') {
+        await pub.update({ imagen_portada_ia: resultado.imagen_portada_ia });
+      }
+
+      const datosPortada = {
+        id_publicacion: pub.id_publicacion,
+        titulo: pub.titulo,
+        categoria: pub.categoria,
+        imagen_real: pub.imagen,
+        imagen_portada_ia: resultado.imagen_portada_ia,
+        paleta_aplicada: resultado.paleta_aplicada,
+        analisis_visual: resultado.analisis_visual
+      };
+
+      return {
+        ok: true,
+        guardado_como_portada_principal: true,
+        foto_real_conservada_en_detalle: true,
+        accion_pendiente: {
+          tipo: 'portada_ia_generada',
+          datos: datosPortada
+        },
+        ...datosPortada
+      };
+    }
+
     // ---- AGENTE 1: LECTOR DE FACTURAS DE INSUMOS ----
     case 'registrar_factura_gasto': {
       const emisor = String(args.emisor || '').trim();

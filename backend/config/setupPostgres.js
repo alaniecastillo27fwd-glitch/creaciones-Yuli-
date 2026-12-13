@@ -214,7 +214,9 @@ export const startAndSeedPostgres = async () => {
       IF EXISTS (SELECT 1 FROM information_schema.tables WHERE table_name = 'publicaciones') THEN
         ALTER TABLE publicaciones
           ADD COLUMN IF NOT EXISTS facebook_post_id VARCHAR(120) UNIQUE,
-          ADD COLUMN IF NOT EXISTS facebook_permalink TEXT;
+          ADD COLUMN IF NOT EXISTS facebook_permalink TEXT,
+          ADD COLUMN IF NOT EXISTS especificaciones JSONB NOT NULL DEFAULT '{}'::jsonb,
+          ADD COLUMN IF NOT EXISTS imagen_portada_ia TEXT NULL;
       END IF;
     END $$;
   `);
@@ -231,12 +233,19 @@ export const startAndSeedPostgres = async () => {
     __dirname,
     '../../database/03_seed_facebook_publicaciones_postgres.sql'
   );
+  const portadasIaSqlPath = path.resolve(
+    __dirname,
+    '../../database/04_seed_portadas_ia_postgres.sql'
+  );
 
   await appClient.query(schemaSql);
   await appClient.query(seedSql);
   if (fs.existsSync(fbPublicacionesSqlPath)) {
     const fbPublicacionesSql = fs.readFileSync(fbPublicacionesSqlPath, 'utf8');
     await appClient.query(fbPublicacionesSql);
+  }
+  if (fs.existsSync(portadasIaSqlPath)) {
+    await appClient.query(fs.readFileSync(portadasIaSqlPath, 'utf8'));
   }
 
   const tablesRes = await appClient.query(`
@@ -283,6 +292,22 @@ export const seedCloudDatabaseIfEmpty = async () => {
     );
     const yaInicializada = Boolean(check.rows?.[0]?.tabla_usuarios && check.rows?.[0]?.tabla_publicaciones);
     if (yaInicializada) {
+      await client.query(`
+        ALTER TABLE publicaciones
+          ADD COLUMN IF NOT EXISTS especificaciones JSONB NOT NULL DEFAULT '{}'::jsonb,
+          ADD COLUMN IF NOT EXISTS imagen_portada_ia TEXT NULL;
+      `);
+      // Si la BD en la nube aún conserva el hash antiguo de la semilla para la administradora, actualizarlo
+      await client.query(
+        `UPDATE usuarios
+            SET password_hash = $1
+          WHERE email = 'yuli.rv@hotmail.com'
+            AND password_hash = $2;`,
+        [
+          '$2b$10$TCqGqWmX/zl5Sjq/d0QWCeyiO8ga/vlemMdYsV8ZQYXSbnALNEQfm',
+          '$2b$10$/cWNP784cKNc7pavzuXP0.24Mj0EjLuUaHTt4HppS4tEONGAFgiGa'
+        ]
+      );
       return false;
     }
 
@@ -299,11 +324,18 @@ export const seedCloudDatabaseIfEmpty = async () => {
       __dirname,
       '../../database/03_seed_facebook_publicaciones_postgres.sql'
     );
+    const portadasIaSqlPath = path.resolve(
+      __dirname,
+      '../../database/04_seed_portadas_ia_postgres.sql'
+    );
 
     await client.query(schemaSql);
     await client.query(seedSql);
     if (fs.existsSync(fbPublicacionesSqlPath)) {
       await client.query(fs.readFileSync(fbPublicacionesSqlPath, 'utf8'));
+    }
+    if (fs.existsSync(portadasIaSqlPath)) {
+      await client.query(fs.readFileSync(portadasIaSqlPath, 'utf8'));
     }
     console.log('[OK] Esquema y catálogo inicial cargados automáticamente en PostgreSQL.');
     return true;

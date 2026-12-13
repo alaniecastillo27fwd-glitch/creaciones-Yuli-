@@ -6,6 +6,7 @@ import Footer from '../components/Footer';
 // Páginas Públicas y de Autenticación
 import HomePage from '../pages/HomePage';
 import CatalogPage from '../pages/CatalogPage';
+import PublicationDetailPage from '../pages/PublicationDetailPage';
 import LoginPage from '../pages/LoginPage';
 import RegisterPage from '../pages/RegisterPage';
 
@@ -47,6 +48,7 @@ export default function AppRoutes() {
       {/* 1. Rutas Públicas */}
       <Route path="/" element={<HomePage />} />
       <Route path="/catalogo" element={<CatalogPage />} />
+      <Route path="/publicacion/:id" element={<PublicationDetailPage />} />
       <Route path="/login" element={<LoginPage />} />
       <Route path="/registro" element={<RegisterPage />} />
       <Route path="/privacidad" element={<PrivacyPolicyPage />} />

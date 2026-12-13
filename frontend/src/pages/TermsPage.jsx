@@ -232,21 +232,32 @@ export default function TermsPage() {
 
           <section id="asistentes-ia" className="space-y-2.5 scroll-mt-24">
             <h2 className="text-xl font-bold text-on-surface mb-1">
-              7. Alcance de Molly y Asistentes Inteligentes de Apoyo
+              7. Alcance y Límites de la Inteligencia Artificial (Molly y Herramientas de Apoyo)
             </h2>
             <p className="mb-0">
-              La plataforma cuenta con <strong>Molly</strong>, nuestra perrita French Poodle orientadora para clientes y visitantes, cuyo propósito es responder dudas frecuentes, sugerir ideas de celebraciones y explicar horarios, pagos y cómo solicitar un pedido. Molly tiene un carácter estrictamente informativo y <strong>no reemplaza la validación humana ni genera compromisos contractuales automáticos</strong>.
+              La plataforma incorpora a <strong>Molly</strong> (chatbot orientador) y herramientas inteligentes de apoyo interno para la Administradora. Su uso está sujeto a los siguientes <strong>límites obligatorios</strong>:
             </p>
-            <p className="mb-0">
-              De forma interna y exclusiva para la Administración, el taller utiliza herramientas de apoyo para estimar tiempos de elaboración, verificar disponibilidad de materiales en inventario y calcular precios justos. Toda cotización final, fecha de entrega y aceptación de pedido es revisada y aprobada personalmente por la Administradora de Creaciones Yuli.
-            </p>
+            <ul className="list-disc pl-5 space-y-1.5 mb-0">
+              <li>
+                <strong>Carácter informativo y sin compromiso contractual automático:</strong> Las respuestas de Molly orientan sobre el catálogo, tiempos y políticas, pero no sustituyen la confirmación humana de precios, disponibilidad ni fechas de entrega por parte de la Administradora.
+              </li>
+              <li>
+                <strong>Restricción de privacidad por rol:</strong> Con usuarios y clientes, Molly está limitada exclusivamente a publicidad y asesoría de la página y tiene estrictamente prohibido revelar datos privados, finanzas, inventario interno o pedidos de terceros.
+              </li>
+              <li>
+                <strong>No constituye asesoría profesional vinculante:</strong> Ninguna salida generada por IA equivale a dictamen legal, contable, tributario o médico oficial; toda decisión relevante pasa por revisión humana.
+              </li>
+              <li>
+                <strong>Transparencia en imágenes de portada:</strong> Las portadas con fondo de marca generadas por el Estudio Fotográfico IA sirven para una visualización uniforme en el catálogo; al ingresar a cada publicación se muestra siempre primero la fotografía real original del trabajo artesanal.
+              </li>
+            </ul>
           </section>
 
           <hr className="border-outline-variant/60" />
 
           <section id="conducta" className="space-y-2.5 scroll-mt-24">
             <h2 className="text-xl font-bold text-on-surface mb-1">
-              8. Normas de Conducta, Comentarios y Archivos Subidos
+              8. Uso Aceptable, Normas de Conducta y Responsabilidades
             </h2>
             <p className="mb-0">
               Al participar en la plataforma te comprometes a utilizarla de manera respetuosa y lícita. Queda prohibido:

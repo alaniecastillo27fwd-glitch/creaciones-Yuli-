@@ -1,13 +1,17 @@
 import { useState, useEffect } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
 import Navbar from '../components/Navbar';
 import BuntingGarland from '../components/BuntingGarland';
 import Footer from '../components/Footer';
 import Button from '../components/Button';
 import FeedbackBanner from '../components/FeedbackBanner';
 import { useAuth } from '../context/AuthContext';
+import api from '../services/api';
 
 export default function ProfileDeleteAccountPage() {
-  const { usuario, rol, refrescarPerfil, actualizarPerfil, solicitarEliminacionCuenta } = useAuth();
+  const navigate = useNavigate();
+  const { usuario, rol, refrescarPerfil, actualizarPerfil, solicitarEliminacionCuenta, logout } =
+    useAuth();
 
   const [nombreCompleto, setNombreCompleto] = useState(usuario?.nombre_completo || '');
   const [email, setEmail] = useState(usuario?.email || '');
@@ -18,9 +22,14 @@ export default function ProfileDeleteAccountPage() {
   const [guardandoPerfil, setGuardandoPerfil] = useState(false);
 
   const [motivo, setMotivo] = useState('');
+  const [emailConfirmacion, setEmailConfirmacion] = useState('');
   const [passwordConfirmacion, setPasswordConfirmacion] = useState('');
+  const [fraseConfirmacion, setFraseConfirmacion] = useState('');
+  const [aceptaEfectosLegales, setAceptaEfectosLegales] = useState(false);
   const [enviandoEliminacion, setEnviandoEliminacion] = useState(false);
-  const [solicitudEnviada, setSolicitudEnviada] = useState(false);
+  const [notificacionFinal, setNotificacionFinal] = useState(null);
+  const [cuentaCerradaDefinitiva, setCuentaCerradaDefinitiva] = useState(false);
+  const [misSolicitudes, setMisSolicitudes] = useState([]);
   const [feedback, setFeedback] = useState(null);
 
   // Carga los datos más recientes directamente desde el servidor al entrar a Mi Perfil
@@ -40,6 +49,15 @@ export default function ProfileDeleteAccountPage() {
       .finally(() => {
         if (activo) setCargandoPerfil(false);
       });
+
+    api
+      .get('/auth/delete-request/mine')
+      .then((res) => {
+        if (activo && Array.isArray(res.data?.data)) {
+          setMisSolicitudes(res.data.data);
+        }
+      })
+      .catch(() => {});
 
     return () => {
       activo = false;
@@ -144,12 +162,44 @@ export default function ProfileDeleteAccountPage() {
     e.preventDefault();
     setFeedback(null);
 
+    if (
+      !emailConfirmacion.trim() ||
+      emailConfirmacion.trim().toLowerCase() !== String(usuario?.email || '').toLowerCase()
+    ) {
+      setFeedback({
+        tipo: 'aviso',
+        titulo: 'Confirmación de identidad requerida',
+        mensaje:
+          'Escribe exactamente el correo electrónico de tu cuenta para verificar tu identidad antes de procesar la solicitud.'
+      });
+      return;
+    }
+
     if (!passwordConfirmacion) {
       setFeedback({
         tipo: 'aviso',
         titulo: 'Reconfirma tu contraseña por seguridad',
         mensaje:
-          'Debes ingresar tu contraseña actual para registrar la solicitud de eliminación (Ley N.º 8968).'
+          'Debes ingresar tu contraseña actual para confirmar tu identidad (Ley N.º 8968).'
+      });
+      return;
+    }
+
+    if (fraseConfirmacion.trim().toUpperCase() !== 'ELIMINAR MI CUENTA') {
+      setFeedback({
+        tipo: 'aviso',
+        titulo: 'Frase de confirmación incompleta',
+        mensaje: 'Escribe exactamente "ELIMINAR MI CUENTA" para confirmar el proceso.'
+      });
+      return;
+    }
+
+    if (!aceptaEfectosLegales) {
+      setFeedback({
+        tipo: 'aviso',
+        titulo: 'Confirmación pendiente',
+        mensaje:
+          'Marca la casilla indicando que comprendes qué datos se eliminan/anonimizan y cuáles se conservan únicamente por ley.'
       });
       return;
     }
@@ -157,27 +207,75 @@ export default function ProfileDeleteAccountPage() {
     setEnviandoEliminacion(true);
     try {
       const res = await solicitarEliminacionCuenta({
+        email_confirmacion: emailConfirmacion.trim(),
         password_actual: passwordConfirmacion,
+        confirmacion_identidad: fraseConfirmacion.trim(),
         motivo_solicitud: motivo
       });
-      setSolicitudEnviada(true);
+      setNotificacionFinal(res?.notificacion || null);
+      setCuentaCerradaDefinitiva(Boolean(res?.cuenta_cerrada));
+      if (res?.data) {
+        setMisSolicitudes((prev) => [res.data, ...prev]);
+      }
       setPasswordConfirmacion('');
+      setFraseConfirmacion('');
       setFeedback({
         tipo: 'exito',
-        titulo: 'Solicitud de eliminación registrada',
+        titulo: res?.cuenta_cerrada
+          ? 'Cuenta eliminada/anonimizada y notificación emitida'
+          : 'Solicitud ARCO registrada en la base de datos',
         mensaje:
           res?.mensaje ||
-          'Tu solicitud de eliminación fue registrada conforme a la Ley N.º 8968.'
+          'Tu solicitud de eliminación fue procesada y registrada conforme a la Ley N.º 8968.'
       });
     } catch (error) {
       setFeedback({
         tipo: 'error',
-        titulo: 'No se pudo registrar la solicitud',
-        mensaje: error.response?.data?.mensaje || 'Contraseña actual incorrecta.'
+        titulo: 'No se pudo procesar la solicitud',
+        mensaje: error.response?.data?.mensaje || 'Verifica tu identidad e intenta nuevamente.'
       });
     } finally {
       setEnviandoEliminacion(false);
     }
+  };
+
+  const descargarComprobanteARCO = () => {
+    if (!notificacionFinal) return;
+    const lineas = [
+      'CREACIONES YULI — CONSTANCIA OFICIAL DE GOBERNANZA DE DATOS (LEY N.º 8968 CR)',
+      '========================================================================',
+      `Radicado BD: ${notificacionFinal.radicado}`,
+      `Estado: ${notificacionFinal.estado}`,
+      `Correo notificado: ${notificacionFinal.correo_notificado}`,
+      `Fecha y hora: ${notificacionFinal.fecha_notificacion}`,
+      '',
+      `Resumen: ${notificacionFinal.resumen}`,
+      '',
+      'DATOS ELIMINADOS:',
+      ...(notificacionFinal.datos_eliminados || []).map((d) => `- ${d}`),
+      '',
+      'DATOS ANONIMIZADOS:',
+      ...(notificacionFinal.datos_anonimizados || []).map((d) => `- ${d}`),
+      '',
+      'DATOS CONSERVADOS ÚNICAMENTE POR OBLIGACIÓN LEGAL Y MOTIVO:',
+      ...(notificacionFinal.datos_conservados_por_ley || []).map(
+        (d) => `- ${d.dato} | Motivo legal: ${d.motivo_legal}`
+      ),
+      '',
+      'Contacto de privacidad: yuli.rv@hotmail.com | WhatsApp: +506 5714-7889 | PRODHAB Costa Rica'
+    ];
+    const blob = new Blob([lineas.join('\n')], { type: 'text/plain;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `constancia-${String(notificacionFinal.radicado || 'arco').toLowerCase()}.txt`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  const handleFinalizarYSalir = async () => {
+    await logout();
+    navigate('/');
   };
 
   return (
@@ -344,63 +442,254 @@ export default function ProfileDeleteAccountPage() {
           </form>
         </section>
 
-        <section className="bg-surface-container-lowest rounded-2xl border border-outline-variant p-6 shadow-sm">
-          <span className="inline-block px-3 py-1 rounded-full bg-secondary-fixed text-secondary text-xs font-bold mb-2">
-            Derecho al Olvido / Supresión (Ley N.º 8968)
-          </span>
-          <h2 className="text-xl font-bold text-on-surface mb-2">
-            Solicitar eliminación de mi cuenta
-          </h2>
-          <p className="text-sm text-on-surface-variant mb-4">
-            Tu solicitud quedará registrada de forma segura tras confirmar tu contraseña actual.
-          </p>
+        <section className="bg-surface-container-lowest rounded-2xl border border-outline-variant p-6 shadow-sm space-y-5">
+          <div>
+            <span className="inline-block px-3 py-1 rounded-full bg-secondary-fixed text-secondary text-xs font-bold mb-2">
+              Gobernanza de Datos • Derecho al Olvido / Supresión (Ley N.º 8968 CR)
+            </span>
+            <h2 className="text-xl font-bold text-on-surface mb-1">
+              Solicitar eliminación o anonimización de mi cuenta
+            </h2>
+            <p className="text-sm text-on-surface-variant mb-0">
+              Antes de procesar tu solicitud confirmamos tu identidad, registramos el radicado en la base de datos y te entregamos tu notificación oficial de resolución.
+            </p>
+          </div>
 
-          <form onSubmit={handleSolicitarEliminacion} className="space-y-4">
-            <div>
-              <label htmlFor="del-motivo" className="block text-sm font-bold text-on-surface mb-1">
-                Motivo de la solicitud (opcional)
-              </label>
-              <textarea
-                id="del-motivo"
-                rows="3"
-                placeholder="Comentario opcional..."
-                value={motivo}
-                onChange={(e) => setMotivo(e.target.value)}
-                className="w-full px-4 py-2.5 rounded-xl border border-outline-variant bg-surface text-sm"
-              />
+          {/* Explicación transparente de eliminación vs conservación legal */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+            <div className="p-4 rounded-xl bg-surface-container-low border border-outline-variant/70 space-y-1">
+              <strong className="text-primary block">Qué se elimina o anonimiza de inmediato</strong>
+              <ul className="list-disc pl-4 space-y-1 text-on-surface-variant mb-0">
+                <li>Tu correo electrónico, teléfono y contraseña (acceso desactivado y cookie revocada).</li>
+                <li>Todo tu historial personal de conversaciones con Molly.</li>
+                <li>Tu nombre en el perfil y en comentarios del muro (pasa a Usuario Anonimizado).</li>
+              </ul>
             </div>
+            <div className="p-4 rounded-xl bg-primary-fixed/35 border border-primary/30 space-y-1">
+              <strong className="text-secondary block">Qué se conserva únicamente por ley y por qué</strong>
+              <ul className="list-disc pl-4 space-y-1 text-on-surface-variant mb-0">
+                <li>
+                  <strong>Pedidos/cotizaciones (5 años):</strong> sin tu nombre, correo ni teléfono, exigido por el Art. 109 del Código de Normas y Procedimientos Tributarios de Costa Rica.
+                </li>
+                <li>
+                  <strong>Constancia ARCO y consentimiento previo:</strong> prueba legal de cumplimiento ante la PRODHAB (Ley N.º 8968).
+                </li>
+              </ul>
+            </div>
+          </div>
 
-            <div>
-              <label
-                htmlFor="del-password"
-                className="block text-sm font-bold text-on-surface mb-1"
+          {/* Notificación oficial al finalizar */}
+          {notificacionFinal ? (
+            <div className="p-5 rounded-2xl bg-[#e6f4ea] border border-[#137333]/35 space-y-3 text-xs sm:text-sm text-[#0f5132]">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <strong className="text-base">
+                  Notificación Oficial de Resolución — {notificacionFinal.radicado}
+                </strong>
+                <span className="px-3 py-1 rounded-full bg-white text-[#137333] text-xs font-bold uppercase">
+                  {String(notificacionFinal.estado || '').replace(/_/g, ' ')}
+                </span>
+              </div>
+
+              <p className="mb-0">
+                <strong>Asunto:</strong> {notificacionFinal.asunto}
+              </p>
+              <p className="mb-0">
+                <strong>Titular / Correo notificado:</strong> {notificacionFinal.correo_notificado} •{' '}
+                <strong>Fecha:</strong>{' '}
+                {new Date(notificacionFinal.fecha_notificacion).toLocaleString('es-CR')}
+              </p>
+              <p className="mb-0">{notificacionFinal.resumen}</p>
+
+              {notificacionFinal.datos_eliminados?.length > 0 && (
+                <div>
+                  <strong className="block mb-1">Datos eliminados:</strong>
+                  <ul className="list-disc pl-5 space-y-0.5 mb-0">
+                    {notificacionFinal.datos_eliminados.map((item, i) => (
+                      <li key={i}>{item}</li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+
+              {notificacionFinal.datos_anonimizados?.length > 0 && (
+                <div>
+                  <strong className="block mb-1">Datos anonimizados:</strong>
+                  <ul className="list-disc pl-5 space-y-0.5 mb-0">
+                    {notificacionFinal.datos_anonimizados.map((item, i) => (
+                      <li key={i}>{item}</li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+
+              {notificacionFinal.datos_conservados_por_ley?.length > 0 && (
+                <div className="p-3 rounded-xl bg-white/80 border border-[#137333]/25">
+                  <strong className="block mb-1">
+                    Conservado únicamente por obligación legal (motivo explicado):
+                  </strong>
+                  <ul className="list-disc pl-5 space-y-1 mb-0">
+                    {notificacionFinal.datos_conservados_por_ley.map((item, i) => (
+                      <li key={i}>
+                        <strong>{item.dato}:</strong> {item.motivo_legal}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+
+              <div className="flex flex-wrap gap-2.5 pt-2">
+                <button
+                  type="button"
+                  onClick={descargarComprobanteARCO}
+                  className="px-4 py-2 rounded-full bg-[#137333] text-white text-xs font-bold cursor-pointer"
+                >
+                  Descargar comprobante (.txt)
+                </button>
+                {cuentaCerradaDefinitiva && (
+                  <button
+                    type="button"
+                    onClick={handleFinalizarYSalir}
+                    className="px-4 py-2 rounded-full bg-primary text-on-primary text-xs font-bold cursor-pointer"
+                  >
+                    Finalizar y volver al inicio
+                  </button>
+                )}
+              </div>
+            </div>
+          ) : (
+            <form onSubmit={handleSolicitarEliminacion} className="space-y-4">
+              <div>
+                <label htmlFor="del-motivo" className="block text-sm font-bold text-on-surface mb-1">
+                  Motivo de la solicitud (opcional)
+                </label>
+                <textarea
+                  id="del-motivo"
+                  rows="2"
+                  placeholder="Cuéntanos opcionalmente por qué solicitas la eliminación..."
+                  value={motivo}
+                  onChange={(e) => setMotivo(e.target.value)}
+                  className="w-full px-4 py-2.5 rounded-xl border border-outline-variant bg-surface text-sm"
+                />
+              </div>
+
+              {/* Bloque obligatorio de Confirmación de Identidad */}
+              <div className="p-4 rounded-2xl bg-secondary-fixed/25 border border-secondary/30 space-y-3">
+                <strong className="text-xs uppercase text-secondary block">
+                  Paso obligatorio: Confirmación de Identidad (Ley N.º 8968)
+                </strong>
+
+                <div>
+                  <label htmlFor="del-email" className="block text-xs font-bold text-on-surface mb-1">
+                    1. Confirma el correo electrónico de tu cuenta *
+                  </label>
+                  <input
+                    id="del-email"
+                    type="email"
+                    autoComplete="off"
+                    placeholder={usuario?.email || 'tu@correo.cr'}
+                    value={emailConfirmacion}
+                    onChange={(e) => setEmailConfirmacion(e.target.value)}
+                    required
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-outline-variant bg-surface text-sm"
+                  />
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="del-password"
+                    className="block text-xs font-bold text-on-surface mb-1"
+                  >
+                    2. Reconfirma tu contraseña actual *
+                  </label>
+                  <input
+                    id="del-password"
+                    type="password"
+                    autoComplete="current-password"
+                    placeholder="Escribe tu contraseña actual"
+                    value={passwordConfirmacion}
+                    onChange={(e) => setPasswordConfirmacion(e.target.value)}
+                    required
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-outline-variant bg-surface text-sm"
+                  />
+                </div>
+
+                <div>
+                  <label htmlFor="del-frase" className="block text-xs font-bold text-on-surface mb-1">
+                    3. Escribe exactamente la frase <strong>ELIMINAR MI CUENTA</strong> *
+                  </label>
+                  <input
+                    id="del-frase"
+                    type="text"
+                    autoComplete="off"
+                    placeholder="ELIMINAR MI CUENTA"
+                    value={fraseConfirmacion}
+                    onChange={(e) => setFraseConfirmacion(e.target.value)}
+                    required
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-outline-variant bg-surface text-sm"
+                  />
+                </div>
+
+                <label className="flex items-start gap-2 text-xs text-on-surface cursor-pointer pt-1">
+                  <input
+                    type="checkbox"
+                    checked={aceptaEfectosLegales}
+                    onChange={(e) => setAceptaEfectosLegales(e.target.checked)}
+                    className="mt-0.5"
+                  />
+                  <span>
+                    Comprendo que mi cuenta será desactivada y anonimizada, conservándose únicamente los registros exigidos por la legislación de Costa Rica (Ley N.º 8968 y Art. 109 CNPT), según la{' '}
+                    <Link to="/privacidad" className="text-primary underline font-bold">
+                      Política de Privacidad
+                    </Link>
+                    .
+                  </span>
+                </label>
+              </div>
+
+              <Button
+                type="submit"
+                variant="primary"
+                disabled={
+                  !emailConfirmacion.trim() ||
+                  !passwordConfirmacion.trim() ||
+                  fraseConfirmacion.trim().toUpperCase() !== 'ELIMINAR MI CUENTA' ||
+                  !aceptaEfectosLegales ||
+                  enviandoEliminacion
+                }
               >
-                Reconfirma tu contraseña actual *
-              </label>
-              <input
-                id="del-password"
-                type="password"
-                autoComplete="current-password"
-                placeholder="Escribe tu contraseña actual"
-                value={passwordConfirmacion}
-                onChange={(e) => setPasswordConfirmacion(e.target.value)}
-                required
-                className="w-full px-4 py-2.5 rounded-xl border border-outline-variant bg-surface text-sm"
-              />
-            </div>
+                {enviandoEliminacion
+                  ? 'Verificando identidad y procesando...'
+                  : 'Confirmar identidad y eliminar/anonimizar mi cuenta'}
+              </Button>
+            </form>
+          )}
 
-            <Button
-              type="submit"
-              variant="primary"
-              disabled={!passwordConfirmacion.trim() || solicitudEnviada || enviandoEliminacion}
-            >
-              {solicitudEnviada
-                ? 'Solicitud registrada'
-                : enviandoEliminacion
-                  ? 'Validando contraseña...'
-                  : 'Confirmar solicitud de eliminación de cuenta'}
-            </Button>
-          </form>
+          {/* Historial de solicitudes registradas en BD para este usuario */}
+          {misSolicitudes.length > 0 && (
+            <div className="pt-4 border-t border-outline-variant/60 space-y-2">
+              <strong className="text-xs uppercase text-primary block">
+                Solicitudes ARCO registradas en la base de datos ({misSolicitudes.length})
+              </strong>
+              <div className="space-y-2">
+                {misSolicitudes.map((s) => (
+                  <div
+                    key={s.id_solicitud}
+                    className="p-3 rounded-xl bg-surface-container-low border border-outline-variant/60 text-xs"
+                  >
+                    <div className="flex flex-wrap items-center justify-between gap-2 mb-1">
+                      <strong>Radicado ARCO-{s.id_solicitud}</strong>
+                      <span className="px-2.5 py-0.5 rounded-full bg-primary-fixed text-primary font-bold">
+                        {String(s.estado_solicitud || '').replace(/_/g, ' ')}
+                      </span>
+                    </div>
+                    {s.resolucion_observacion && (
+                      <p className="text-on-surface-variant mb-0">{s.resolucion_observacion}</p>
+                    )}
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
         </section>
       </main>
 

@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import {
   listarPublicaciones,
+  obtenerPublicacionPorId,
   crearPublicacion,
   actualizarPublicacion,
   eliminarPublicacion,
@@ -16,6 +17,7 @@ const router = Router();
 
 // Lectura pública / usuarios autenticados
 router.get('/', listarPublicaciones);
+router.get('/:id', validateNumericId('id'), obtenerPublicacionPorId);
 
 // CRUD de publicaciones: solo Administrador
 router.post('/', authJWT, checkRole(['Administrador']), crearPublicacion);

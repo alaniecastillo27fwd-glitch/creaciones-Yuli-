@@ -1,0 +1,350 @@
+{
+  "id": "cyWorkflow02MollySeguimiento",
+  "name": "Creaciones Yuli - 2. Seguimiento Diario con Molly (Stock Crítico y Pedidos Pendientes)",
+  "active": false,
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 8 * * 1-6"
+            }
+          ]
+        }
+      },
+      "id": "node-cron-8am",
+      "name": "Disparador Diario 8:00 a.m. (L-S)",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [220, 320]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ ($env.CY_BACKEND_URL || 'http://localhost:4000') + '/api/auth/login' }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"email\": \"{{ $env.CY_ADMIN_EMAIL || 'yuli.rv@hotmail.com' }}\",\n  \"password\": \"{{ $env.CY_ADMIN_PASSWORD || '123456CrYuli' }}\"\n}",
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true
+            }
+          }
+        }
+      },
+      "id": "node-login-admin-2",
+      "name": "Iniciar Sesión Dueña (Cookie HttpOnly)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [460, 320]
+    },
+    {
+      "parameters": {
+        "jsCode": "const resp = $input.first().json;\nconst raw = resp.headers?.['set-cookie'];\nconst arr = Array.isArray(raw) ? raw : [raw || ''];\nconst cookieHeader = arr.map((c) => String(c).split(';')[0]).filter(Boolean).join('; ');\nreturn [{\n  json: {\n    cookie_header: cookieHeader,\n    backend_url: $env.CY_BACKEND_URL || 'http://localhost:4000'\n  }\n}];"
+      },
+      "id": "node-cookie-2",
+      "name": "Preparar Credenciales de Sesión",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [680, 320]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "={{ $json.backend_url }}/api/inventario",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Cookie",
+              "value": "={{ $json.cookie_header }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "node-get-stock",
+      "name": "Leer Inventario de Materiales",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [940, 200]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "={{ $json.backend_url }}/api/pedidos",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Cookie",
+              "value": "={{ $json.cookie_header }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "node-get-pedidos",
+      "name": "Leer Pedidos y Cotizaciones",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [940, 440]
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "combineBy": "combineByPosition",
+        "options": {}
+      },
+      "id": "node-merge-2",
+      "name": "Unir Inventario y Pedidos",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3,
+      "position": [1180, 320]
+    },
+    {
+      "parameters": {
+        "jsCode": "const stockResp = $('Leer Inventario de Materiales').first().json;\nconst pedidosResp = $('Leer Pedidos y Cotizaciones').first().json;\nconst sesion = $('Preparar Credenciales de Sesión').first().json;\n\nconst insumos = Array.isArray(stockResp.data) ? stockResp.data : [];\nconst pedidos = Array.isArray(pedidosResp.data) ? pedidosResp.data : [];\n\nconst alertasStock = insumos.filter((i) => Number(i.stock_actual) <= Number(i.stock_minimo) + 2);\nconst pedidosPendientes = pedidos.filter((p) => p.estado_pedido === 'pendiente_adelanto' || p.cotizacion?.estado === 'pendiente');\n\nreturn [{\n  json: {\n    fecha_reporte: new Date().toISOString().slice(0, 10),\n    total_insumos: insumos.length,\n    total_alertas_stock: alertasStock.length,\n    total_pedidos_pendientes: pedidosPendientes.length,\n    requiere_seguimiento: alertasStock.length > 0 || pedidosPendientes.length > 0,\n    cookie_header: sesion.cookie_header,\n    backend_url: sesion.backend_url,\n    consulta_molly: `Molly, genera el reporte matutino de seguimiento para Yulieth hoy ${new Date().toISOString().slice(0, 10)}: revisa todo el stock de materiales en alerta y todos los pedidos/cotizaciones pendientes con recomendación de acciones del día.`\n  }\n}];"
+      },
+      "id": "node-evaluar-alertas",
+      "name": "Evaluar Alertas de Stock y Pendientes",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1400, 320]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "cond-hay-alertas",
+              "leftValue": "={{ $json.requiere_seguimiento }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "node-if-alertas",
+      "name": "¿Hay Stock Bajo o Pedidos Pendientes?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [1640, 320]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $json.backend_url }}/api/ia/molly",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Cookie",
+              "value": "={{ $json.cookie_header }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"mensaje\": {{ JSON.stringify($json.consulta_molly) }},\n  \"sesion_chat\": \"n8n_seguimiento_diario_admin\"\n}",
+        "options": {
+          "timeout": 45000
+        }
+      },
+      "id": "node-molly-admin",
+      "name": "Agente Molly (Modo Administradora)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1900, 200]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "assign-canal",
+              "name": "canal_destino",
+              "value": "WhatsApp 5714-7889 / Correo yuli.rv@hotmail.com",
+              "type": "string"
+            },
+            {
+              "id": "assign-permiso",
+              "name": "modo_molly",
+              "value": "={{ $json.data?.permisos_molly || 'administrador' }}",
+              "type": "string"
+            },
+            {
+              "id": "assign-reporte",
+              "name": "reporte_diario_yulieth",
+              "value": "={{ $json.data?.respuesta }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "node-formato-reporte",
+      "name": "Formatear Reporte Diario para Yulieth",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [2160, 200]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "assign-ok",
+              "name": "estado_taller",
+              "value": "Taller al día: sin alertas críticas de stock ni pedidos sin atender.",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "node-sin-alertas",
+      "name": "Registrar Taller al Día",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [1900, 440]
+    }
+  ],
+  "connections": {
+    "Disparador Diario 8:00 a.m. (L-S)": {
+      "main": [
+        [
+          {
+            "node": "Iniciar Sesión Dueña (Cookie HttpOnly)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Iniciar Sesión Dueña (Cookie HttpOnly)": {
+      "main": [
+        [
+          {
+            "node": "Preparar Credenciales de Sesión",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Preparar Credenciales de Sesión": {
+      "main": [
+        [
+          {
+            "node": "Leer Inventario de Materiales",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Leer Pedidos y Cotizaciones",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Leer Inventario de Materiales": {
+      "main": [
+        [
+          {
+            "node": "Unir Inventario y Pedidos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Leer Pedidos y Cotizaciones": {
+      "main": [
+        [
+          {
+            "node": "Unir Inventario y Pedidos",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Unir Inventario y Pedidos": {
+      "main": [
+        [
+          {
+            "node": "Evaluar Alertas de Stock y Pendientes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Evaluar Alertas de Stock y Pendientes": {
+      "main": [
+        [
+          {
+            "node": "¿Hay Stock Bajo o Pedidos Pendientes?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Hay Stock Bajo o Pedidos Pendientes?": {
+      "main": [
+        [
+          {
+            "node": "Agente Molly (Modo Administradora)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Registrar Taller al Día",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Agente Molly (Modo Administradora)": {
+      "main": [
+        [
+          {
+            "node": "Formatear Reporte Diario para Yulieth",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "staticData": null,
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "pinData": {},
+  "versionId": "11111111-2222-4333-8444-555555555502",
+  "tags": []
+}

@@ -110,12 +110,15 @@ export default function LoginPage() {
       const usuarioAutenticado = await login(emailLogin.trim(), passwordLogin);
       redirigirPorRol(usuarioAutenticado.rol);
     } catch (error) {
+      const status = error.response?.status;
       const rawMsg = String(error.response?.data?.mensaje || '');
       const esErrorTecnico =
         !error.response ||
+        status === 404 ||
+        (status && status >= 500) ||
         /ECONNREFUSED|ETIMEDOUT|ENOTFOUND|Network Error|127\.0\.0\.1|localhost|Sequelize/i.test(rawMsg);
       const msg = esErrorTecnico
-        ? 'No pudimos conectar en este momento. Intenta nuevamente en unos segundos.'
+        ? 'No pudimos conectar con el servicio de acceso en este momento. Intenta nuevamente en unos segundos.'
         : rawMsg || 'Correo o contraseña incorrectos. Verifica tus datos e intenta de nuevo.';
       setFeedback({
         tipo: 'error',
@@ -182,15 +185,18 @@ export default function LoginPage() {
       });
       redirigirPorRol(resultado.usuario?.rol ||'Cliente');
     } catch (error) {
+      const status = error.response?.status;
       const errores = error.response?.data?.errores;
       const rawMsg = String(error.response?.data?.mensaje || '');
       const esErrorTecnico =
         !error.response ||
+        status === 404 ||
+        (status && status >= 500) ||
         /ECONNREFUSED|ETIMEDOUT|ENOTFOUND|Network Error|127\.0\.0\.1|localhost|Sequelize/i.test(rawMsg);
       const msg = Array.isArray(errores)
         ? errores.join(' • ')
         : esErrorTecnico
-          ? 'No pudimos conectar en este momento. Intenta nuevamente en unos segundos.'
+          ? 'No pudimos conectar con el servidor de registro en este momento. Verifica que el backend esté activo e intenta de nuevo.'
           : rawMsg || 'No se pudo completar el registro.';
       setFeedback({
         tipo: 'error',
@@ -471,10 +477,10 @@ export default function LoginPage() {
                       className="mt-0.5"
                     />
                     <span>
-                      He leído y acepto la{''}
+                      He leído y acepto la{' '}
                       <Link to="/privacidad" className="text-primary underline font-bold">
                         Política de Privacidad
-                      </Link>{''}
+                      </Link>{' '}
                       para el tratamiento de mis datos. *
                     </span>
                   </label>
@@ -488,10 +494,10 @@ export default function LoginPage() {
                       className="mt-0.5"
                     />
                     <span>
-                      Acepto los{''}
+                      Acepto los{' '}
                       <Link to="/terminos" className="text-primary underline font-bold">
                         Términos y Condiciones
-                      </Link>{''}
+                      </Link>{' '}
                       de Creaciones Yuli. *
                     </span>
                   </label>
