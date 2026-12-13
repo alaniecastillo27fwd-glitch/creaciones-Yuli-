@@ -36,7 +36,16 @@ export const Publicacion = sequelize.define(
       type: DataTypes.TEXT,
       allowNull: false
     },
+    especificaciones: {
+      type: DataTypes.JSONB,
+      allowNull: false,
+      defaultValue: {}
+    },
     imagen: {
+      type: DataTypes.TEXT,
+      allowNull: true
+    },
+    imagen_portada_ia: {
       type: DataTypes.TEXT,
       allowNull: true
     },

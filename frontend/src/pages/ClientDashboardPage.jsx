@@ -1,5 +1,5 @@
 import { useState, useEffect } from'react';
-import { useSearchParams } from'react-router-dom';
+import { Link, useSearchParams } from'react-router-dom';
 import Navbar from'../components/Navbar';
 import BuntingGarland from'../components/BuntingGarland';
 import Footer from'../components/Footer';
@@ -8,6 +8,7 @@ import ClientAgentPanel from '../components/ClientAgentPanel';
 import MollyPoodleAvatar from '../components/MollyPoodleAvatar';
 import { useAuth } from '../context/AuthContext';
 import { useWorkshop, CATEGORIAS_PEDIDO } from'../context/WorkshopContext';
+import { resolverEspecificacionesProducto } from '../utils/especificacionesProducto';
 
 const ALLOWED_IMAGE_MIMES = ['image/jpeg','image/png','image/webp'];
 const MAX_IMAGE_BYTES = 2 * 1024 * 1024; // 2 MB
@@ -313,37 +314,90 @@ export default function ClientDashboardPage() {
                     </span>
                   </div>
 
-                  <div className="relative max-h-[440px] w-full overflow-hidden bg-surface-container">
-                    <img src={pub.imagen} alt={pub.titulo} loading="lazy" className="w-full h-96 object-cover" />
+                  <Link
+                    to={`/publicacion/${pub.id}`}
+                    state={{ item: pub }}
+                    className="block relative max-h-[440px] w-full overflow-hidden bg-surface-container no-underline"
+                  >
+                    <img
+                      src={pub.imagen_portada_ia || pub.imagen}
+                      alt={pub.titulo}
+                      loading="lazy"
+                      className="w-full h-96 object-cover hover:scale-[1.02] transition-transform duration-300"
+                    />
+                    {pub.imagen_portada_ia && (
+                      <span className="absolute top-3 right-3 px-3 py-1 rounded-full bg-surface-container-lowest/90 text-primary text-[11px] font-bold shadow-sm">
+                        Portada Estudio • Entra para ver foto real
+                      </span>
+                    )}
                     {pub.precio_referencia_crc > 0 && (
                       <span className="absolute bottom-3 right-3 px-3.5 py-1.5 rounded-full bg-inverse-surface/90 text-white text-xs font-bold shadow-md">
                         Referencia: ₡{Number(pub.precio_referencia_crc).toLocaleString('es-CR')}
                       </span>
                     )}
-                  </div>
+                  </Link>
 
                   <div className="p-5">
                     <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
-                      <h2 className="text-xl font-bold text-on-surface mb-0">{pub.titulo}</h2>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setCategoria(
-                            CATEGORIAS_PEDIDO.includes(pub.categoria)? pub.categoria :'Otro'
-                          );
-                          setTituloPedido(`Inspirado en: ${pub.titulo}`);
-                          setSeccionActiva('hacer_pedido');
-                        }}
-                        className="px-4 py-1.5 rounded-full bg-secondary text-on-secondary hover:bg-[#A3125B] text-xs font-bold shadow-sm flex items-center gap-1 cursor-pointer"
+                      <Link
+                        to={`/publicacion/${pub.id}`}
+                        state={{ item: pub }}
+                        className="no-underline"
                       >
-                        <span className="material-symbols-outlined text-sm">auto_awesome</span>
-                        <span>Pedir uno similar</span>
-                      </button>
+                        <h2 className="text-xl font-bold text-on-surface hover:text-primary transition-colors mb-0">
+                          {pub.titulo}
+                        </h2>
+                      </Link>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <Link
+                          to={`/publicacion/${pub.id}`}
+                          state={{ item: pub }}
+                          className="px-3.5 py-1.5 rounded-full bg-primary-fixed text-primary hover:bg-primary hover:text-on-primary text-xs font-bold inline-flex items-center gap-1 no-underline transition-colors"
+                        >
+                          <span className="material-symbols-outlined text-sm">visibility</span>
+                          <span>Ver especificaciones</span>
+                        </Link>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setCategoria(
+                              CATEGORIAS_PEDIDO.includes(pub.categoria)? pub.categoria :'Otro'
+                            );
+                            setTituloPedido(`Inspirado en: ${pub.titulo}`);
+                            setSeccionActiva('hacer_pedido');
+                          }}
+                          className="px-4 py-1.5 rounded-full bg-secondary text-on-secondary hover:bg-[#A3125B] text-xs font-bold shadow-sm flex items-center gap-1 cursor-pointer"
+                        >
+                          <span className="material-symbols-outlined text-sm">auto_awesome</span>
+                          <span>Pedir uno similar</span>
+                        </button>
+                      </div>
                     </div>
 
-                    <p className="text-sm text-on-surface-variant leading-relaxed mb-4">
+                    <p className="text-sm text-on-surface-variant leading-relaxed mb-3">
                       {pub.descripcion}
                     </p>
+
+                    {(() => {
+                      const sp = resolverEspecificacionesProducto({
+                        titulo: pub.titulo,
+                        categoria: pub.categoria,
+                        descripcion: pub.descripcion,
+                        especificaciones: pub.especificaciones
+                      });
+                      return (
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 mb-4 p-3 rounded-xl bg-surface-container-low border border-outline-variant/50 text-xs">
+                          <div>
+                            <strong className="text-primary">Tamaño:</strong>{' '}
+                            <span className="text-on-surface-variant">{sp.tamano}</span>
+                          </div>
+                          <div>
+                            <strong className="text-primary">Materiales:</strong>{' '}
+                            <span className="text-on-surface-variant">{sp.materiales}</span>
+                          </div>
+                        </div>
+                      );
+                    })()}
 
                     <div className="pt-4 border-t border-outline-variant/60">
                       <h3 className="text-xs font-bold uppercase tracking-wider text-on-surface-variant mb-3 flex items-center gap-1">

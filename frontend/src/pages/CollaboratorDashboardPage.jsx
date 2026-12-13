@@ -24,7 +24,7 @@ export default function CollaboratorDashboardPage() {
               Operaciones del Taller
             </h1>
             <p className="text-sm text-on-surface-variant mb-0">
-              Gestiona materiales e inventario y utiliza las herramientas de facturas, contenido multimedia, cotización y chat con Molly.
+              Gestiona materiales e inventario y utiliza las herramientas de contenido multimedia, cotización y chat con Molly.
             </p>
           </div>
 
@@ -60,7 +60,7 @@ export default function CollaboratorDashboardPage() {
         {vista === 'materiales' ? (
           <MaterialsManager />
         ) : (
-          <AdminAgentsHub agenteInicialId="lector_facturas" />
+          <AdminAgentsHub agenteInicialId="cotizador_medida" />
         )}
       </main>
 

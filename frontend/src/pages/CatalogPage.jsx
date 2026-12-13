@@ -143,12 +143,19 @@ export default function CatalogPage() {
 
           items.push({
             id_producto: `pub-${pub.id_publicacion}`,
+            id_publicacion: Number(pub.id_publicacion),
             id_categoria: idCat,
             nombre: pub.titulo,
             descripcion: pub.descripcion,
+            especificaciones: pub.especificaciones || {},
+            cliente_referencia: pub.cliente_referencia || 'Trabajo artesanal del taller',
+            created_at: pub.created_at || null,
+            comentarios: Array.isArray(pub.comentarios) ? pub.comentarios : [],
             precio_base_crc: Number(pub.precio_referencia_crc || 0),
             tiempo_elaboracion_dias: estimarDiasElaboracion(idCat),
-            imagen_url: pub.imagen,
+            imagen_url: pub.imagen_portada_ia || pub.imagen,
+            imagen: pub.imagen,
+            imagen_portada_ia: pub.imagen_portada_ia || null,
             personalizable: true,
             categoria: {
               id_categoria: idCat,

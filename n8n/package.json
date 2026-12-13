@@ -1,0 +1,18 @@
+{
+  "name": "creaciones-yuli-n8n",
+  "version": "1.0.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "description": "Automatizaciones n8n oficiales para Creaciones Yuli (3 flujos de trabajo integrados con backend, Hacienda CR y agentes IA).",
+  "scripts": {
+    "start": "node run-n8n.mjs start",
+    "version": "node run-n8n.mjs --version",
+    "import:workflows": "node run-n8n.mjs import:workflow --separate --input=./workflows",
+    "list:workflows": "node run-n8n.mjs list:workflow",
+    "export:workflows": "node run-n8n.mjs export:workflow --all --separate --output=./workflows"
+  },
+  "dependencies": {
+    "n8n": "^1.100.0"
+  }
+}

@@ -1,0 +1,255 @@
+{
+  "id": "cyWorkflow01Facturas",
+  "name": "Creaciones Yuli - 1. Lector Automático de Facturas de Insumos + Hacienda CR",
+  "active": false,
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "creaciones-yuli/factura-insumos",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "node-webhook-factura",
+      "name": "Recibir Factura XML o Correo",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [220, 300],
+      "webhookId": "cy-factura-insumos-wh"
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "https://api.hacienda.go.cr/indicadores/tc/dolar",
+        "options": {
+          "timeout": 10000
+        }
+      },
+      "id": "node-hacienda-tc",
+      "name": "Consultar Tipo de Cambio Hacienda CR",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [460, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "const webhookData = $('Recibir Factura XML o Correo').first().json;\nconst tcData = $input.first().json;\nconst body = webhookData.body || webhookData;\nconst contenidoFactura = String(body.xml || body.contenido || body.texto || '').trim();\nconst archivo = String(body.archivo || 'factura-proveedor.xml');\nconst ventaUsd = tcData?.venta?.valor || 500;\nconst compraUsd = tcData?.compra?.valor || 490;\n\nconst mensajeAgente = `Procesa y registra en facturas_gastos el siguiente comprobante de librería/ferretería (${archivo}). Tipo de cambio oficial Hacienda CR hoy: compra ₡${compraUsd}, venta ₡${ventaUsd}.\\n\\n${contenidoFactura}`;\n\nreturn [{\n  json: {\n    archivo,\n    tipo_cambio_venta_crc: ventaUsd,\n    tipo_cambio_compra_crc: compraUsd,\n    mensaje_agente: mensajeAgente,\n    backend_url: $env.CY_BACKEND_URL || 'http://localhost:4000'\n  }\n}];"
+      },
+      "id": "node-prep-factura",
+      "name": "Preparar Prompt Fiscal y Tipo de Cambio",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [700, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $json.backend_url }}/api/auth/login",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"email\": \"{{ $env.CY_ADMIN_EMAIL || 'yuli.rv@hotmail.com' }}\",\n  \"password\": \"{{ $env.CY_ADMIN_PASSWORD || '123456CrYuli' }}\"\n}",
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true
+            }
+          }
+        }
+      },
+      "id": "node-login-admin-1",
+      "name": "Autenticar Sesión Administradora",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [940, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "const loginResp = $input.first().json;\nconst prep = $('Preparar Prompt Fiscal y Tipo de Cambio').first().json;\nconst rawSetCookie = loginResp.headers?.['set-cookie'];\nconst cookieArr = Array.isArray(rawSetCookie) ? rawSetCookie : [rawSetCookie || ''];\nconst cookieHeader = cookieArr.map((c) => String(c).split(';')[0]).filter(Boolean).join('; ');\n\nreturn [{\n  json: {\n    ...prep,\n    cookie_header: cookieHeader\n  }\n}];"
+      },
+      "id": "node-cookie-1",
+      "name": "Extraer Cookie HttpOnly Segura",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1160, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $json.backend_url }}/api/ia/agentes/lector_facturas/consultar",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Cookie",
+              "value": "={{ $json.cookie_header }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"mensaje\": {{ JSON.stringify($json.mensaje_agente) }},\n  \"contexto\": {\n    \"origen\": \"n8n_flujo_facturas\",\n    \"tipo_cambio_venta_crc\": {{ $json.tipo_cambio_venta_crc }}\n  }\n}",
+        "options": {
+          "timeout": 45000
+        }
+      },
+      "id": "node-agente-lector",
+      "name": "Agente IA: Lector de Facturas de Insumos",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1400, 300]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "cond-factura-ok",
+              "leftValue": "={{ $json.data?.accion_pendiente?.tipo }}",
+              "rightValue": "factura_registrada",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "node-if-factura",
+      "name": "¿Factura Guardada en facturas_gastos?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [1640, 300]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={\n  \"ok\": true,\n  \"flujo\": \"lector_facturas_insumos\",\n  \"factura_registrada\": {{ JSON.stringify($json.data.accion_pendiente.datos) }},\n  \"resumen_ia\": {{ JSON.stringify($json.data.respuesta) }}\n}",
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "id": "node-resp-ok-1",
+      "name": "Responder Confirmación 200 OK",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [1900, 200]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={\n  \"ok\": false,\n  \"requiere_revision_humana\": true,\n  \"detalle_ia\": {{ JSON.stringify($json.data?.respuesta || 'La factura requiere revisión manual.') }}\n}",
+        "options": {
+          "responseCode": 422
+        }
+      },
+      "id": "node-resp-rev-1",
+      "name": "Responder Revisión Manual 422",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [1900, 420]
+    }
+  ],
+  "connections": {
+    "Recibir Factura XML o Correo": {
+      "main": [
+        [
+          {
+            "node": "Consultar Tipo de Cambio Hacienda CR",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Consultar Tipo de Cambio Hacienda CR": {
+      "main": [
+        [
+          {
+            "node": "Preparar Prompt Fiscal y Tipo de Cambio",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Preparar Prompt Fiscal y Tipo de Cambio": {
+      "main": [
+        [
+          {
+            "node": "Autenticar Sesión Administradora",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Autenticar Sesión Administradora": {
+      "main": [
+        [
+          {
+            "node": "Extraer Cookie HttpOnly Segura",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extraer Cookie HttpOnly Segura": {
+      "main": [
+        [
+          {
+            "node": "Agente IA: Lector de Facturas de Insumos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Agente IA: Lector de Facturas de Insumos": {
+      "main": [
+        [
+          {
+            "node": "¿Factura Guardada en facturas_gastos?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Factura Guardada en facturas_gastos?": {
+      "main": [
+        [
+          {
+            "node": "Responder Confirmación 200 OK",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Responder Revisión Manual 422",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "staticData": null,
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "pinData": {},
+  "versionId": "11111111-2222-4333-8444-555555555501",
+  "tags": []
+}

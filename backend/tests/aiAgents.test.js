@@ -70,13 +70,23 @@ await jest.unstable_mockModule('../models/index.js', () => ({
     ])
   },
   Publicacion: {
+    findByPk: jest.fn().mockResolvedValue({
+      id_publicacion: 131,
+      titulo: 'Piñata Artesanal Lilo y Stitch en Relieve',
+      categoria: 'Piñata',
+      imagen: '/assets/creaciones/pinata-cola-sirena-50cm.jpg',
+      imagen_portada_ia: null,
+      update: jest.fn().mockResolvedValue(true)
+    }),
     findAll: jest.fn().mockResolvedValue([
       {
         id_publicacion: 131,
         titulo: 'Piñata Artesanal Lilo y Stitch en Relieve',
         categoria: 'Piñata',
         descripcion: 'Piñata de Lilo y Stitch en papel crepé azul con flor hawaiana.',
-        precio_referencia_crc: 17500
+        precio_referencia_crc: 17500,
+        imagen: '/assets/creaciones/pinata-cola-sirena-50cm.jpg',
+        imagen_portada_ia: null
       }
     ])
   },
@@ -122,7 +132,7 @@ describe('Suite Oficial 4.3: Catálogo de 8 Agentes IA, RBAC y Minimización de 
     const clienteIds = obtenerCatalogoAgentesPorRol('Cliente').map((a) => a.id);
 
     expect(adminIds).toEqual([
-      'lector_facturas',
+      'estudio_imagenes',
       'molly_rag',
       'generador_contenido',
       'agente_contable',
@@ -132,7 +142,7 @@ describe('Suite Oficial 4.3: Catálogo de 8 Agentes IA, RBAC y Minimización de 
       'cumplimiento_gobernanza'
     ]);
     expect(colabIds).toEqual([
-      'lector_facturas',
+      'estudio_imagenes',
       'molly_rag',
       'generador_contenido',
       'cotizador_medida',
@@ -153,11 +163,19 @@ describe('Suite Oficial 4.3: Catálogo de 8 Agentes IA, RBAC y Minimización de 
 
     await expect(
       ejecutarAgenteDeepSeek({
-        agentId: 'lector_facturas',
-        mensaje: 'Registra esta factura',
+        agentId: 'cotizador_medida',
+        mensaje: 'Cotiza una piñata',
         usuarioContexto: { id_usuario: 4, rol: 'Auditor' }
       })
     ).rejects.toMatchObject({ statusCode: 403 });
+
+    await expect(
+      ejecutarAgenteDeepSeek({
+        agentId: 'lector_facturas',
+        mensaje: 'Registra esta factura',
+        usuarioContexto: { id_usuario: 1, rol: 'Administrador' }
+      })
+    ).rejects.toMatchObject({ statusCode: 404 });
 
     expect(mockBitacoraCreate).toHaveBeenCalledWith(
       expect.objectContaining({ estado_ejecucion: 'bloqueo_seguridad' })
@@ -187,19 +205,6 @@ describe('Suite Oficial 4.3: Catálogo de 8 Agentes IA, RBAC y Minimización de 
     expect(mockBitacoraCreate).toHaveBeenCalledWith(
       expect.objectContaining({ estado_ejecucion: 'bloqueo_seguridad' })
     );
-  });
-
-  test('Agente 1 (Lector de Facturas): parsea XML de Hacienda y guarda automáticamente en facturas_gastos', async () => {
-    const xml = `<FacturaElectronica><NumeroConsecutivo>00100001010000000123</NumeroConsecutivo><FechaEmision>2026-12-07T10:00:00-06:00</FechaEmision><Emisor><NombreComercial>Librería Universal</NombreComercial><Numero>3101123456</Numero></Emisor><Detalle>Papel crepé y foam</Detalle><ResumenFactura><CodigoMoneda>CRC</CodigoMoneda><TotalVentaNeta>15000</TotalVentaNeta><TotalImpuesto>1950</TotalImpuesto><TotalComprobante>16950</TotalComprobante></ResumenFactura></FacturaElectronica>`;
-    const parsed = extraerCamposXmlFactura(xml);
-    expect(parsed.emisor).toBe('Librería Universal');
-    expect(parsed.total).toBe(16950);
-
-    const reg = await ejecutarHerramientaAgente('lector_facturas', 'registrar_factura_gasto', parsed);
-    expect(reg.ok).toBe(true);
-    expect(reg.guardado_en_tabla).toBe('facturas_gastos');
-    expect(reg.factura.total).toBe(16950);
-    expect(mockFacturaCreate).toHaveBeenCalledTimes(1);
   });
 
   test('Agente 2 (Molly con RAG): inyecta catálogo real y responde en 1 paso con minimización de PII', async () => {

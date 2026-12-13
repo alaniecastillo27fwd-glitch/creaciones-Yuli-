@@ -1,0 +1,259 @@
+{
+  "id": "cyWorkflow03CotizacionCampana",
+  "name": "Creaciones Yuli - 3. Cotización a Medida (2 Personas) + Campaña de Temporada IA",
+  "active": false,
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "creaciones-yuli/nuevo-pedido",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "node-webhook-pedido",
+      "name": "Recibir Solicitud de Pedido",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [200, 320],
+      "webhookId": "cy-nuevo-pedido-wh"
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "=https://api.hacienda.go.cr/fe/ae?identificacion={{ ($json.body?.cedula || $json.cedula || '2100042005').toString().replace(/\\D/g, '') }}",
+        "options": {
+          "timeout": 10000
+        }
+      },
+      "id": "node-hacienda-cedula",
+      "name": "Validar Cédula en Hacienda CR",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [440, 320]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ ($env.CY_BACKEND_URL || 'http://localhost:4000') + '/api/auth/login' }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"email\": \"{{ $env.CY_ADMIN_EMAIL || 'yuli.rv@hotmail.com' }}\",\n  \"password\": \"{{ $env.CY_ADMIN_PASSWORD || '123456CrYuli' }}\"\n}",
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true
+            }
+          }
+        }
+      },
+      "id": "node-login-admin-3",
+      "name": "Autenticar Sesión del Taller",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [680, 320]
+    },
+    {
+      "parameters": {
+        "jsCode": "const reqData = $('Recibir Solicitud de Pedido').first().json;\nconst hacienda = $('Validar Cédula en Hacienda CR').first().json;\nconst loginResp = $input.first().json;\nconst body = reqData.body || reqData;\n\nconst rawSetCookie = loginResp.headers?.['set-cookie'];\nconst cookieArr = Array.isArray(rawSetCookie) ? rawSetCookie : [rawSetCookie || ''];\nconst cookieHeader = cookieArr.map((c) => String(c).split(';')[0]).filter(Boolean).join('; ');\n\nconst tipoPieza = body.tipo_pieza || 'Piñata 3D personalizada';\nconst tamanoCm = Number(body.tamano_cm || 65);\nconst fechaLimite = body.fecha_limite || '2026-12-20';\nconst ocasion = body.ocasion || 'Cumpleaños infantil';\nconst detalle = body.detalle || 'Diseño artesanal personalizado con acabados en papel crepé y foam escarchado.';\n\nreturn [{\n  json: {\n    cliente_verificado_hacienda: hacienda.nombre || 'Cliente Creaciones Yuli',\n    tipo_pieza: tipoPieza,\n    tamano_cm: tamanoCm,\n    fecha_limite: fechaLimite,\n    ocasion,\n    cookie_header: cookieHeader,\n    backend_url: $env.CY_BACKEND_URL || 'http://localhost:4000',\n    prompt_cotizador: `Consulta los costos reales de nuestros insumos y calcula una cotización a medida (considerando capacidad de 2 personas) para: ${tipoPieza} de ${tamanoCm} cm, fecha límite ${fechaLimite}. Detalle: ${detalle}. Prepara la propuesta lista para aprobar con adelanto del 50%.`,\n    prompt_contenido: `Crea copy para redes, guion corto de video, hashtags y propuesta visual en tono alegre para promocionar: ${tipoPieza} ideal para ${ocasion} en Creaciones Yuli.`\n  }\n}];"
+      },
+      "id": "node-prep-prompts-3",
+      "name": "Preparar Solicitudes de Cotización y Campaña",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [920, 320]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $json.backend_url }}/api/ia/agentes/cotizador_medida/consultar",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Cookie",
+              "value": "={{ $json.cookie_header }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"mensaje\": {{ JSON.stringify($json.prompt_cotizador) }}\n}",
+        "options": {
+          "timeout": 45000
+        }
+      },
+      "id": "node-agente-cotizador",
+      "name": "Agente IA: Cotizador Inteligente (2 Personas)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1180, 180]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $json.backend_url }}/api/ia/agentes/generador_contenido/consultar",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Cookie",
+              "value": "={{ $json.cookie_header }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"mensaje\": {{ JSON.stringify($json.prompt_contenido) }}\n}",
+        "options": {
+          "timeout": 45000
+        }
+      },
+      "id": "node-agente-multimedia",
+      "name": "Agente IA: Generador de Contenido Multimedia",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1180, 460]
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "combineBy": "combineByPosition",
+        "options": {}
+      },
+      "id": "node-merge-3",
+      "name": "Consolidar Cotización y Campaña",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3,
+      "position": [1440, 320]
+    },
+    {
+      "parameters": {
+        "jsCode": "const base = $('Preparar Solicitudes de Cotización y Campaña').first().json;\nconst cotResp = $('Agente IA: Cotizador Inteligente (2 Personas)').first().json;\nconst mktResp = $('Agente IA: Generador de Contenido Multimedia').first().json;\n\nreturn [{\n  json: {\n    ok: true,\n    flujo: 'cotizacion_y_publicidad_automatica',\n    cliente_hacienda: base.cliente_verificado_hacienda,\n    pieza: base.tipo_pieza,\n    fecha_limite: base.fecha_limite,\n    cotizacion_sugerida: cotResp.data?.accion_pendiente?.datos || null,\n    resumen_cotizacion: cotResp.data?.respuesta || '',\n    campana_multimedia: mktResp.data?.accion_pendiente?.datos || null,\n    resumen_campana: mktResp.data?.respuesta || ''\n  }\n}];"
+      },
+      "id": "node-paquete-final",
+      "name": "Armar Paquete de Aprobación para Yulieth",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1680, 320]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($json) }}",
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "id": "node-resp-3",
+      "name": "Responder Paquete Completo",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [1920, 320]
+    }
+  ],
+  "connections": {
+    "Recibir Solicitud de Pedido": {
+      "main": [
+        [
+          {
+            "node": "Validar Cédula en Hacienda CR",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validar Cédula en Hacienda CR": {
+      "main": [
+        [
+          {
+            "node": "Autenticar Sesión del Taller",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Autenticar Sesión del Taller": {
+      "main": [
+        [
+          {
+            "node": "Preparar Solicitudes de Cotización y Campaña",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Preparar Solicitudes de Cotización y Campaña": {
+      "main": [
+        [
+          {
+            "node": "Agente IA: Cotizador Inteligente (2 Personas)",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Agente IA: Generador de Contenido Multimedia",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Agente IA: Cotizador Inteligente (2 Personas)": {
+      "main": [
+        [
+          {
+            "node": "Consolidar Cotización y Campaña",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Agente IA: Generador de Contenido Multimedia": {
+      "main": [
+        [
+          {
+            "node": "Consolidar Cotización y Campaña",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Consolidar Cotización y Campaña": {
+      "main": [
+        [
+          {
+            "node": "Armar Paquete de Aprobación para Yulieth",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Armar Paquete de Aprobación para Yulieth": {
+      "main": [
+        [
+          {
+            "node": "Responder Paquete Completo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "staticData": null,
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "pinData": {},
+  "versionId": "11111111-2222-4333-8444-555555555503",
+  "tags": []
+}

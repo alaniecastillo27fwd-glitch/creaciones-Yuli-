@@ -7,6 +7,7 @@ import {
   getProfile,
   updateProfile,
   requestAccountDeletion,
+  getMyDeletionRequests,
   getAuditSummary
 } from '../controllers/authController.js';
 import {
@@ -41,6 +42,13 @@ router.put(
   checkRole(['Administrador', 'Colaborador', 'Cliente', 'Auditor']),
   validateProfileUpdate,
   updateProfile
+);
+
+router.get(
+  '/delete-request/mine',
+  authJWT,
+  checkRole(['Administrador', 'Colaborador', 'Cliente', 'Auditor']),
+  getMyDeletionRequests
 );
 
 router.post(

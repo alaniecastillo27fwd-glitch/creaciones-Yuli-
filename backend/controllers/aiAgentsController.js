@@ -3,6 +3,7 @@ import {
   obtenerEstadoProveedorIA,
   ejecutarAgenteDeepSeek
 } from '../services/deepseekService.js';
+import { ejecutarHerramientaAgente } from '../services/agentToolsService.js';
 import { MensajeChatMolly } from '../models/index.js';
 
 let tablaMollyVerificada = false;
@@ -131,6 +132,60 @@ export const limpiarHistorialMolly = async (req, res, next) => {
     return res.status(200).json({
       ok: true,
       mensaje: 'Conversación con Molly reiniciada.'
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+// POST /api/ia/estudio-imagenes/generar -> Generación directa en 1 clic desde foto real de una publicación
+export const generarPortadaEstudioDirecto = async (req, res, next) => {
+  try {
+    const { id_publicacion, paleta = 'auto' } = req.body || {};
+    const resultado = await ejecutarHerramientaAgente('estudio_imagenes', 'generar_portada_estudio_ia', {
+      id_publicacion: Number(id_publicacion),
+      paleta
+    });
+
+    if (!resultado?.ok) {
+      return res.status(400).json({
+        ok: false,
+        mensaje: resultado?.error || 'No se pudo generar la portada de estudio para esta publicación.'
+      });
+    }
+
+    return res.status(200).json({
+      ok: true,
+      mensaje: 'Portada generada con fondo oficial de Creaciones Yuli y asignada como principal.',
+      data: resultado
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+// POST /api/ia/estudio-imagenes/previsualizar -> Genera portada IA directamente desde una foto subida antes de publicar
+export const previsualizarPortadaEstudio = async (req, res, next) => {
+  try {
+    const { imagen, paleta = 'auto', id_publicacion = null } = req.body || {};
+    if (!imagen || typeof imagen !== 'string' || imagen.trim().length < 5) {
+      return res.status(400).json({
+        ok: false,
+        mensaje: 'Sube o pega primero la fotografía real del producto para generar su portada.'
+      });
+    }
+
+    const { generarPortadaEstudioMarca } = await import('../services/studioImageService.js');
+    const resultado = await generarPortadaEstudioMarca({
+      idPublicacion: id_publicacion || 'nueva',
+      imagenOriginal: imagen.trim(),
+      paletaSolicitada: paleta
+    });
+
+    return res.status(200).json({
+      ok: true,
+      mensaje: 'Portada de estudio generada con fondo oficial de Creaciones Yuli.',
+      data: resultado
     });
   } catch (error) {
     next(error);

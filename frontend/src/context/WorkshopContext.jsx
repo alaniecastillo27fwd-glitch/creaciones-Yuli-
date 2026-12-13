@@ -26,7 +26,9 @@ const mapPublicacionFromApi = (pub) => ({
     ? new Date(pub.created_at).toLocaleDateString('es-CR')
     : 'Reciente',
   descripcion: pub.descripcion,
+  especificaciones: pub.especificaciones || {},
   imagen: pub.imagen || '/assets/creaciones/pinata-cola-sirena-50cm.jpg',
+  imagen_portada_ia: pub.imagen_portada_ia || null,
   comentarios: Array.isArray(pub.comentarios)
     ? pub.comentarios.map((c) => ({
         id: c.id_comentario,
@@ -123,14 +125,22 @@ export const WorkshopProvider = ({ children }) => {
 
   // 1. CRUD DE PUBLICACIONES EN POSTGRESQL
   const crearPublicacion = async (datos) => {
-    const res = await api.post('/publicaciones', {
-      titulo: datos.titulo,
-      categoria: datos.categoria,
-      cliente_referencia: datos.cliente_referencia,
-      precio_referencia_crc: Number(datos.precio_referencia_crc) || 0,
-      descripcion: datos.descripcion,
-      imagen: datos.imagen || null
-    });
+    const res = await api.post(
+      '/publicaciones',
+      {
+        titulo: datos.titulo,
+        categoria: datos.categoria,
+        cliente_referencia: datos.cliente_referencia,
+        precio_referencia_crc: Number(datos.precio_referencia_crc) || 0,
+        descripcion: datos.descripcion,
+        especificaciones: datos.especificaciones || {},
+        imagen: datos.imagen || null,
+        imagen_portada_ia: datos.imagen_portada_ia || null,
+        generar_portada_auto: datos.generar_portada_auto !== false,
+        paleta_portada: datos.paleta_portada || 'auto'
+      },
+      { timeout: 90000 }
+    );
     await cargarPublicaciones();
     return res.data?.data;
   };

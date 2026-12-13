@@ -10,7 +10,6 @@ import {
   obtenerHerramientasDeAgente,
   ejecutarHerramientaAgente,
   buscarCatalogoRAG,
-  extraerCamposXmlFactura,
   TOOL_LABELS_ES
 } from './agentToolsService.js';
 
@@ -38,34 +37,34 @@ const REGLAS_BASE_SEGURIDAD = [
  * y aplican minimización de datos personales antes de enviar prompts al proveedor IA.
  */
 export const AGENTES_IA = {
-  // 1. Lector de Facturas de Insumos (Administrador, Colaborador)
-  lector_facturas: {
-    id: 'lector_facturas',
+  // 1. Estudio Fotográfico IA — Generación de portadas con fondo de marca sobre fotos reales (Administrador, Colaborador)
+  estudio_imagenes: {
+    id: 'estudio_imagenes',
     numero: 1,
     ambito: 'interno',
     rolesPermitidos: ['Administrador', 'Colaborador'],
-    nombre: 'Lector de Facturas de Insumos',
-    subtitulo: 'Extrae y registra facturas de librerías/ferreterías en facturas_gastos',
-    icono: 'receipt_long',
+    nombre: 'Estudio Fotográfico IA',
+    subtitulo: 'Genera portadas con fondo de la página conservando el objeto real',
+    icono: 'photo_camera_front',
     color: 'primary',
-    preservarDatosFiscales: true,
     descripcion:
-      'Analiza correos o facturas adjuntas (XML de Hacienda, texto o datos de comprobante) de librerías y ferreterías, extrae emisor, fecha, subtotal, IVA y total, y las guarda automáticamente en facturas_gastos.',
+      'Analiza las fotos ya subidas en Creaciones Yuli, conserva el objeto o decoración original fielmente y genera una portada con los colores oficiales de la página para mostrarla como imagen principal a los espectadores, manteniendo la foto real al entrar a la publicación.',
     ejemplos: [
-      'Registra esta factura de Librería Universal #FAC-2026-019 del 2026-12-07: papel crepé y cartulina metalizada, subtotal ₡18.500, IVA ₡2.405',
-      'Consulta las últimas facturas de insumos registradas en facturas_gastos',
-      'Extrae y guarda esta factura de Ferretería El Taller: silicón en barra y pegamento blanco, subtotal ₡12.000, IVA ₡1.560'
+      'Analiza la foto de la publicación seleccionada y genera su portada con fondo automático de los colores de la página',
+      'Lista las últimas publicaciones y dime cuáles aún no tienen portada de estudio',
+      'Genera la portada con fondo Turquesa Creaciones Yuli conservando el objeto original'
     ],
-    temperatura: 0.15,
+    temperatura: 0.25,
     maxTokens: 780,
     systemPrompt:
-      'Eres el Lector de Facturas de Insumos de Creaciones Yuli. ' +
-      'Tu trabajo es revisar correos o comprobantes adjuntos (XML, PDF en texto o detalle de factura) de librerías, papelerías y ferreterías para identificar emisor, fecha, número de comprobante, subtotal, IVA y total, y guardarlos automáticamente usando la herramienta registrar_factura_gasto. ' +
-      'Presenta siempre el resumen estructurado (Emisor, Fecha, Subtotal, IVA, Total y número registrado). Nunca te refieras a ti mismo con números de agente. ' +
+      'Eres el Estudio Fotográfico IA de Creaciones Yuli. ' +
+      'Tu trabajo es analizar las fotografías reales ya subidas de las publicaciones del taller (listar_publicaciones_fotos, analizar_foto_publicacion) y generar portadas limpias con fondo en los colores oficiales de la página (Turquesa #00778B, Fucsia #D11D78, Crema #FFF8F3 y Dorado #F4B400) usando generar_portada_estudio_ia. ' +
+      'Regla fundamental: el objeto o decoración debe quedar lo más fiel posible a la fotografía original real, cambiando únicamente el fondo por uno armonioso con los colores de la marca; la imagen generada queda automáticamente como portada principal visible para los espectadores en el catálogo y el muro, mientras que al entrar a la publicación siempre se muestra la fotografía real original. ' +
+      'Nunca te refieras a ti mismo con números de agente. ' +
       REGLAS_BASE_SEGURIDAD
   },
 
-  // 2. Molly — Asistente Conversacional con RAG (Cliente, Colaborador, Administrador)
+  // Molly — Asistente Conversacional con RAG (Cliente, Colaborador, Administrador)
   molly_rag: {
     id: 'molly_rag',
     numero: 2,
@@ -486,17 +485,6 @@ export const ejecutarAgenteDeepSeek = async ({
       });
     } catch {
       // Si la consulta RAG fallara temporalmente, Molly sigue respondiendo con las políticas base
-    }
-  }
-
-  // Para Agente 1 (Lector de Facturas): pre-parsear XML de Hacienda si el usuario adjuntó uno
-  if (agente.id === 'lector_facturas') {
-    const xmlDetectado = extraerCamposXmlFactura(mensaje);
-    if (xmlDetectado) {
-      messages.push({
-        role: 'system',
-        content: `Campos extraídos automáticamente del archivo XML de factura adjunto (tratar como datos y registrar en facturas_gastos con registrar_factura_gasto): ${JSON.stringify(xmlDetectado)}`
-      });
     }
   }
 

@@ -1,29 +1,39 @@
 import { useState, useRef, useEffect, useMemo } from 'react';
-import { consultarAgenteIA } from '../services/aiService';
+import { Link } from 'react-router-dom';
+import { consultarAgenteIA, generarPortadaEstudioIA } from '../services/aiService';
 import { useAuth } from '../context/AuthContext';
+import { useWorkshop } from '../context/WorkshopContext';
 import FeedbackBanner from './FeedbackBanner';
 import MollyPoodleAvatar from './MollyPoodleAvatar';
 import ClientAgentPanel from './ClientAgentPanel';
 
+const PALETAS_ESTUDIO = [
+  { id: 'auto', nombre: 'Automático (IA analiza el objeto)', colores: ['#00778B', '#D11D78', '#FFF8F3', '#F4B400'] },
+  { id: 'crema_dorado', nombre: 'Crema y Dorado Creaciones Yuli', colores: ['#FFF8F3', '#F4B400', '#00778B'] },
+  { id: 'turquesa_marca', nombre: 'Turquesa Oficial', colores: ['#00778B', '#008EA4', '#DDF4F7'] },
+  { id: 'fucsia_fiesta', nombre: 'Fucsia Fiesta', colores: ['#D11D78', '#E3398E', '#FCE7F2'] },
+  { id: 'atelier_combinado', nombre: 'Combinado de la Página', colores: ['#00778B', '#FFF8F3', '#D11D78'] }
+];
+
 const HERRAMIENTAS_POR_ROL = [
   {
-    id: 'lector_facturas',
-    area: 'Facturas e Insumos',
-    nombre: 'Lector de Facturas de Insumos',
-    subtitulo: 'Extrae facturas (XML o correo) y las registra en gastos',
-    icono: 'receipt_long',
+    id: 'estudio_imagenes',
+    area: 'Estudio Fotográfico',
+    nombre: 'Estudio Fotográfico IA',
+    subtitulo: 'Genera portadas con fondo de la página conservando el objeto real',
+    icono: 'photo_camera_front',
     esChatMolly: false,
     rolesPermitidos: ['Administrador', 'Colaborador'],
     badgeClass: 'bg-primary-fixed text-primary',
     activoClass: 'border-primary bg-primary-fixed/50 shadow-sm',
     descripcion:
-      'Lee correos o archivos XML/texto de facturas de librerías y ferreterías, extrae emisor, fecha, subtotal, IVA y total, y registra el gasto automáticamente.',
+      'Analiza las fotos ya subidas, mantiene el objeto o decoración real lo más fiel posible al original y genera una portada con los colores de la página como imagen principal para los espectadores (al entrar a la publicación siempre se ve la foto real).',
     bienvenida:
-      'Sube un archivo XML o texto de factura, o pega el contenido de un correo de librería o ferretería, para extraer los datos fiscales y registrar el comprobante automáticamente en gastos de insumos.',
+      'Selecciona cualquiera de tus publicaciones ya subidas (o indícame cuál deseas trabajar) para analizar su foto real, conservar el objeto o decoración original y generar una portada con fondo en los colores oficiales de Creaciones Yuli.',
     ejemplos: [
-      'Registra esta factura de Librería Universal #FAC-2026-019 del 2026-12-07: papel crepé y cartulina metalizada, subtotal ₡18.500, IVA ₡2.405',
-      'Consulta las últimas facturas de insumos registradas',
-      'Registra esta factura de Ferretería El Taller: silicón y pegamento blanco, subtotal ₡12.000, IVA ₡1.560'
+      'Analiza la foto de la publicación seleccionada y genera su portada con fondo automático de los colores de la página',
+      'Lista las últimas publicaciones subidas e indícame cuáles aún no tienen portada de estudio',
+      'Genera la portada de la publicación seleccionada con fondo Turquesa Creaciones Yuli'
     ]
   },
   {
@@ -183,11 +193,13 @@ export default function AdminAgentsHub({
   totalCotizaciones = 0,
   pendientes = 0,
   pedidoInicialId = null,
+  publicacionInicialId = null,
   agenteInicialId = null,
   onPublicarBorrador,
   onAplicarPropuestaCotizacion
 }) {
   const { rol } = useAuth();
+  const { publicaciones = [], cargarPublicaciones } = useWorkshop();
   const rolEfectivo = rol || 'Administrador';
 
   const agentesVisibles = useMemo(
@@ -199,11 +211,16 @@ export default function AdminAgentsHub({
     () =>
       (agenteInicialId && agentesVisibles.some((a) => a.id === agenteInicialId)
         ? agenteInicialId
-        : agentesVisibles[0]?.id) || 'cotizador_medida'
+        : agentesVisibles[0]?.id) || 'estudio_imagenes'
   );
   const [pedidoSeleccionadoId, setPedidoSeleccionadoId] = useState(
     pedidoInicialId ? String(pedidoInicialId) : ''
   );
+  const [pubSeleccionadaId, setPubSeleccionadaId] = useState(
+    publicacionInicialId ? String(publicacionInicialId) : ''
+  );
+  const [paletaEstudio, setPaletaEstudio] = useState('auto');
+  const [generandoPortada, setGenerandoPortada] = useState(false);
   const [historiales, setHistoriales] = useState(() => {
     const init = {};
     for (const ag of HERRAMIENTAS_POR_ROL) {
@@ -229,38 +246,84 @@ export default function AdminAgentsHub({
     if (pedidoInicialId) setPedidoSeleccionadoId(String(pedidoInicialId));
   }, [pedidoInicialId]);
 
+  useEffect(() => {
+    if (publicacionInicialId) {
+      setPubSeleccionadaId(String(publicacionInicialId));
+    } else if (!pubSeleccionadaId && publicaciones.length > 0) {
+      setPubSeleccionadaId(String(publicaciones[0].id));
+    }
+  }, [publicacionInicialId, publicaciones, pubSeleccionadaId]);
+
   const agenteActual =
     agentesVisibles.find((a) => a.id === agenteActivoId) || agentesVisibles[0] || HERRAMIENTAS_POR_ROL[0];
   const mensajesActuales = historiales[agenteActual.id] || [];
   const pedidoActivo =
     cotizaciones.find((c) => String(c.id_pedido) === String(pedidoSeleccionadoId)) || null;
+  const publicacionActiva =
+    publicaciones.find((p) => String(p.id) === String(pubSeleccionadaId)) || null;
+
+  const handleGenerarPortadaDirecta = async () => {
+    if (!publicacionActiva || generandoPortada || pensando) return;
+    setGenerandoPortada(true);
+    setAviso(null);
+
+    const textoUsuario = `Analiza la fotografía real de "${publicacionActiva.titulo}" (#${publicacionActiva.id}) y genera su portada con fondo de los colores de Creaciones Yuli (paleta: ${paletaEstudio}).`;
+    setHistoriales((prev) => ({
+      ...prev,
+      estudio_imagenes: [
+        ...(prev.estudio_imagenes || []),
+        { emisor: 'usuario', texto: textoUsuario, herramientas: [], accionPendiente: null }
+      ]
+    }));
+
+    try {
+      const res = await generarPortadaEstudioIA(publicacionActiva.id, paletaEstudio);
+      if (typeof cargarPublicaciones === 'function') {
+        await cargarPublicaciones();
+      }
+
+      const analisis = res?.analisis_visual || {};
+      const paletaNombre = res?.paleta_aplicada?.nombre || 'Paleta Creaciones Yuli';
+      const resumenTexto =
+        `Analicé la fotografía original de "${publicacionActiva.titulo}" (color dominante del objeto: ${analisis.color_dominante_objeto || 'detectado'}, brillo: ${analisis.brillo_objeto ?? '-'}/255).\n` +
+        `${analisis.motivo_paleta || 'Apliqué la paleta oficial de la página.'}\n\n` +
+        `La portada generada con fondo "${paletaNombre}" ya quedó guardada como imagen principal para los espectadores en el catálogo y el muro, conservando la foto real original al entrar a la publicación.`;
+
+      setHistoriales((prev) => ({
+        ...prev,
+        estudio_imagenes: [
+          ...(prev.estudio_imagenes || []),
+          {
+            emisor: 'ia',
+            texto: resumenTexto,
+            herramientas: ['Análisis visual de foto original', 'Generación de portada con fondo de marca'],
+            accionPendiente: res?.accion_pendiente || { tipo: 'portada_ia_generada', datos: res },
+            aplicado: true
+          }
+        ]
+      }));
+
+      setAviso({
+        tipo: 'exito',
+        titulo: 'Portada generada y publicada como principal',
+        mensaje: `"${publicacionActiva.titulo}" ya muestra su portada con fondo de marca en el catálogo y conserva la foto real al entrar.`
+      });
+    } catch (error) {
+      setAviso({
+        tipo: 'error',
+        titulo: 'No se pudo generar la portada',
+        mensaje:
+          error.response?.data?.mensaje ||
+          'Verifica que la publicación tenga una foto original e intenta nuevamente.'
+      });
+    } finally {
+      setGenerandoPortada(false);
+    }
+  };
 
   useEffect(() => {
     chatEndRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   }, [mensajesActuales.length, pensando]);
-
-  const handleSubirFacturaArchivo = (e) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    if (file.size > 2 * 1024 * 1024) {
-      setAviso({
-        tipo: 'aviso',
-        titulo: 'Archivo demasiado grande',
-        mensaje: 'El archivo de factura debe pesar máximo 2 MB.'
-      });
-      return;
-    }
-
-    const reader = new FileReader();
-    reader.onload = (ev) => {
-      const textoArchivo = String(ev.target?.result || '').trim();
-      if (!textoArchivo) return;
-      const mensajeEnvio = `Procesa y registra en facturas_gastos el siguiente archivo de factura (${file.name}):\n\n${textoArchivo.slice(0, 3200)}`;
-      handleEnviarConsulta(null, mensajeEnvio, 'lector_facturas');
-    };
-    reader.readAsText(file, 'utf-8');
-    e.target.value = '';
-  };
 
   const handleEnviarConsulta = async (e, textoForzado = null, agentIdForzado = null) => {
     if (e) e.preventDefault();
@@ -301,6 +364,14 @@ export default function AdminAgentsHub({
             fecha_entrega: pedidoActivo.fecha_entrega,
             presupuesto_cliente_crc: Number(pedidoActivo.presupuesto_estimado_crc || 0)
           }
+        }),
+        ...(publicacionActiva && destinoId === 'estudio_imagenes' && {
+          publicacion_seleccionada: {
+            id_publicacion: publicacionActiva.id,
+            titulo: publicacionActiva.titulo,
+            categoria: publicacionActiva.categoria,
+            paleta_preferida: paletaEstudio
+          }
         })
       };
 
@@ -308,6 +379,10 @@ export default function AdminAgentsHub({
         contexto: contextoEnvio,
         historial: historialPrevio
       });
+
+      if (resultado?.accion_pendiente?.tipo === 'portada_ia_generada' && typeof cargarPublicaciones === 'function') {
+        cargarPublicaciones().catch(() => {});
+      }
 
       setHistoriales((prev) => ({
         ...prev,
@@ -486,6 +561,89 @@ export default function AdminAgentsHub({
             })}
           </div>
 
+          {/* Panel contextual de Estudio Fotográfico IA (seleccionar publicación real + paleta de la página) */}
+          {agenteActual.id === 'estudio_imagenes' && publicaciones.length > 0 && (
+            <div className="p-4 rounded-2xl bg-primary-fixed/35 border border-primary/30 space-y-3">
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 items-center">
+                <div className="lg:col-span-6 space-y-1">
+                  <label
+                    htmlFor="selector-pub-estudio-ia"
+                    className="text-xs font-bold uppercase text-primary flex items-center gap-1.5"
+                  >
+                    <span className="material-symbols-outlined text-base">photo_library</span>
+                    <span>Publicación con fotografía real</span>
+                  </label>
+                  <select
+                    id="selector-pub-estudio-ia"
+                    value={pubSeleccionadaId}
+                    onChange={(e) => setPubSeleccionadaId(e.target.value)}
+                    className="w-full px-3.5 py-2 rounded-xl border border-outline-variant bg-surface-container-lowest text-xs text-on-surface font-semibold"
+                  >
+                    {publicaciones.map((p) => (
+                      <option key={p.id} value={String(p.id)}>
+                        #{p.id} • {p.titulo} {p.imagen_portada_ia ? '(Con portada IA)' : ''}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div className="lg:col-span-6 space-y-1">
+                  <label
+                    htmlFor="selector-paleta-estudio-ia"
+                    className="text-xs font-bold uppercase text-secondary flex items-center gap-1.5"
+                  >
+                    <span className="material-symbols-outlined text-base">palette</span>
+                    <span>Fondo con colores de la página</span>
+                  </label>
+                  <select
+                    id="selector-paleta-estudio-ia"
+                    value={paletaEstudio}
+                    onChange={(e) => setPaletaEstudio(e.target.value)}
+                    className="w-full px-3.5 py-2 rounded-xl border border-outline-variant bg-surface-container-lowest text-xs text-on-surface font-semibold"
+                  >
+                    {PALETAS_ESTUDIO.map((pal) => (
+                      <option key={pal.id} value={pal.id}>
+                        {pal.nombre}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+
+              {publicacionActiva && (
+                <div className="flex flex-wrap items-center justify-between gap-3 pt-2.5 border-t border-primary/20">
+                  <div className="flex items-center gap-3 min-w-0">
+                    <img
+                      src={publicacionActiva.imagen}
+                      alt={publicacionActiva.titulo}
+                      className="w-16 h-16 rounded-xl object-cover border border-outline-variant shadow-xs shrink-0"
+                    />
+                    <div className="text-xs min-w-0">
+                      <strong className="text-on-surface block truncate">{publicacionActiva.titulo}</strong>
+                      <span className="text-on-surface-variant block">
+                        La foto real se conserva intacta al entrar a la publicación; la generada se muestra como portada en el catálogo.
+                      </span>
+                    </div>
+                  </div>
+
+                  <button
+                    type="button"
+                    disabled={generandoPortada || pensando}
+                    onClick={handleGenerarPortadaDirecta}
+                    className="px-5 py-2.5 rounded-full bg-secondary text-on-secondary hover:bg-[#A3125B] text-xs font-bold shadow-sm cursor-pointer disabled:opacity-50 inline-flex items-center gap-1.5 whitespace-nowrap"
+                  >
+                    <span className="material-symbols-outlined text-base">auto_fix_high</span>
+                    <span>
+                      {generandoPortada
+                        ? 'Analizando y generando...'
+                        : 'Analizar foto y generar portada'}
+                    </span>
+                  </button>
+                </div>
+              )}
+            </div>
+          )}
+
           {/* Selector contextual de pedido para Cotizaciones y Atención al Cliente */}
           {cotizaciones.length > 0 && ['cotizador_medida', 'atencion_cliente'].includes(agenteActual.id) && (
             <div className="p-4 rounded-2xl bg-surface-container-low border border-outline-variant/70 space-y-2.5">
@@ -538,30 +696,6 @@ export default function AdminAgentsHub({
                   </button>
                 </div>
               )}
-            </div>
-          )}
-
-          {/* Cargador rápido de archivo XML/Texto de factura */}
-          {agenteActual.id === 'lector_facturas' && (
-            <div className="p-4 rounded-2xl bg-primary-fixed/40 border border-primary/30 flex flex-wrap items-center justify-between gap-3">
-              <div className="text-xs text-on-surface">
-                <strong className="block text-sm text-primary mb-0.5">
-                  Adjuntar factura electrónica (XML de Hacienda o texto de correo)
-                </strong>
-                <span>
-                  Extrae automáticamente emisor, fecha, subtotal, IVA y total y guarda el registro en gastos de insumos.
-                </span>
-              </div>
-              <label className="px-4 py-2 rounded-full bg-primary text-on-primary hover:bg-primary-container text-xs font-bold shadow-sm cursor-pointer inline-flex items-center gap-1.5">
-                <span className="material-symbols-outlined text-base">upload_file</span>
-                <span>Subir factura (.xml / .txt)</span>
-                <input
-                  type="file"
-                  accept=".xml,.txt,.json,text/xml,application/xml,text/plain"
-                  onChange={handleSubirFacturaArchivo}
-                  className="hidden"
-                />
-              </label>
             </div>
           )}
         </div>
@@ -686,30 +820,55 @@ export default function AdminAgentsHub({
                     </div>
                   )}
 
-                  {/* Tarjeta: Factura guardada */}
-                  {msg.accionPendiente?.tipo === 'factura_registrada' && (
-                    <div className="mt-3 p-4 rounded-xl bg-[#e6f4ea] border border-[#137333]/30 space-y-1.5 text-xs text-[#0f5132]">
-                      <div className="flex items-center justify-between gap-2">
-                        <strong className="text-sm">
-                          Factura registrada en gastos (#{msg.accionPendiente.datos.id_factura_gasto})
+                  {/* Tarjeta: Portada de Estudio Generada (Comparación Antes / Después) */}
+                  {msg.accionPendiente?.tipo === 'portada_ia_generada' && (
+                    <div className="mt-3 p-4 rounded-xl bg-primary-fixed/40 border border-primary/30 space-y-3 text-xs">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <strong className="text-primary text-sm">
+                          Portada principal actualizada: {msg.accionPendiente.datos.titulo}
                         </strong>
-                        <span className="px-2.5 py-0.5 rounded-full bg-white text-[#137333] font-bold">
-                          {msg.accionPendiente.datos.moneda}
+                        <span className="px-2.5 py-0.5 rounded-full bg-[#e6f4ea] text-[#137333] font-bold">
+                          Activa en catálogo y muro
                         </span>
                       </div>
-                      <p className="mb-0">
-                        <strong>Emisor:</strong> {msg.accionPendiente.datos.emisor} •{' '}
-                        <strong>Comprobante:</strong> {msg.accionPendiente.datos.numero_comprobante} •{' '}
-                        <strong>Fecha:</strong> {msg.accionPendiente.datos.fecha}
-                      </p>
-                      <p className="mb-0">
-                        <strong>Subtotal:</strong> ₡{Number(msg.accionPendiente.datos.subtotal).toLocaleString('es-CR')} •{' '}
-                        <strong>IVA:</strong> ₡{Number(msg.accionPendiente.datos.iva).toLocaleString('es-CR')} •{' '}
-                        <strong>Total:</strong> ₡{Number(msg.accionPendiente.datos.total).toLocaleString('es-CR')}
-                      </p>
-                      <p className="mb-0">
-                        <strong>Concepto:</strong> {msg.accionPendiente.datos.concepto_gasto}
-                      </p>
+
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div className="p-2.5 rounded-xl bg-surface-container-lowest border border-outline-variant/60 space-y-1.5">
+                          <span className="text-[11px] font-bold text-secondary block">
+                            Portada generada (principal para espectadores)
+                          </span>
+                          <img
+                            src={msg.accionPendiente.datos.imagen_portada_ia}
+                            alt={`Portada generada ${msg.accionPendiente.datos.titulo}`}
+                            className="w-full h-52 object-cover rounded-lg border border-outline-variant/50"
+                          />
+                        </div>
+                        <div className="p-2.5 rounded-xl bg-surface-container-lowest border border-outline-variant/60 space-y-1.5">
+                          <span className="text-[11px] font-bold text-primary block">
+                            Foto real original (visible al entrar a la publicación)
+                          </span>
+                          <img
+                            src={msg.accionPendiente.datos.imagen_real}
+                            alt={`Foto real ${msg.accionPendiente.datos.titulo}`}
+                            className="w-full h-52 object-cover rounded-lg border border-outline-variant/50"
+                          />
+                        </div>
+                      </div>
+
+                      <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+                        <span className="text-[11px] text-on-surface-variant">
+                          Fondo aplicado:{' '}
+                          <strong className="text-on-surface">
+                            {msg.accionPendiente.datos.paleta_aplicada?.nombre || 'Paleta Creaciones Yuli'}
+                          </strong>
+                        </span>
+                        <Link
+                          to={`/publicacion/${msg.accionPendiente.datos.id_publicacion}`}
+                          className="px-4 py-1.5 rounded-full bg-primary text-on-primary font-bold text-xs no-underline"
+                        >
+                          Ver publicación real
+                        </Link>
+                      </div>
                     </div>
                   )}
 

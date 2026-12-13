@@ -100,6 +100,10 @@ app.use('/api/facebook', facebookRoutes);
 app.use('/api/ia', aiRoutes);
 app.use('/api/hacienda', haciendaRoutes);
 
+// Servir portadas generadas por Estudio Fotográfico IA en desarrollo y producción
+const portadasIaDir = path.resolve(__dirname, '../frontend/public/assets/creaciones/portadas-ia');
+app.use('/assets/creaciones/portadas-ia', express.static(portadasIaDir));
+
 // 5. Servir el frontend compilado (despliegue unificado en Render / producción)
 const frontendDistDir = path.resolve(__dirname, '../frontend/dist');
 const frontendIndexHtml = path.join(frontendDistDir, 'index.html');

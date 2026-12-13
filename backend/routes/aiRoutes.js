@@ -4,7 +4,9 @@ import {
   consultarAgenteIA,
   consultarMollyPublico,
   obtenerHistorialMolly,
-  limpiarHistorialMolly
+  limpiarHistorialMolly,
+  generarPortadaEstudioDirecto,
+  previsualizarPortadaEstudio
 } from '../controllers/aiAgentsController.js';
 import { authJWT, optionalAuthJWT } from '../middlewares/authJWT.js';
 import { checkRole } from '../middlewares/checkRole.js';
@@ -33,6 +35,23 @@ router.post(
   checkRole(['Administrador', 'Colaborador', 'Auditor', 'Cliente']),
   aiRateLimiter,
   consultarAgenteIA
+);
+
+// Generación directa de portada de estudio con fondo oficial sobre foto real de publicación
+router.post(
+  '/estudio-imagenes/generar',
+  authJWT,
+  checkRole(['Administrador', 'Colaborador']),
+  aiRateLimiter,
+  generarPortadaEstudioDirecto
+);
+
+router.post(
+  '/estudio-imagenes/previsualizar',
+  authJWT,
+  checkRole(['Administrador', 'Colaborador']),
+  aiRateLimiter,
+  previsualizarPortadaEstudio
 );
 
 // Ruta general (enruta al agente por defecto según el rol)
