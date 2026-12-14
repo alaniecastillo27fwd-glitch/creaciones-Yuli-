@@ -1,5 +1,13 @@
 import { jest, describe, test, expect, beforeEach } from '@jest/globals';
 import bcrypt from 'bcrypt';
+import sharp from 'sharp';
+import {
+  refinarYAuditarRecorteIA,
+  componerPortadaEstudioDesdeBuffers,
+  PALETAS_MARCA,
+  STUDIO_WIDTH,
+  STUDIO_HEIGHT
+} from '../services/studioImageService.js';
 
 const mockTransaction = {
   commit: jest.fn().mockResolvedValue(undefined),
@@ -29,7 +37,14 @@ await jest.unstable_mockModule('../models/index.js', () => ({
   UsuarioRol: {},
   ConsentimientoLegal: {
     update: mockConsentimientoUpdate,
-    findAll: jest.fn().mockResolvedValue([])
+    findAll: jest.fn().mockResolvedValue([
+      {
+        id_consentimiento: 1,
+        version_politica: 'v1.0-2026',
+        finalidad_tratamiento: 'Gestión de cuenta y privacidad',
+        aceptado: true
+      }
+    ])
   },
   SolicitudEliminacion: {
     create: mockSolicitudCreate,
@@ -39,16 +54,19 @@ await jest.unstable_mockModule('../models/index.js', () => ({
     findAll: jest.fn().mockResolvedValue([])
   },
   ComentarioPublicacion: {
-    update: mockComentarioUpdate
+    update: mockComentarioUpdate,
+    findAll: jest.fn().mockResolvedValue([])
   },
   MensajeChatMolly: {
     destroy: mockMollyDestroy
   },
   Pedido: {
-    count: mockPedidoCount
+    count: mockPedidoCount,
+    findAll: jest.fn().mockResolvedValue([])
   },
   Cotizacion: {
-    count: mockCotizacionCount
+    count: mockCotizacionCount,
+    findAll: jest.fn().mockResolvedValue([])
   },
   Publicacion: {
     findOne: mockPublicacionFindOne,
@@ -58,7 +76,9 @@ await jest.unstable_mockModule('../models/index.js', () => ({
   }
 }));
 
-const { requestAccountDeletion } = await import('../controllers/authController.js');
+const { requestAccountDeletion, exportMyPersonalData } = await import(
+  '../controllers/authController.js'
+);
 const { obtenerPublicacionPorId, crearPublicacion } = await import(
   '../controllers/publicacionController.js'
 );
@@ -367,5 +387,105 @@ describe('Suite Unitaria Backend: Gobernanza de Datos (Ley N.º 8968) y Publicac
       incluye: 'Base reforzada y etiquetas'
     });
     expect(res.body.data.especificaciones.campo_no_permitido).toBeUndefined();
+  });
+
+  test('exportMyPersonalData devuelve datos portables del titular (Art. 7 Ley 8968) sin exponer password_hash', async () => {
+    mockUsuarioFindByPk.mockResolvedValue({
+      id_usuario: 14,
+      nombre_completo: 'Sofía Méndez',
+      email: 'sofia@correo.cr',
+      telefono: '88112233',
+      activo: true,
+      created_at: '2026-12-01T10:00:00.000Z',
+      updated_at: '2026-12-09T10:00:00.000Z',
+      roles: [{ nombre: 'Cliente' }]
+    });
+    mockSolicitudFindAll.mockResolvedValue([]);
+
+    const req = { usuario: { id_usuario: 14, rol: 'Cliente' } };
+    const res = createMockRes();
+
+    await exportMyPersonalData(req, res, jest.fn());
+
+    expect(res.status).toHaveBeenCalledWith(200);
+    expect(res.body.ok).toBe(true);
+    expect(res.body.data.perfil.email).toBe('sofia@correo.cr');
+    expect(res.body.data.perfil.password_hash).toBeUndefined();
+    expect(res.body.data.consentimientos_informados).toHaveLength(1);
+    expect(res.body.data.politica_conservacion.respaldos_comerciales_tributarios).toMatch(
+      /Art\. 109/i
+    );
+  });
+
+  test('refinarYAuditarRecorteIA aprueba recortes limpios centrados y genera portada 1200x900 auditada', async () => {
+    const w = 120;
+    const h = 120;
+    const raw = Buffer.alloc(w * h * 4, 0);
+    // Objeto sólido limpio centrado (60x60)
+    for (let y = 30; y < 90; y++) {
+      for (let x = 30; x < 90; x++) {
+        const idx = (y * w + x) * 4;
+        raw[idx] = 220;
+        raw[idx + 1] = 40;
+        raw[idx + 2] = 130;
+        raw[idx + 3] = 255;
+      }
+    }
+    const cutoutClean = await sharp(raw, { raw: { width: w, height: h, channels: 4 } })
+      .png()
+      .toBuffer();
+    const originalRgb = await sharp({
+      create: { width: w, height: h, channels: 3, background: { r: 220, g: 40, b: 130 } }
+    })
+      .png()
+      .toBuffer();
+
+    const res = await refinarYAuditarRecorteIA(cutoutClean, originalRgb);
+    expect(res.auditoria.recorte_aprobado).toBe(true);
+    expect(res.auditoria.puntaje_calidad).toBeGreaterThanOrEqual(80);
+
+    const comp = await componerPortadaEstudioDesdeBuffers({
+      inputBuffer: originalRgb,
+      cutoutBuffer: cutoutClean,
+      paletaCfg: PALETAS_MARCA.turquesa_marca
+    });
+    expect(comp.metodo).toBe('segmentacion_neuronal_auditada');
+    expect(comp.dimensiones).toEqual({ width: STUDIO_WIDTH, height: STUDIO_HEIGHT });
+  });
+
+  test('refinarYAuditarRecorteIA rechaza recortes con centro borrado/niebla y rescata con encuadre_estudio_premium', async () => {
+    const w = 120;
+    const h = 120;
+    const rawBroken = Buffer.alloc(w * h * 4, 0);
+    // Simula un recorte roto: centro vacío y niebla semitransparente en esquinas
+    for (let y = 5; y < 25; y++) {
+      for (let x = 5; x < 25; x++) {
+        const idx = (y * w + x) * 4;
+        rawBroken[idx] = 200;
+        rawBroken[idx + 1] = 200;
+        rawBroken[idx + 2] = 200;
+        rawBroken[idx + 3] = 95;
+      }
+    }
+    const cutoutBroken = await sharp(rawBroken, { raw: { width: w, height: h, channels: 4 } })
+      .png()
+      .toBuffer();
+    const originalRgb = await sharp({
+      create: { width: w, height: h, channels: 3, background: { r: 245, g: 240, b: 235 } }
+    })
+      .png()
+      .toBuffer();
+
+    const res = await refinarYAuditarRecorteIA(cutoutBroken, originalRgb);
+    expect(res.auditoria.recorte_aprobado).toBe(false);
+    expect(res.auditoria.motivos_rechazo.length).toBeGreaterThan(0);
+
+    const comp = await componerPortadaEstudioDesdeBuffers({
+      inputBuffer: originalRgb,
+      cutoutBuffer: cutoutBroken,
+      paletaCfg: PALETAS_MARCA.crema_dorado
+    });
+    expect(comp.metodo).toBe('encuadre_estudio_premium');
+    expect(comp.dimensiones).toEqual({ width: STUDIO_WIDTH, height: STUDIO_HEIGHT });
   });
 });

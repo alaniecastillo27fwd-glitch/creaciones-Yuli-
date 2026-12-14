@@ -19,8 +19,8 @@ try {
   const inputUrl = pathToFileURL(inputPath).href;
   const blobSalida = await removeBackground(inputUrl, {
     publicPath: PUBLIC_PATH_URL,
-    model: 'small',
-    output: { format: 'image/png', quality: 0.95 }
+    model: 'medium',
+    output: { format: 'image/png', quality: 0.96 }
   });
   const outBuf = Buffer.from(await blobSalida.arrayBuffer());
   fs.writeFileSync(outputPath, outBuf);

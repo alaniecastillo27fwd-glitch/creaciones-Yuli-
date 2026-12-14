@@ -6,6 +6,7 @@ import {
   getSession,
   getProfile,
   updateProfile,
+  exportMyPersonalData,
   requestAccountDeletion,
   getMyDeletionRequests,
   getAuditSummary
@@ -42,6 +43,13 @@ router.put(
   checkRole(['Administrador', 'Colaborador', 'Cliente', 'Auditor']),
   validateProfileUpdate,
   updateProfile
+);
+
+router.get(
+  '/my-data',
+  authJWT,
+  checkRole(['Administrador', 'Colaborador', 'Cliente', 'Auditor']),
+  exportMyPersonalData
 );
 
 router.get(

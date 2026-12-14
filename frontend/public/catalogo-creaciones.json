@@ -1550,7 +1550,8 @@
       "precio_base_crc": 14500,
       "tiempo_elaboracion_dias": 5,
       "imagen_url": "/assets/creaciones/pinata-cola-sirena-50cm.jpg",
-      "personalizable": true
+      "personalizable": true,
+      "imagen_portada_ia": "/assets/creaciones/portadas-ia/portada-pub-1.jpg"
     },
     {
       "id_producto": 2,
@@ -1560,7 +1561,8 @@
       "precio_base_crc": 5500,
       "tiempo_elaboracion_dias": 2,
       "imagen_url": "/assets/creaciones/cake-toppers-foam.jpg",
-      "personalizable": true
+      "personalizable": true,
+      "imagen_portada_ia": "/assets/creaciones/portadas-ia/portada-pub-2.jpg"
     },
     {
       "id_producto": 3,
@@ -1570,7 +1572,8 @@
       "precio_base_crc": 4200,
       "tiempo_elaboracion_dias": 3,
       "imagen_url": "/assets/creaciones/centro-mesa-cola-sirena.jpg",
-      "personalizable": true
+      "personalizable": true,
+      "imagen_portada_ia": "/assets/creaciones/portadas-ia/portada-pub-3.jpg"
     },
     {
       "id_producto": 4,
@@ -1580,7 +1583,8 @@
       "precio_base_crc": 12500,
       "tiempo_elaboracion_dias": 4,
       "imagen_url": "/assets/creaciones/cajas-mario-bros.jpg",
-      "personalizable": true
+      "personalizable": true,
+      "imagen_portada_ia": "/assets/creaciones/portadas-ia/portada-pub-4.jpg"
     },
     {
       "id_producto": 5,
@@ -1590,7 +1594,8 @@
       "precio_base_crc": 8900,
       "tiempo_elaboracion_dias": 4,
       "imagen_url": "/assets/creaciones/microfonos-fieltro-terapia.jpg",
-      "personalizable": true
+      "personalizable": true,
+      "imagen_portada_ia": "/assets/creaciones/portadas-ia/portada-pub-5.jpg"
     },
     {
       "id_producto": 6,
@@ -1600,7 +1605,8 @@
       "precio_base_crc": 13500,
       "tiempo_elaboracion_dias": 3,
       "imagen_url": "/assets/creaciones/decoracion-navidena.jpg",
-      "personalizable": true
+      "personalizable": true,
+      "imagen_portada_ia": "/assets/creaciones/portadas-ia/portada-pub-6.jpg"
     },
     {
       "id_producto": 7,
@@ -1610,7 +1616,8 @@
       "precio_base_crc": 15500,
       "tiempo_elaboracion_dias": 5,
       "imagen_url": "/assets/creaciones/pinata-mariposa-2025.jpg",
-      "personalizable": true
+      "personalizable": true,
+      "imagen_portada_ia": "/assets/creaciones/portadas-ia/portada-pub-7.jpg"
     },
     {
       "id_producto": 8,
@@ -1620,7 +1627,8 @@
       "precio_base_crc": 13800,
       "tiempo_elaboracion_dias": 5,
       "imagen_url": "/assets/creaciones/pinata-numero-2-samuel.jpg",
-      "personalizable": true
+      "personalizable": true,
+      "imagen_portada_ia": "/assets/creaciones/portadas-ia/portada-pub-8.jpg"
     },
     {
       "id_producto": 9,
@@ -1630,7 +1638,8 @@
       "precio_base_crc": 8500,
       "tiempo_elaboracion_dias": 3,
       "imagen_url": "/assets/creaciones/pinata-tambor-25cm.jpg",
-      "personalizable": true
+      "personalizable": true,
+      "imagen_portada_ia": "/assets/creaciones/portadas-ia/portada-pub-9.jpg"
     },
     {
       "id_producto": 10,
@@ -1640,7 +1649,8 @@
       "precio_base_crc": 13500,
       "tiempo_elaboracion_dias": 4,
       "imagen_url": "/assets/creaciones/cajas-intensamente-verguenza.jpg",
-      "personalizable": true
+      "personalizable": true,
+      "imagen_portada_ia": "/assets/creaciones/portadas-ia/portada-pub-10.jpg"
     },
     {
       "id_producto": 11,
@@ -1650,7 +1660,8 @@
       "precio_base_crc": 1200,
       "tiempo_elaboracion_dias": 3,
       "imagen_url": "/assets/creaciones/bolsitas-confites-foam.jpg",
-      "personalizable": true
+      "personalizable": true,
+      "imagen_portada_ia": "/assets/creaciones/portadas-ia/portada-pub-11.jpg"
     },
     {
       "id_producto": 12,
@@ -1660,7 +1671,8 @@
       "precio_base_crc": 9500,
       "tiempo_elaboracion_dias": 3,
       "imagen_url": "/assets/creaciones/set-sesion-fotos-6-meses.jpg",
-      "personalizable": true
+      "personalizable": true,
+      "imagen_portada_ia": "/assets/creaciones/portadas-ia/portada-pub-12.jpg"
     }
   ]
 }

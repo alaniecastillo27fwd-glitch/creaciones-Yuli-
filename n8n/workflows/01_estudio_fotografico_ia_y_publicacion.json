@@ -1,0 +1,287 @@
+{
+  "id": "cyWorkflow01EstudioIA",
+  "name": "Creaciones Yuli - 1. Estudio Fotográfico IA + Publicación Automática y Hacienda CR",
+  "active": false,
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "creaciones-yuli/nueva-publicacion-ia",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "node-webhook-pub",
+      "name": "Recibir Foto Real y Datos de Artesanía",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [200, 300],
+      "webhookId": "cy-nueva-publicacion-ia-wh"
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "https://api.hacienda.go.cr/indicadores/tc/dolar",
+        "options": {
+          "timeout": 10000
+        }
+      },
+      "id": "node-hacienda-tc-1",
+      "name": "Consultar Tipo de Cambio Hacienda CR",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [440, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "const webhookData = $('Recibir Foto Real y Datos de Artesanía').first().json;\nconst tcData = $input.first().json;\nconst body = webhookData.body || webhookData;\nconst ventaUsd = Number(tcData?.venta?.valor || 500);\nconst precioCrc = Number(body.precio_referencia_crc || 15000);\n\nreturn [{\n  json: {\n    titulo: String(body.titulo || 'Creación Artesanal Personalizada').trim(),\n    categoria: String(body.categoria || 'Piñata').trim(),\n    descripcion: String(body.descripcion || 'Elaborada 100% a mano en Creaciones Yuli.').trim(),\n    precio_referencia_crc: precioCrc,\n    precio_estimado_usd: Number((precioCrc / ventaUsd).toFixed(2)),\n    tipo_cambio_venta_crc: ventaUsd,\n    imagen: String(body.imagen || '/assets/creaciones/pinata-cola-sirena-50cm.jpg'),\n    paleta: String(body.paleta || 'auto'),\n    especificaciones: body.especificaciones || {\n      tamano: '65 cm aproximado',\n      materiales: 'Cartón resistente, papel crepé italiano y foam escarchado',\n      tiempo_elaboracion: '5 días hábiles'\n    },\n    backend_url: $env.CY_BACKEND_URL || 'http://localhost:4000'\n  }\n}];"
+      },
+      "id": "node-prep-pub",
+      "name": "Preparar Ficha, Especificaciones y Precio USD",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [680, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $json.backend_url }}/api/auth/login",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"email\": \"{{ $env.CY_ADMIN_EMAIL || 'yuli.rv@hotmail.com' }}\",\n  \"password\": \"{{ $env.CY_ADMIN_PASSWORD || '123456CrYuli' }}\"\n}",
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true
+            }
+          }
+        }
+      },
+      "id": "node-login-admin-1",
+      "name": "Autenticar Sesión Administradora",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [920, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "const loginResp = $input.first().json;\nconst prep = $('Preparar Ficha, Especificaciones y Precio USD').first().json;\nconst rawSetCookie = loginResp.headers?.['set-cookie'];\nconst cookieArr = Array.isArray(rawSetCookie) ? rawSetCookie : [rawSetCookie || ''];\nconst cookieHeader = cookieArr.map((c) => String(c).split(';')[0]).filter(Boolean).join('; ');\n\nreturn [{\n  json: {\n    ...prep,\n    cookie_header: cookieHeader\n  }\n}];"
+      },
+      "id": "node-cookie-1",
+      "name": "Extraer Cookie HttpOnly Segura",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1140, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $json.backend_url }}/api/ia/estudio-imagenes/previsualizar",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Cookie",
+              "value": "={{ $json.cookie_header }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"imagen\": {{ JSON.stringify($json.imagen) }},\n  \"paleta\": {{ JSON.stringify($json.paleta) }}\n}",
+        "options": {
+          "timeout": 90000
+        }
+      },
+      "id": "node-agente-estudio",
+      "name": "Agente IA: Estudio Fotográfico (Modelo Medium + Auditoría QA)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1380, 300]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "cond-portada-ok",
+              "leftValue": "={{ $json.ok }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "node-if-portada",
+      "name": "¿Portada IA Generada y Auditada?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [1620, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Extraer Cookie HttpOnly Segura').first().json.backend_url }}/api/publicaciones",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Cookie",
+              "value": "={{ $('Extraer Cookie HttpOnly Segura').first().json.cookie_header }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"titulo\": {{ JSON.stringify($('Extraer Cookie HttpOnly Segura').first().json.titulo) }},\n  \"categoria\": {{ JSON.stringify($('Extraer Cookie HttpOnly Segura').first().json.categoria) }},\n  \"descripcion\": {{ JSON.stringify($('Extraer Cookie HttpOnly Segura').first().json.descripcion) }},\n  \"precio_referencia_crc\": {{ $('Extraer Cookie HttpOnly Segura').first().json.precio_referencia_crc }},\n  \"imagen\": {{ JSON.stringify($('Extraer Cookie HttpOnly Segura').first().json.imagen) }},\n  \"imagen_portada_ia\": {{ JSON.stringify($json.data.imagen_portada_ia) }},\n  \"especificaciones\": {{ JSON.stringify($('Extraer Cookie HttpOnly Segura').first().json.especificaciones) }},\n  \"generar_portada_auto\": false\n}",
+        "options": {
+          "timeout": 20000
+        }
+      },
+      "id": "node-crear-pub",
+      "name": "Publicar en Catálogo (Portada IA + Foto Real)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1880, 200]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={\n  \"ok\": true,\n  \"flujo\": \"estudio_fotografico_ia_publicacion\",\n  \"publicacion\": {{ JSON.stringify($json.data) }},\n  \"precio_usd\": {{ $('Extraer Cookie HttpOnly Segura').first().json.precio_estimado_usd }}\n}",
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "id": "node-resp-ok-1",
+      "name": "Responder Publicación Creada 200 OK",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [2140, 200]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={\n  \"ok\": false,\n  \"requiere_revision_humana\": true,\n  \"detalle\": \"No se pudo generar la portada de estudio IA para esta fotografía.\"\n}",
+        "options": {
+          "responseCode": 422
+        }
+      },
+      "id": "node-resp-rev-1",
+      "name": "Responder Revisión Manual 422",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [1880, 420]
+    }
+  ],
+  "connections": {
+    "Recibir Foto Real y Datos de Artesanía": {
+      "main": [
+        [
+          {
+            "node": "Consultar Tipo de Cambio Hacienda CR",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Consultar Tipo de Cambio Hacienda CR": {
+      "main": [
+        [
+          {
+            "node": "Preparar Ficha, Especificaciones y Precio USD",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Preparar Ficha, Especificaciones y Precio USD": {
+      "main": [
+        [
+          {
+            "node": "Autenticar Sesión Administradora",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Autenticar Sesión Administradora": {
+      "main": [
+        [
+          {
+            "node": "Extraer Cookie HttpOnly Segura",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extraer Cookie HttpOnly Segura": {
+      "main": [
+        [
+          {
+            "node": "Agente IA: Estudio Fotográfico (Modelo Medium + Auditoría QA)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Agente IA: Estudio Fotográfico (Modelo Medium + Auditoría QA)": {
+      "main": [
+        [
+          {
+            "node": "¿Portada IA Generada y Auditada?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Portada IA Generada y Auditada?": {
+      "main": [
+        [
+          {
+            "node": "Publicar en Catálogo (Portada IA + Foto Real)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Responder Revisión Manual 422",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Publicar en Catálogo (Portada IA + Foto Real)": {
+      "main": [
+        [
+          {
+            "node": "Responder Publicación Creada 200 OK",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "cy-wf-01-v2"
+}

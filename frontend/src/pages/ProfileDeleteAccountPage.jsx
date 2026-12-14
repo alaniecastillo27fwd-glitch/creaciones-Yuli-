@@ -30,6 +30,8 @@ export default function ProfileDeleteAccountPage() {
   const [notificacionFinal, setNotificacionFinal] = useState(null);
   const [cuentaCerradaDefinitiva, setCuentaCerradaDefinitiva] = useState(false);
   const [misSolicitudes, setMisSolicitudes] = useState([]);
+  const [misConsentimientos, setMisConsentimientos] = useState([]);
+  const [exportandoDatos, setExportandoDatos] = useState(false);
   const [feedback, setFeedback] = useState(null);
 
   // Carga los datos más recientes directamente desde el servidor al entrar a Mi Perfil
@@ -59,6 +61,15 @@ export default function ProfileDeleteAccountPage() {
       })
       .catch(() => {});
 
+    api
+      .get('/auth/my-data')
+      .then((res) => {
+        if (activo && Array.isArray(res.data?.data?.consentimientos_informados)) {
+          setMisConsentimientos(res.data.data.consentimientos_informados);
+        }
+      })
+      .catch(() => {});
+
     return () => {
       activo = false;
     };
@@ -77,6 +88,54 @@ export default function ProfileDeleteAccountPage() {
     email.trim().toLowerCase() !== (usuario?.email || '').trim().toLowerCase() ||
     telefono.trim() !== (usuario?.telefono || '').trim() ||
     nuevaPassword.trim().length > 0;
+
+  const handleExportarMisDatos = async () => {
+    setExportandoDatos(true);
+    setFeedback(null);
+    try {
+      const res = await api.get('/auth/my-data');
+      const payload = res.data?.data || {
+        marco_legal: 'Ley N.º 8968 CR',
+        perfil: {
+          nombre_completo: usuario?.nombre_completo,
+          email: usuario?.email,
+          telefono: usuario?.telefono || null,
+          rol
+        },
+        consentimientos_informados: misConsentimientos,
+        solicitudes_arco: misSolicitudes
+      };
+
+      const blob = new Blob([JSON.stringify(payload, null, 2)], {
+        type: 'application/json;charset=utf-8'
+      });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `mis-datos-creaciones-yuli-${usuario?.id_usuario || 'cuenta'}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+
+      setFeedback({
+        tipo: 'exito',
+        titulo: 'Copia de datos personales generada (Derecho de Acceso)',
+        mensaje:
+          'Descargaste tu archivo JSON con tus datos de perfil, consentimientos informados, historial y política de conservación conforme al Art. 7 de la Ley N.º 8968.'
+      });
+    } catch (error) {
+      setFeedback({
+        tipo: 'error',
+        titulo: 'No se pudo exportar tu información',
+        mensaje:
+          error.response?.data?.mensaje ||
+          'No se pudo obtener tu reporte de datos personales en este momento.'
+      });
+    } finally {
+      setExportandoDatos(false);
+    }
+  };
 
   const handleGuardarPerfil = async (e) => {
     e.preventDefault();
@@ -440,6 +499,79 @@ export default function ProfileDeleteAccountPage() {
                 : 'Guardar cambios de información personal'}
             </Button>
           </form>
+        </section>
+
+        {/* Sección de Gobernanza: Derecho de Acceso, Portabilidad y Consentimientos Informados */}
+        <section className="bg-surface-container-lowest rounded-2xl border border-outline-variant p-6 shadow-sm mb-8 space-y-4">
+          <div className="flex flex-wrap items-start justify-between gap-4">
+            <div>
+              <span className="inline-block px-3 py-1 rounded-full bg-primary-fixed text-primary text-xs font-bold mb-2">
+                Gobernanza de Datos • Derecho de Acceso y Portabilidad (Art. 7 Ley N.º 8968 CR)
+              </span>
+              <h2 className="text-xl font-bold text-on-surface mb-1">
+                Mis Datos Personales y Consentimientos Informados
+              </h2>
+              <p className="text-sm text-on-surface-variant mb-0">
+                Consulta las autorizaciones de privacidad que has otorgado y descarga en cualquier momento una copia portátil de todos los datos asociados a tu cuenta.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={handleExportarMisDatos}
+              disabled={exportandoDatos}
+              className="px-4 py-2.5 rounded-full bg-primary text-on-primary text-xs font-bold shadow-sm hover:opacity-90 transition-opacity cursor-pointer disabled:opacity-60"
+            >
+              {exportandoDatos
+                ? 'Preparando archivo...'
+                : 'Descargar mis datos personales (.json)'}
+            </button>
+          </div>
+
+          {misConsentimientos.length > 0 ? (
+            <div className="space-y-2">
+              <strong className="text-xs uppercase text-primary block">
+                Historial de consentimientos registrados ({misConsentimientos.length})
+              </strong>
+              <div className="grid grid-cols-1 gap-2">
+                {misConsentimientos.map((c) => (
+                  <div
+                    key={c.id_consentimiento}
+                    className="p-3 rounded-xl bg-surface-container-low border border-outline-variant/60 text-xs flex flex-wrap items-center justify-between gap-2"
+                  >
+                    <div>
+                      <strong className="text-on-surface block">
+                        Versión {c.version_politica || 'v1.0-2026'}
+                      </strong>
+                      <span className="text-on-surface-variant">
+                        {c.finalidad_tratamiento || 'Gestión de cuenta y pedidos personalizados'}
+                      </span>
+                    </div>
+                    <span
+                      className={`px-2.5 py-0.5 rounded-full font-bold ${
+                        c.aceptado
+                          ? 'bg-[#e6f4ea] text-[#137333]'
+                          : 'bg-secondary-fixed text-secondary'
+                      }`}
+                    >
+                      {c.aceptado ? 'Consentimiento vigente' : 'Revocado'}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          ) : (
+            <p className="text-xs text-on-surface-variant bg-surface-container-low p-3 rounded-xl border border-outline-variant/60 mb-0">
+              Tu cuenta opera bajo el consentimiento informado vigente de la{' '}
+              <Link to="/privacidad" className="text-primary underline font-bold">
+                Política de Privacidad
+              </Link>{' '}
+              y los{' '}
+              <Link to="/terminos" className="text-primary underline font-bold">
+                Términos y Condiciones
+              </Link>{' '}
+              (Ley N.º 8968 de Costa Rica).
+            </p>
+          )}
         </section>
 
         <section className="bg-surface-container-lowest rounded-2xl border border-outline-variant p-6 shadow-sm space-y-5">

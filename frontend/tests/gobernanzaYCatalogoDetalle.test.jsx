@@ -4,8 +4,10 @@ import { MemoryRouter } from 'react-router-dom';
 import { resolverEspecificacionesProducto } from '../src/utils/especificacionesProducto';
 import ProductCard from '../src/components/ProductCard';
 import ProfileDeleteAccountPage from '../src/pages/ProfileDeleteAccountPage';
+import CookiePrivacyBanner from '../src/components/CookiePrivacyBanner';
 import loginHandler from '../api/auth/login.js';
 import deleteRequestHandler from '../api/auth/delete-request.js';
+import myDataHandler from '../api/auth/my-data.js';
 
 const mockSolicitarEliminacion = vi.fn();
 const mockRefrescarPerfil = vi.fn();
@@ -328,5 +330,53 @@ describe('Suite Unitaria Frontend: Especificaciones, Portada IA y Gobernanza ARC
     expect(okRes.body.cuenta_cerrada).toBe(true);
     expect(okRes.body.notificacion.estado).toBe('completada_anonimizada');
     expect(String(okRes.headers['set-cookie'] || '')).toContain('Max-Age=0');
+  });
+
+  test('CookiePrivacyBanner muestra aviso de cookies técnicas HttpOnly y se oculta al aceptar guardando cookie de preferencia', () => {
+    document.cookie = 'cy_privacy_notice=; Path=/; Max-Age=0';
+
+    render(
+      <MemoryRouter>
+        <CookiePrivacyBanner />
+      </MemoryRouter>
+    );
+
+    expect(screen.getByText(/Privacidad y Cookies Técnicas \(Ley N\.º 8968 CR\)/i)).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /Política de Privacidad/i })).toHaveAttribute(
+      'href',
+      '/privacidad'
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: /Entendido/i }));
+    expect(
+      screen.queryByText(/Privacidad y Cookies Técnicas \(Ley N\.º 8968 CR\)/i)
+    ).not.toBeInTheDocument();
+    expect(document.cookie).toContain('cy_privacy_notice=accepted');
+  });
+
+  test('Vercel Serverless GET /api/auth/my-data exige sesión (401) y exporta los datos portables del titular autenticado (200)', async () => {
+    const anonRes = createMockRes();
+    await myDataHandler({ method: 'GET', headers: {} }, anonRes);
+    expect(anonRes.statusCode).toBe(401);
+
+    const loginRes = createMockRes();
+    await loginHandler(
+      {
+        method: 'POST',
+        headers: {},
+        body: { email: 'cliente@correo.cr', password: 'Yuli2026*' }
+      },
+      loginRes
+    );
+    const cookiePair = String(loginRes.headers['set-cookie'] || '').split(';')[0];
+
+    const dataRes = createMockRes();
+    await myDataHandler({ method: 'GET', headers: { cookie: cookiePair } }, dataRes);
+    expect(dataRes.statusCode).toBe(200);
+    expect(dataRes.body.ok).toBe(true);
+    expect(dataRes.body.data.perfil.email).toBe('cliente@correo.cr');
+    expect(dataRes.body.data.politica_conservacion.respaldos_comerciales_tributarios).toMatch(
+      /Art\. 109/i
+    );
   });
 });

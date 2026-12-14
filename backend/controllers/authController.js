@@ -406,6 +406,96 @@ export const updateProfile = async (req, res, next) => {
   }
 };
 
+// GET /api/auth/my-data -> Derecho de Acceso y Portabilidad (Art. 7 Ley N.º 8968 CR)
+export const exportMyPersonalData = async (req, res, next) => {
+  try {
+    const idUsuario = req.usuario.id_usuario;
+
+    const usuario = await Usuario.findByPk(idUsuario, {
+      attributes: ['id_usuario', 'nombre_completo', 'email', 'telefono', 'activo', 'created_at', 'updated_at'],
+      include: [
+        {
+          model: Rol,
+          as: 'roles',
+          attributes: ['nombre'],
+          through: { attributes: [] }
+        }
+      ]
+    });
+
+    if (!usuario) {
+      return res.status(404).json({ ok: false, mensaje: 'Usuario no encontrado.' });
+    }
+
+    const [consentimientos, solicitudesARCO, comentarios, pedidos, cotizaciones] = await Promise.all([
+      ConsentimientoLegal.findAll({
+        where: { id_usuario: idUsuario },
+        attributes: ['id_consentimiento', 'version_politica', 'finalidad_tratamiento', 'aceptado', 'created_at'],
+        order: [['created_at', 'DESC']]
+      }),
+      SolicitudEliminacion.findAll({
+        where: { id_usuario: idUsuario },
+        attributes: [
+          'id_solicitud',
+          'motivo_solicitud',
+          'estado_solicitud',
+          'fecha_resolucion',
+          'resolucion_observacion',
+          'created_at'
+        ],
+        order: [['created_at', 'DESC']]
+      }),
+      ComentarioPublicacion.findAll({
+        where: { id_usuario: idUsuario },
+        attributes: ['id_comentario', 'id_publicacion', 'autor', 'texto', 'created_at'],
+        order: [['created_at', 'DESC']],
+        limit: 100
+      }),
+      Pedido.findAll({
+        where: { id_usuario: idUsuario },
+        order: [['created_at', 'DESC']],
+        limit: 50
+      }),
+      Cotizacion.findAll({
+        where: { id_usuario: idUsuario },
+        order: [['created_at', 'DESC']],
+        limit: 50
+      })
+    ]);
+
+    return res.status(200).json({
+      ok: true,
+      data: {
+        marco_legal: 'Ley N.º 8968 de Protección de la Persona frente al Tratamiento de sus Datos Personales (Costa Rica)',
+        responsable_base_datos: 'Creaciones Yuli — Barranca, Puntarenas, Costa Rica',
+        fecha_exportacion: new Date().toISOString(),
+        perfil: {
+          id_usuario: usuario.id_usuario,
+          nombre_completo: usuario.nombre_completo,
+          email: usuario.email,
+          telefono: usuario.telefono || null,
+          rol: usuario.roles?.[0]?.nombre || req.usuario.rol || 'Cliente',
+          activo: usuario.activo,
+          fecha_registro: usuario.created_at,
+          ultima_actualizacion: usuario.updated_at
+        },
+        consentimientos_informados: consentimientos,
+        solicitudes_arco: solicitudesARCO,
+        comentarios_publicados: comentarios,
+        pedidos,
+        cotizaciones,
+        politica_conservacion: {
+          datos_cuenta_y_chat: 'Conservados mientras la cuenta esté activa; eliminados/anonimizados al ejercer supresión ARCO.',
+          respaldos_comerciales_tributarios: '5 años conforme al Art. 109 del Código de Normas y Procedimientos Tributarios de Costa Rica.',
+          evidencia_consentimiento_y_arco: 'Conservada como respaldo probatorio ante la PRODHAB (Decreto Ejecutivo N.º 37554-JP).'
+        }
+      }
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
 // GET /api/auth/delete-request/mine -> Historial de solicitudes ARCO del usuario autenticado
 export const getMyDeletionRequests = async (req, res, next) => {
   try {
