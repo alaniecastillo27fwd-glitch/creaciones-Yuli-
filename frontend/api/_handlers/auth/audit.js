@@ -1,8 +1,8 @@
 import {
   getAuthenticatedUser,
   proxyToBackendIfConfigured
-} from '../_lib/authSession.js';
-import { CONSENTIMIENTOS_AUDITORIA } from '../_lib/workshopData.js';
+} from '../../_lib/authSession.js';
+import { CONSENTIMIENTOS_AUDITORIA } from '../../_lib/workshopData.js';
 
 export default async function handler(req, res) {
   if (req.method === 'OPTIONS') return res.status(204).end();

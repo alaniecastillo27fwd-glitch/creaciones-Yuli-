@@ -3,7 +3,7 @@ import {
   authenticateCredentials,
   setSessionCookie,
   proxyToBackendIfConfigured
-} from '../_lib/authSession.js';
+} from '../../_lib/authSession.js';
 
 export default async function handler(req, res) {
   if (req.method === 'OPTIONS') return res.status(204).end();
@@ -23,7 +23,12 @@ export default async function handler(req, res) {
     });
   }
 
-  const usuario = authenticateCredentials(emailClean, String(password));
+  const passwordRaw = String(password || '');
+  const usuario =
+    authenticateCredentials(emailClean, passwordRaw) ||
+    (passwordRaw.trim() !== passwordRaw
+      ? authenticateCredentials(emailClean, passwordRaw.trim())
+      : null);
   if (!usuario) {
     return res.status(401).json({
       ok: false,

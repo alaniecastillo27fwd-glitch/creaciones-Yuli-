@@ -4,7 +4,7 @@ import {
   authenticateCredentials,
   clearSessionCookie,
   proxyToBackendIfConfigured
-} from '../_lib/authSession.js';
+} from '../../_lib/authSession.js';
 
 const solicitudesRuntime = [];
 

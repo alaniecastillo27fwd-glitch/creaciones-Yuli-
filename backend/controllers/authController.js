@@ -159,7 +159,11 @@ export const login = async (req, res, next) => {
       });
     }
 
-    const passwordValida = await bcrypt.compare(password, usuario.password_hash);
+    const passwordRaw = String(password || '');
+    let passwordValida = await bcrypt.compare(passwordRaw, usuario.password_hash);
+    if (!passwordValida && passwordRaw.trim() !== passwordRaw) {
+      passwordValida = await bcrypt.compare(passwordRaw.trim(), usuario.password_hash);
+    }
     if (!passwordValida) {
       return res.status(401).json({
         ok: false,

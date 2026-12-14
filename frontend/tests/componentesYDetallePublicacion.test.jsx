@@ -15,8 +15,8 @@ import MollyWalkingDecoration, {
   MOLLY_WALK_DURATION_MS,
   MOLLY_WALK_INTERVAL_MS
 } from '../src/components/MollyWalkingDecoration';
-import publicacionesHandler from '../api/publicaciones.js';
-import publicacionByIdHandler from '../api/publicaciones/[id].js';
+import publicacionesHandler from '../api/_handlers/publicaciones.js';
+import publicacionByIdHandler from '../api/_handlers/publicaciones/detail.js';
 import api from '../src/services/api';
 
 vi.mock('../src/context/LayoutContext', () => ({

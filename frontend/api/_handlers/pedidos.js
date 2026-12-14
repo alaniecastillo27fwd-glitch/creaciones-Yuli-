@@ -2,8 +2,8 @@ import {
   getAuthenticatedUser,
   parseJsonBody,
   proxyToBackendIfConfigured
-} from './_lib/authSession.js';
-import { PEDIDOS_TALLER } from './_lib/workshopData.js';
+} from '../_lib/authSession.js';
+import { PEDIDOS_TALLER } from '../_lib/workshopData.js';
 
 const pedidosRuntime = [...PEDIDOS_TALLER];
 

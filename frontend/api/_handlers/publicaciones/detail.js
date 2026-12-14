@@ -1,5 +1,5 @@
-import { proxyToBackendIfConfigured } from '../_lib/authSession.js';
-import { cargarCatalogoJson } from '../_lib/workshopData.js';
+import { proxyToBackendIfConfigured } from '../../_lib/authSession.js';
+import { cargarCatalogoJson } from '../../_lib/workshopData.js';
 
 export default async function handler(req, res) {
   if (req.method === 'OPTIONS') return res.status(204).end();
