@@ -20,7 +20,7 @@ let fail = 0;
 
 for (let idx = 0; idx < items.length; idx++) {
   const item = items[idx];
-  if (fs.existsSync(item.cutoutPath) && fs.statSync(item.cutoutPath).size > 1000) {
+  if (fs.existsSync(item.cutoutPath) && fs.statSync(item.cutoutPath).size > 1500) {
     ok++;
     continue;
   }
@@ -29,8 +29,8 @@ for (let idx = 0; idx < items.length; idx++) {
     const inputUrl = pathToFileURL(item.inputPath).href;
     const blobSalida = await removeBackground(inputUrl, {
       publicPath: PUBLIC_PATH_URL,
-      model: 'small',
-      output: { format: 'image/png', quality: 0.92 }
+      model: 'medium',
+      output: { format: 'image/png', quality: 0.95 }
     });
     const buf = Buffer.from(await blobSalida.arrayBuffer());
     fs.writeFileSync(item.cutoutPath, buf);
