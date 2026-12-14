@@ -20,6 +20,7 @@ export default function LoginPage() {
   // Campos de inicio de sesión (siempre en blanco, bloqueando autorrelleno automático del navegador)
   const [emailLogin, setEmailLogin] = useState('');
   const [passwordLogin, setPasswordLogin] = useState('');
+  const [mostrarPasswordLogin, setMostrarPasswordLogin] = useState(false);
   const [camposDesbloqueados, setCamposDesbloqueados] = useState(false);
 
   // Campos de registro de nuevo usuario (cédula verificada con Hacienda + casillas Ley N.º 8968)
@@ -107,7 +108,7 @@ export default function LoginPage() {
 
     setEnviando(true);
     try {
-      const usuarioAutenticado = await login(emailLogin.trim(), passwordLogin);
+      const usuarioAutenticado = await login(emailLogin.trim(), passwordLogin.trim());
       redirigirPorRol(usuarioAutenticado.rol);
     } catch (error) {
       const status = error.response?.status;
@@ -295,20 +296,33 @@ export default function LoginPage() {
                   <label htmlFor="login-password" className="block text-sm font-bold text-on-surface mb-1">
                     Contraseña *
                   </label>
-                  <input
-                    id="login-password"
-                    name="cy_acceso_clave"
-                    type="password"
-                    autoComplete="new-password"
-                    readOnly={!camposDesbloqueados}
-                    onFocus={() => setCamposDesbloqueados(true)}
-                    onMouseDown={() => setCamposDesbloqueados(true)}
-                    value={passwordLogin}
-                    onChange={(e) => setPasswordLogin(e.target.value)}
-                    placeholder="Ingresa tu contraseña"
-                    required
-                    className="w-full px-4 py-3 rounded-xl border border-outline-variant bg-surface text-sm text-on-surface focus:outline-none focus:border-primary"
-                  />
+                  <div className="relative">
+                    <input
+                      id="login-password"
+                      name="cy_acceso_clave"
+                      type={mostrarPasswordLogin ? 'text' : 'password'}
+                      autoComplete="new-password"
+                      readOnly={!camposDesbloqueados}
+                      onFocus={() => setCamposDesbloqueados(true)}
+                      onMouseDown={() => setCamposDesbloqueados(true)}
+                      value={passwordLogin}
+                      onChange={(e) => setPasswordLogin(e.target.value)}
+                      placeholder="Ingresa tu contraseña"
+                      required
+                      className="w-full pl-4 pr-12 py-3 rounded-xl border border-outline-variant bg-surface text-sm text-on-surface focus:outline-none focus:border-primary"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setMostrarPasswordLogin((prev) => !prev)}
+                      aria-label={mostrarPasswordLogin ? 'Ocultar contraseña' : 'Mostrar contraseña'}
+                      title={mostrarPasswordLogin ? 'Ocultar contraseña' : 'Mostrar contraseña'}
+                      className="absolute right-3 top-1/2 -translate-y-1/2 text-on-surface-variant hover:text-primary cursor-pointer bg-transparent border-0 p-1 flex items-center justify-center"
+                    >
+                      <span className="material-symbols-outlined text-xl">
+                        {mostrarPasswordLogin ? 'visibility_off' : 'visibility'}
+                      </span>
+                    </button>
+                  </div>
                 </div>
 
                 <button

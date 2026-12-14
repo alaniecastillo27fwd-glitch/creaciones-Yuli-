@@ -488,7 +488,10 @@ body {
   cursor: pointer;
   background: transparent;
   border: none;
+  outline: none;
+  box-shadow: none;
   padding: 0;
+  -webkit-tap-highlight-color: transparent;
   transition: filter 0.2s ease, transform 0.2s ease;
 }
 
@@ -496,10 +499,11 @@ body {
   filter: brightness(1.05);
 }
 
-.yuli-interactive-toy:focus-visible {
-  outline: 2px solid var(--color-fucsia-frambuesa);
-  outline-offset: 4px;
-  border-radius: 12px;
+.yuli-interactive-toy:focus,
+.yuli-interactive-toy:focus-visible,
+.yuli-interactive-toy:active {
+  outline: none;
+  box-shadow: none;
 }
 
 .yuli-pinata-hit {

@@ -1,8 +1,9 @@
 import { describe, it, expect } from 'vitest';
-import loginHandler from '../api/auth/login.js';
-import sessionHandler from '../api/auth/session.js';
-import logoutHandler from '../api/auth/logout.js';
-import mollyHandler from '../api/ia/molly/index.js';
+import apiRouter from '../api/index.js';
+import loginHandler from '../api/_handlers/auth/login.js';
+import sessionHandler from '../api/_handlers/auth/session.js';
+import logoutHandler from '../api/_handlers/auth/logout.js';
+import mollyHandler from '../api/_handlers/ia/molly/index.js';
 
 const createMockRes = () => {
   const headers = {};
@@ -111,5 +112,46 @@ describe('Vercel Serverless Auth (HttpOnly cookies) y Molly por rol', () => {
     expect(mollyCliRes.body.data.permisos_molly).toBe('cliente');
     expect(mollyCliRes.body.data.bloqueo_seguridad).toBe(true);
     expect(mollyCliRes.body.data.respuesta).toMatch(/no tengo permiso/i);
+  });
+
+  it('enruta correctamente peticiones Vercel /api/index.js?__path=... (función única consolidada)', async () => {
+    const loginRes = createMockRes();
+    await apiRouter(
+      {
+        method: 'POST',
+        url: '/api/index.js?__path=auth/login',
+        headers: {},
+        query: { __path: 'auth/login' },
+        body: { email: 'yuli.rv@hotmail.com', password: '123456CrYuli' }
+      },
+      loginRes
+    );
+    expect(loginRes.statusCode).toBe(200);
+    expect(loginRes.body.usuario.rol).toBe('Administrador');
+
+    const pubDetailRes = createMockRes();
+    await apiRouter(
+      {
+        method: 'GET',
+        url: '/api/index.js?__path=publicaciones/1',
+        headers: {},
+        query: { __path: 'publicaciones/1' }
+      },
+      pubDetailRes
+    );
+    expect(pubDetailRes.statusCode).toBe(200);
+    expect(pubDetailRes.body.ok).toBe(true);
+
+    const notFoundRes = createMockRes();
+    await apiRouter(
+      {
+        method: 'GET',
+        url: '/api/index.js?__path=ruta-inexistente',
+        headers: {},
+        query: { __path: 'ruta-inexistente' }
+      },
+      notFoundRes
+    );
+    expect(notFoundRes.statusCode).toBe(404);
   });
 });

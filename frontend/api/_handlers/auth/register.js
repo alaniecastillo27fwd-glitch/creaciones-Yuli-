@@ -3,7 +3,7 @@ import {
   registerNewUser,
   setSessionCookie,
   proxyToBackendIfConfigured
-} from '../_lib/authSession.js';
+} from '../../_lib/authSession.js';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const PASSWORD_RE = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).{8,}$/;

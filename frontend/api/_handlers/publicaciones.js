@@ -2,8 +2,8 @@ import {
   getAuthenticatedUser,
   parseJsonBody,
   proxyToBackendIfConfigured
-} from './_lib/authSession.js';
-import { cargarCatalogoJson } from './_lib/workshopData.js';
+} from '../_lib/authSession.js';
+import { cargarCatalogoJson } from '../_lib/workshopData.js';
 
 let publicacionesExtra = [];
 

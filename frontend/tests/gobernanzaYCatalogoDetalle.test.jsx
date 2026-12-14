@@ -5,9 +5,9 @@ import { resolverEspecificacionesProducto } from '../src/utils/especificacionesP
 import ProductCard from '../src/components/ProductCard';
 import ProfileDeleteAccountPage from '../src/pages/ProfileDeleteAccountPage';
 import CookiePrivacyBanner from '../src/components/CookiePrivacyBanner';
-import loginHandler from '../api/auth/login.js';
-import deleteRequestHandler from '../api/auth/delete-request.js';
-import myDataHandler from '../api/auth/my-data.js';
+import loginHandler from '../api/_handlers/auth/login.js';
+import deleteRequestHandler from '../api/_handlers/auth/delete-request.js';
+import myDataHandler from '../api/_handlers/auth/my-data.js';
 
 const mockSolicitarEliminacion = vi.fn();
 const mockRefrescarPerfil = vi.fn();

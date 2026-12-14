@@ -1,10 +1,10 @@
-import { generarRespuestaRespaldoMolly } from '../../../src/utils/mollyRespuestas.js';
+import { generarRespuestaRespaldoMolly } from '../../../../src/utils/mollyRespuestas.js';
 import {
   getAuthenticatedUser,
   parseJsonBody,
   proxyToBackendIfConfigured
-} from '../../_lib/authSession.js';
-import { INSUMOS_TALLER, PEDIDOS_TALLER } from '../../_lib/workshopData.js';
+} from '../../../_lib/authSession.js';
+import { INSUMOS_TALLER, PEDIDOS_TALLER } from '../../../_lib/workshopData.js';
 
 const SYSTEM_PROMPT_MOLLY_CLIENTE =
   'Eres Molly, una tierna, alegre y elegante perrita French Poodle blanca con lacito fucsia, mascota oficial y chatbot de Creaciones Yuli ("Yo las creo, tú las revientas • Hecho con amor"). ' +

@@ -2,8 +2,8 @@ import {
   getAuthenticatedUser,
   parseJsonBody,
   proxyToBackendIfConfigured
-} from './_lib/authSession.js';
-import { INSUMOS_TALLER } from './_lib/workshopData.js';
+} from '../_lib/authSession.js';
+import { INSUMOS_TALLER } from '../_lib/workshopData.js';
 
 const insumosRuntime = INSUMOS_TALLER.map((i) => ({ ...i }));
 
