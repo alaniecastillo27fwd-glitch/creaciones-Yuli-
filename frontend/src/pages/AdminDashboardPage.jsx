@@ -6,7 +6,6 @@ import Footer from'../components/Footer';
 import FeedbackBanner from'../components/FeedbackBanner';
 import MaterialsManager from'../components/MaterialsManager';
 import ConfirmDeleteModal from'../components/ConfirmDeleteModal';
-import FacebookSyncPanel from '../components/FacebookSyncPanel';
 import AdminAgentsHub from '../components/AdminAgentsHub';
 import TipoCambioBadge from '../components/TipoCambioBadge';
 import TreintaGestionHub from '../components/gestion/TreintaGestionHub';
@@ -41,7 +40,9 @@ export default function AdminDashboardPage() {
   const [tabActiva, setTabActiva] = useState('cotizaciones');
   const [pedidoParaAgentes, setPedidoParaAgentes] = useState(null);
   const [publicacionParaEstudio, setPublicacionParaEstudio] = useState(null);
-  const [agenteInicialId, setAgenteInicialId] = useState('estudio_imagenes');
+  const [herramientaCotizaciones, setHerramientaCotizaciones] = useState(null);
+  const [herramientaPublicaciones, setHerramientaPublicaciones] = useState(null);
+  const [mostrarCotizadorMateriales, setMostrarCotizadorMateriales] = useState(false);
   const [feedback, setFeedback] = useState(null);
 
   // Estado de alerta de seguridad para eliminaciones del administrador
@@ -362,7 +363,7 @@ export default function AdminDashboardPage() {
             <TipoCambioBadge compact />
           </div>
 
-          {/* 4 Pestañas del Panel de la Dueña */}
+          {/* 3 Pestañas del Panel de la Dueña (cada asistente trabaja integrado en su área natural) */}
           <div className="flex flex-wrap gap-2">
             <button
               type="button"
@@ -407,19 +408,6 @@ export default function AdminDashboardPage() {
               <span className="material-symbols-outlined text-base">inventory_2</span>
               <span>Materiales e Inventario</span>
             </button>
-
-            <button
-              type="button"
-              onClick={() => setTabActiva('asistente_ia')}
-              className={`px-4 py-2.5 rounded-full text-xs sm:text-sm font-bold flex items-center gap-1.5 transition-all cursor-pointer ${
-                tabActiva ==='asistente_ia'
-                 ?'bg-primary-container text-on-primary-container shadow-md'
-                  :'bg-surface-container text-on-surface-variant hover:text-on-surface'
-              }`}
-            >
-              <span className="material-symbols-outlined text-base">auto_awesome</span>
-              <span>Herramientas del Taller</span>
-            </button>
           </div>
         </header>
 
@@ -434,6 +422,97 @@ export default function AdminDashboardPage() {
 
         {/* APARTADO 1: COTIZACIONES, PEDIDOS Y SISTEMA DE GESTIÓN DE NEGOCIOS (ESTILO TREINTA) */}
         {tabActiva ==='cotizaciones' && (
+          <div className="space-y-4">
+            <div className="flex flex-wrap items-center justify-end gap-2">
+              <button
+                type="button"
+                onClick={() =>
+                  setHerramientaCotizaciones((prev) =>
+                    prev === 'cotizador_medida' ? null : 'cotizador_medida'
+                  )
+                }
+                className={`px-3.5 py-2 rounded-full text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer border transition-all ${
+                  herramientaCotizaciones === 'cotizador_medida'
+                    ? 'bg-primary text-on-primary border-primary shadow-sm'
+                    : 'bg-surface-container-lowest text-primary border-primary/30 hover:bg-primary-fixed'
+                }`}
+              >
+                <span className="material-symbols-outlined text-base">calculate</span>
+                <span>Estimar cotización a medida</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() =>
+                  setHerramientaCotizaciones((prev) =>
+                    prev === 'agente_contable' ? null : 'agente_contable'
+                  )
+                }
+                className={`px-3.5 py-2 rounded-full text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer border transition-all ${
+                  herramientaCotizaciones === 'agente_contable'
+                    ? 'bg-secondary text-on-secondary border-secondary shadow-sm'
+                    : 'bg-surface-container-lowest text-secondary border-secondary/30 hover:bg-secondary-fixed'
+                }`}
+              >
+                <span className="material-symbols-outlined text-base">account_balance</span>
+                <span>Resumen contable y márgenes</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() =>
+                  setHerramientaCotizaciones((prev) =>
+                    prev === 'analista_datos' ? null : 'analista_datos'
+                  )
+                }
+                className={`px-3.5 py-2 rounded-full text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer border transition-all ${
+                  herramientaCotizaciones === 'analista_datos'
+                    ? 'bg-[#137333] text-white border-[#137333] shadow-sm'
+                    : 'bg-surface-container-lowest text-[#137333] border-[#137333]/30 hover:bg-[#e6f4ea]'
+                }`}
+              >
+                <span className="material-symbols-outlined text-base">query_stats</span>
+                <span>Reporte de ventas e inventario</span>
+              </button>
+            </div>
+
+            {herramientaCotizaciones && (
+              <AdminAgentsHub
+                ocultarSelector
+                onCerrar={() => setHerramientaCotizaciones(null)}
+                cotizaciones={cotizaciones}
+                totalCotizaciones={cotizaciones.length}
+                pendientes={cotizaciones.filter((c) => c.estado === 'pendiente').length}
+                pedidoInicialId={pedidoParaAgentes}
+                agenteInicialId={herramientaCotizaciones}
+                onAplicarPropuestaCotizacion={(propuesta) => {
+                  const targetId = propuesta?.id_pedido || pedidoParaAgentes;
+                  if (targetId) {
+                    setMontosCotizados((prev) => ({
+                      ...prev,
+                      [targetId]: String(propuesta.precio_sugerido_crc)
+                    }));
+                    setNotasRespuesta((prev) => ({
+                      ...prev,
+                      [targetId]: propuesta.mensaje_cliente
+                    }));
+                    setFeedback({
+                      tipo: 'exito',
+                      titulo: `Cotización optimizada aplicada al Pedido #${targetId}`,
+                      mensaje: `Precio sugerido ₡${Number(propuesta.precio_sugerido_crc).toLocaleString('es-CR')} y mensaje cargados. Revísalos y confirma el pedido cuando gustes.`
+                    });
+                    setHerramientaCotizaciones(null);
+                  } else {
+                    setFeedback({
+                      tipo: 'info',
+                      titulo: 'Propuesta de cotización lista',
+                      mensaje: `Precio sugerido: ₡${Number(propuesta.precio_sugerido_crc).toLocaleString('es-CR')} (adelanto 50%: ₡${Number(propuesta.adelanto_sinpe_crc).toLocaleString('es-CR')}).`
+                    });
+                  }
+                }}
+              />
+            )}
+
           <TreintaGestionHub
             totalCotizaciones={cotizaciones.length}
             renderCotizacionesClientes={({ onCobrarEnPos }) => (
@@ -601,8 +680,8 @@ export default function AdminDashboardPage() {
                               type="button"
                               onClick={() => {
                                 setPedidoParaAgentes(cot.id_pedido);
-                                setAgenteInicialId('cotizador_medida');
-                                setTabActiva('asistente_ia');
+                                setHerramientaCotizaciones('cotizador_medida');
+                                window.scrollTo({ top: 0, behavior: 'smooth' });
                               }}
                               className="px-4 py-2.5 rounded-full bg-primary text-on-primary hover:bg-primary-container text-xs font-bold shadow-sm flex items-center gap-1.5 cursor-pointer"
                             >
@@ -647,12 +726,67 @@ export default function AdminDashboardPage() {
               </section>
             )}
           />
+          </div>
         )}
 
         {/* APARTADO 2: PUBLICACIONES Y COMENTARIOS */}
         {tabActiva ==='crud_publicaciones' && (
-          <div>
-            <FacebookSyncPanel onPublicacionesActualizadas={cargarPublicaciones} />
+          <div className="space-y-4">
+            <div className="flex flex-wrap items-center justify-end gap-2">
+              <button
+                type="button"
+                onClick={() =>
+                  setHerramientaPublicaciones((prev) =>
+                    prev === 'generador_contenido' ? null : 'generador_contenido'
+                  )
+                }
+                className={`px-3.5 py-2 rounded-full text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer border transition-all ${
+                  herramientaPublicaciones === 'generador_contenido'
+                    ? 'bg-secondary text-on-secondary border-secondary shadow-sm'
+                    : 'bg-surface-container-lowest text-secondary border-secondary/30 hover:bg-secondary-fixed'
+                }`}
+              >
+                <span className="material-symbols-outlined text-base">campaign</span>
+                <span>Crear copy y campaña para redes</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() =>
+                  setHerramientaPublicaciones((prev) =>
+                    prev === 'estudio_imagenes' ? null : 'estudio_imagenes'
+                  )
+                }
+                className={`px-3.5 py-2 rounded-full text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer border transition-all ${
+                  herramientaPublicaciones === 'estudio_imagenes'
+                    ? 'bg-primary text-on-primary border-primary shadow-sm'
+                    : 'bg-surface-container-lowest text-primary border-primary/30 hover:bg-primary-fixed'
+                }`}
+              >
+                <span className="material-symbols-outlined text-base">photo_camera</span>
+                <span>Estudio de portadas IA</span>
+              </button>
+            </div>
+
+            {herramientaPublicaciones && (
+              <AdminAgentsHub
+                ocultarSelector
+                onCerrar={() => setHerramientaPublicaciones(null)}
+                publicacionInicialId={publicacionParaEstudio}
+                agenteInicialId={herramientaPublicaciones}
+                onPublicarBorrador={async (borrador) => {
+                  await crearPublicacion({
+                    titulo: borrador.titulo,
+                    categoria: borrador.categoria,
+                    cliente_referencia: borrador.cliente_referencia || 'Creaciones Yuli',
+                    precio_referencia_crc: Number(borrador.precio_referencia_crc) || 0,
+                    descripcion: borrador.descripcion,
+                    imagen: '/assets/creaciones/portada-creaciones-yuli.jpg'
+                  });
+                }}
+              />
+            )}
+
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
             <section className="lg:col-span-5 bg-surface-container-lowest rounded-2xl border border-outline-variant p-6 shadow-sm">
               <h2 className="text-xl font-bold text-on-surface mb-1">
@@ -975,8 +1109,8 @@ export default function AdminDashboardPage() {
                         type="button"
                         onClick={() => {
                           setPublicacionParaEstudio(pub.id);
-                          setAgenteInicialId('estudio_imagenes');
-                          setTabActiva('asistente_ia');
+                          setHerramientaPublicaciones('estudio_imagenes');
+                          window.scrollTo({ top: 0, behavior: 'smooth' });
                         }}
                         className="px-3 py-1.5 rounded-full bg-secondary-fixed text-secondary text-xs font-bold hover:bg-secondary hover:text-white transition-colors cursor-pointer"
                       >
@@ -1130,65 +1264,27 @@ export default function AdminDashboardPage() {
               </div>
               <button
                 type="button"
-                onClick={() => {
-                  setAgenteInicialId('cotizador_medida');
-                  setTabActiva('asistente_ia');
-                }}
+                onClick={() => setMostrarCotizadorMateriales((prev) => !prev)}
                 className="px-4 py-2 rounded-full bg-primary text-on-primary text-xs font-bold shadow-sm cursor-pointer inline-flex items-center gap-1.5"
               >
                 <span className="material-symbols-outlined text-base">calculate</span>
-                <span>Abrir Cotizador a Medida</span>
+                <span>
+                  {mostrarCotizadorMateriales ? 'Ocultar Cotizador' : 'Abrir Cotizador a Medida'}
+                </span>
               </button>
             </div>
+            {mostrarCotizadorMateriales && (
+              <AdminAgentsHub
+                ocultarSelector
+                onCerrar={() => setMostrarCotizadorMateriales(false)}
+                cotizaciones={cotizaciones}
+                totalCotizaciones={cotizaciones.length}
+                pendientes={cotizaciones.filter((c) => c.estado === 'pendiente').length}
+                agenteInicialId="cotizador_medida"
+              />
+            )}
             <MaterialsManager />
           </div>
-        )}
-
-        {/* APARTADO 4: CENTRO DE 3 AGENTES INTERNOS DE COTIZACIONES Y STOCK (EXCLUSIVO ADMINISTRADOR) */}
-        {tabActiva === 'asistente_ia' && (
-          <AdminAgentsHub
-            cotizaciones={cotizaciones}
-            totalCotizaciones={cotizaciones.length}
-            pendientes={cotizaciones.filter((c) => c.estado === 'pendiente').length}
-            pedidoInicialId={pedidoParaAgentes}
-            publicacionInicialId={publicacionParaEstudio}
-            agenteInicialId={agenteInicialId}
-            onPublicarBorrador={async (borrador) => {
-              await crearPublicacion({
-                titulo: borrador.titulo,
-                categoria: borrador.categoria,
-                cliente_referencia: borrador.cliente_referencia || 'Creaciones Yuli',
-                precio_referencia_crc: Number(borrador.precio_referencia_crc) || 0,
-                descripcion: borrador.descripcion,
-                imagen: '/assets/creaciones/portada-creaciones-yuli.jpg'
-              });
-            }}
-            onAplicarPropuestaCotizacion={(propuesta) => {
-              const targetId = propuesta?.id_pedido || pedidoParaAgentes;
-              if (targetId) {
-                setMontosCotizados((prev) => ({
-                  ...prev,
-                  [targetId]: String(propuesta.precio_sugerido_crc)
-                }));
-                setNotasRespuesta((prev) => ({
-                  ...prev,
-                  [targetId]: propuesta.mensaje_cliente
-                }));
-                setFeedback({
-                  tipo: 'exito',
-                  titulo: `Cotización optimizada aplicada al Pedido #${targetId}`,
-                  mensaje: `Precio sugerido ₡${Number(propuesta.precio_sugerido_crc).toLocaleString('es-CR')} y mensaje cargados. Revísalos y confirma el pedido cuando gustes.`
-                });
-                setTabActiva('cotizaciones');
-              } else {
-                setFeedback({
-                  tipo: 'info',
-                  titulo: 'Propuesta de cotización lista',
-                  mensaje: `Precio sugerido: ₡${Number(propuesta.precio_sugerido_crc).toLocaleString('es-CR')} (adelanto 50%: ₡${Number(propuesta.adelanto_sinpe_crc).toLocaleString('es-CR')}). Selecciona un pedido si deseas precargarla automáticamente.`
-                });
-              }
-            }}
-          />
         )}
       </main>
 
