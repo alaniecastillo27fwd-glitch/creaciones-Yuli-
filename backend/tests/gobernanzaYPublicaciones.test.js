@@ -434,9 +434,17 @@ describe('Suite Unitaria Backend: Gobernanza de Datos (Ley N.º 8968) y Publicac
     const cutoutClean = await sharp(raw, { raw: { width: w, height: h, channels: 4 } })
       .png()
       .toBuffer();
-    const originalRgb = await sharp({
-      create: { width: w, height: h, channels: 3, background: { r: 220, g: 40, b: 130 } }
-    })
+    const origRaw = Buffer.alloc(w * h * 3);
+    for (let y = 0; y < h; y++) {
+      for (let x = 0; x < w; x++) {
+        const idx3 = (y * w + x) * 3;
+        const esObjeto = x >= 30 && x < 90 && y >= 30 && y < 90;
+        origRaw[idx3] = esObjeto ? 220 : 230;
+        origRaw[idx3 + 1] = esObjeto ? 40 : 222;
+        origRaw[idx3 + 2] = esObjeto ? 130 : 212;
+      }
+    }
+    const originalRgb = await sharp(origRaw, { raw: { width: w, height: h, channels: 3 } })
       .png()
       .toBuffer();
 

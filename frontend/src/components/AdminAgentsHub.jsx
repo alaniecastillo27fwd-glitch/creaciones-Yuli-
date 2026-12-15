@@ -195,6 +195,8 @@ export default function AdminAgentsHub({
   pedidoInicialId = null,
   publicacionInicialId = null,
   agenteInicialId = null,
+  ocultarSelector = true,
+  onCerrar = null,
   onPublicarBorrador,
   onAplicarPropuestaCotizacion
 }) {
@@ -490,9 +492,9 @@ export default function AdminAgentsHub({
   };
 
   return (
-    <section className="max-w-6xl mx-auto space-y-5">
-      {/* Selector de áreas del rol (solo si el rol tiene más de una herramienta) */}
-      {agentesVisibles.length > 1 && (
+    <section className="max-w-6xl mx-auto space-y-4">
+      {/* Selector de áreas únicamente si se solicita explícitamente mostrar la cuadrícula */}
+      {!ocultarSelector && agentesVisibles.length > 1 && (
         <div className="bg-surface-container-lowest rounded-2xl border border-outline-variant p-6 shadow-sm space-y-5">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-3">
@@ -560,142 +562,142 @@ export default function AdminAgentsHub({
               );
             })}
           </div>
+        </div>
+      )}
 
-          {/* Panel contextual de Estudio Fotográfico IA (seleccionar publicación real + paleta de la página) */}
-          {agenteActual.id === 'estudio_imagenes' && publicaciones.length > 0 && (
-            <div className="p-4 rounded-2xl bg-primary-fixed/35 border border-primary/30 space-y-3">
-              <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 items-center">
-                <div className="lg:col-span-6 space-y-1">
-                  <label
-                    htmlFor="selector-pub-estudio-ia"
-                    className="text-xs font-bold uppercase text-primary flex items-center gap-1.5"
-                  >
-                    <span className="material-symbols-outlined text-base">photo_library</span>
-                    <span>Publicación con fotografía real</span>
-                  </label>
-                  <select
-                    id="selector-pub-estudio-ia"
-                    value={pubSeleccionadaId}
-                    onChange={(e) => setPubSeleccionadaId(e.target.value)}
-                    className="w-full px-3.5 py-2 rounded-xl border border-outline-variant bg-surface-container-lowest text-xs text-on-surface font-semibold"
-                  >
-                    {publicaciones.map((p) => (
-                      <option key={p.id} value={String(p.id)}>
-                        #{p.id} • {p.titulo} {p.imagen_portada_ia ? '(Con portada IA)' : ''}
-                      </option>
-                    ))}
-                  </select>
-                </div>
+      {/* Panel contextual de Estudio Fotográfico IA (seleccionar publicación real + paleta de la página) */}
+      {agenteActual.id === 'estudio_imagenes' && publicaciones.length > 0 && (
+        <div className="p-4 rounded-2xl bg-primary-fixed/35 border border-primary/30 space-y-3">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 items-center">
+            <div className="lg:col-span-6 space-y-1">
+              <label
+                htmlFor="selector-pub-estudio-ia"
+                className="text-xs font-bold uppercase text-primary flex items-center gap-1.5"
+              >
+                <span className="material-symbols-outlined text-base">photo_library</span>
+                <span>Publicación con fotografía real</span>
+              </label>
+              <select
+                id="selector-pub-estudio-ia"
+                value={pubSeleccionadaId}
+                onChange={(e) => setPubSeleccionadaId(e.target.value)}
+                className="w-full px-3.5 py-2 rounded-xl border border-outline-variant bg-surface-container-lowest text-xs text-on-surface font-semibold"
+              >
+                {publicaciones.map((p) => (
+                  <option key={p.id} value={String(p.id)}>
+                    #{p.id} • {p.titulo} {p.imagen_portada_ia ? '(Con portada IA)' : ''}
+                  </option>
+                ))}
+              </select>
+            </div>
 
-                <div className="lg:col-span-6 space-y-1">
-                  <label
-                    htmlFor="selector-paleta-estudio-ia"
-                    className="text-xs font-bold uppercase text-secondary flex items-center gap-1.5"
-                  >
-                    <span className="material-symbols-outlined text-base">palette</span>
-                    <span>Fondo con colores de la página</span>
-                  </label>
-                  <select
-                    id="selector-paleta-estudio-ia"
-                    value={paletaEstudio}
-                    onChange={(e) => setPaletaEstudio(e.target.value)}
-                    className="w-full px-3.5 py-2 rounded-xl border border-outline-variant bg-surface-container-lowest text-xs text-on-surface font-semibold"
-                  >
-                    {PALETAS_ESTUDIO.map((pal) => (
-                      <option key={pal.id} value={pal.id}>
-                        {pal.nombre}
-                      </option>
-                    ))}
-                  </select>
+            <div className="lg:col-span-6 space-y-1">
+              <label
+                htmlFor="selector-paleta-estudio-ia"
+                className="text-xs font-bold uppercase text-secondary flex items-center gap-1.5"
+              >
+                <span className="material-symbols-outlined text-base">palette</span>
+                <span>Fondo con colores de la página</span>
+              </label>
+              <select
+                id="selector-paleta-estudio-ia"
+                value={paletaEstudio}
+                onChange={(e) => setPaletaEstudio(e.target.value)}
+                className="w-full px-3.5 py-2 rounded-xl border border-outline-variant bg-surface-container-lowest text-xs text-on-surface font-semibold"
+              >
+                {PALETAS_ESTUDIO.map((pal) => (
+                  <option key={pal.id} value={pal.id}>
+                    {pal.nombre}
+                  </option>
+                ))}
+              </select>
+            </div>
+          </div>
+
+          {publicacionActiva && (
+            <div className="flex flex-wrap items-center justify-between gap-3 pt-2.5 border-t border-primary/20">
+              <div className="flex items-center gap-3 min-w-0">
+                <img
+                  src={publicacionActiva.imagen}
+                  alt={publicacionActiva.titulo}
+                  className="w-16 h-16 rounded-xl object-cover border border-outline-variant shadow-xs shrink-0"
+                />
+                <div className="text-xs min-w-0">
+                  <strong className="text-on-surface block truncate">{publicacionActiva.titulo}</strong>
+                  <span className="text-on-surface-variant block">
+                    La foto real se conserva intacta al entrar a la publicación; la generada se muestra como portada en el catálogo.
+                  </span>
                 </div>
               </div>
 
-              {publicacionActiva && (
-                <div className="flex flex-wrap items-center justify-between gap-3 pt-2.5 border-t border-primary/20">
-                  <div className="flex items-center gap-3 min-w-0">
-                    <img
-                      src={publicacionActiva.imagen}
-                      alt={publicacionActiva.titulo}
-                      className="w-16 h-16 rounded-xl object-cover border border-outline-variant shadow-xs shrink-0"
-                    />
-                    <div className="text-xs min-w-0">
-                      <strong className="text-on-surface block truncate">{publicacionActiva.titulo}</strong>
-                      <span className="text-on-surface-variant block">
-                        La foto real se conserva intacta al entrar a la publicación; la generada se muestra como portada en el catálogo.
-                      </span>
-                    </div>
-                  </div>
-
-                  <button
-                    type="button"
-                    disabled={generandoPortada || pensando}
-                    onClick={handleGenerarPortadaDirecta}
-                    className="px-5 py-2.5 rounded-full bg-secondary text-on-secondary hover:bg-[#A3125B] text-xs font-bold shadow-sm cursor-pointer disabled:opacity-50 inline-flex items-center gap-1.5 whitespace-nowrap"
-                  >
-                    <span className="material-symbols-outlined text-base">auto_fix_high</span>
-                    <span>
-                      {generandoPortada
-                        ? 'Analizando y generando...'
-                        : 'Analizar foto y generar portada'}
-                    </span>
-                  </button>
-                </div>
-              )}
+              <button
+                type="button"
+                disabled={generandoPortada || pensando}
+                onClick={handleGenerarPortadaDirecta}
+                className="px-5 py-2.5 rounded-full bg-secondary text-on-secondary hover:bg-[#A3125B] text-xs font-bold shadow-sm cursor-pointer disabled:opacity-50 inline-flex items-center gap-1.5 whitespace-nowrap"
+              >
+                <span className="material-symbols-outlined text-base">auto_fix_high</span>
+                <span>
+                  {generandoPortada
+                    ? 'Analizando y generando...'
+                    : 'Analizar foto y generar portada'}
+                </span>
+              </button>
             </div>
           )}
+        </div>
+      )}
 
-          {/* Selector contextual de pedido para Cotizaciones y Atención al Cliente */}
-          {cotizaciones.length > 0 && ['cotizador_medida', 'atencion_cliente'].includes(agenteActual.id) && (
-            <div className="p-4 rounded-2xl bg-surface-container-low border border-outline-variant/70 space-y-2.5">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                <label
-                  htmlFor="selector-pedido-catalogo-agentes"
-                  className="text-xs font-bold uppercase text-primary flex items-center gap-1.5"
-                >
-                  <span className="material-symbols-outlined text-base">assignment</span>
-                  <span>Pedido del cliente seleccionado (opcional)</span>
-                </label>
+      {/* Selector contextual de pedido para Cotizaciones y Atención al Cliente */}
+      {cotizaciones.length > 0 && ['cotizador_medida', 'atencion_cliente'].includes(agenteActual.id) && (
+        <div className="p-4 rounded-2xl bg-surface-container-low border border-outline-variant/70 space-y-2.5">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <label
+              htmlFor="selector-pedido-catalogo-agentes"
+              className="text-xs font-bold uppercase text-primary flex items-center gap-1.5"
+            >
+              <span className="material-symbols-outlined text-base">assignment</span>
+              <span>Pedido del cliente seleccionado (opcional)</span>
+            </label>
 
-                <select
-                  id="selector-pedido-catalogo-agentes"
-                  value={pedidoSeleccionadoId}
-                  onChange={(e) => setPedidoSeleccionadoId(e.target.value)}
-                  className="sm:max-w-md w-full px-3.5 py-2 rounded-xl border border-outline-variant bg-surface-container-lowest text-xs text-on-surface font-semibold"
-                >
-                  <option value="">Consulta general</option>
-                  {cotizaciones.map((c) => (
-                    <option key={c.id_pedido} value={String(c.id_pedido)}>
-                      Pedido #{c.id_pedido} • {c.titulo_pedido} ({c.cliente_nombre})
-                    </option>
-                  ))}
-                </select>
-              </div>
+            <select
+              id="selector-pedido-catalogo-agentes"
+              value={pedidoSeleccionadoId}
+              onChange={(e) => setPedidoSeleccionadoId(e.target.value)}
+              className="sm:max-w-md w-full px-3.5 py-2 rounded-xl border border-outline-variant bg-surface-container-lowest text-xs text-on-surface font-semibold"
+            >
+              <option value="">Consulta general</option>
+              {cotizaciones.map((c) => (
+                <option key={c.id_pedido} value={String(c.id_pedido)}>
+                  Pedido #{c.id_pedido} • {c.titulo_pedido} ({c.cliente_nombre})
+                </option>
+              ))}
+            </select>
+          </div>
 
-              {pedidoActivo && (
-                <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-outline-variant/50 text-xs">
-                  <p className="text-on-surface-variant mb-0">
-                    <strong className="text-on-surface">{pedidoActivo.titulo_pedido}:</strong>{' '}
-                    {pedidoActivo.descripcion} (Entrega: {pedidoActivo.fecha_entrega || 'Sin fecha'})
-                  </p>
-                  <button
-                    type="button"
-                    disabled={pensando}
-                    onClick={() =>
-                      handleEnviarConsulta(
-                        null,
-                        agenteActual.id === 'cotizador_medida'
-                          ? `Cotiza este pedido considerando materiales reales y capacidad de 2 personas, y prepara la propuesta lista para aplicar: Pedido #${pedidoActivo.id_pedido} (${pedidoActivo.categoria}) "${pedidoActivo.titulo_pedido}", entrega ${pedidoActivo.fecha_entrega}, detalle: ${pedidoActivo.descripcion}`
-                          : `Clasifica prioridad y redacta un borrador de respuesta cordial para el Pedido #${pedidoActivo.id_pedido} (${pedidoActivo.titulo_pedido}, entrega ${pedidoActivo.fecha_entrega}): ${pedidoActivo.descripcion}`
-                      )
-                    }
-                    className="px-4 py-1.5 rounded-full bg-secondary text-on-secondary text-xs font-bold cursor-pointer disabled:opacity-50 whitespace-nowrap"
-                  >
-                    {agenteActual.id === 'cotizador_medida'
-                      ? 'Cotizar este pedido ahora'
-                      : 'Priorizar y redactar respuesta'}
-                  </button>
-                </div>
-              )}
+          {pedidoActivo && (
+            <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-outline-variant/50 text-xs">
+              <p className="text-on-surface-variant mb-0">
+                <strong className="text-on-surface">{pedidoActivo.titulo_pedido}:</strong>{' '}
+                {pedidoActivo.descripcion} (Entrega: {pedidoActivo.fecha_entrega || 'Sin fecha'})
+              </p>
+              <button
+                type="button"
+                disabled={pensando}
+                onClick={() =>
+                  handleEnviarConsulta(
+                    null,
+                    agenteActual.id === 'cotizador_medida'
+                      ? `Cotiza este pedido considerando materiales reales y capacidad de 2 personas, y prepara la propuesta lista para aplicar: Pedido #${pedidoActivo.id_pedido} (${pedidoActivo.categoria}) "${pedidoActivo.titulo_pedido}", entrega ${pedidoActivo.fecha_entrega}, detalle: ${pedidoActivo.descripcion}`
+                      : `Clasifica prioridad y redacta un borrador de respuesta cordial para el Pedido #${pedidoActivo.id_pedido} (${pedidoActivo.titulo_pedido}, entrega ${pedidoActivo.fecha_entrega}): ${pedidoActivo.descripcion}`
+                  )
+                }
+                className="px-4 py-1.5 rounded-full bg-secondary text-on-secondary text-xs font-bold cursor-pointer disabled:opacity-50 whitespace-nowrap"
+              >
+                {agenteActual.id === 'cotizador_medida'
+                  ? 'Cotizar este pedido ahora'
+                  : 'Priorizar y redactar respuesta'}
+              </button>
             </div>
           )}
         </div>
@@ -732,7 +734,7 @@ export default function AdminAgentsHub({
               </div>
             </div>
             <div className="flex items-center gap-2">
-              {agentesVisibles.length === 1 && (
+              {(ocultarSelector || agentesVisibles.length === 1) && (
                 <button
                   type="button"
                   onClick={handleLimpiarChat}
@@ -745,6 +747,16 @@ export default function AdminAgentsHub({
               <span className="px-3 py-1 rounded-full bg-[#e6f4ea] text-[#137333] text-[11px] font-bold whitespace-nowrap">
                 Protección Ley N.º 8968 activa
               </span>
+              {onCerrar && (
+                <button
+                  type="button"
+                  onClick={onCerrar}
+                  className="px-3 py-1 rounded-full border border-outline-variant hover:bg-surface-container text-on-surface text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer"
+                >
+                  <span className="material-symbols-outlined text-xs">close</span>
+                  <span>Cerrar</span>
+                </button>
+              )}
             </div>
           </div>
 
