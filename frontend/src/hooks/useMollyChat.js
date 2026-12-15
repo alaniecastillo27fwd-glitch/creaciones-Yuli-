@@ -181,7 +181,10 @@ export function useMollyChat() {
 
         // Si el backend remoto está fuera de línea o aún desplegando (ej. Vercel sin backend),
         // Molly responde inmediatamente con su guía oficial de Creaciones Yuli y guarda la charla
-        const respuestaRespaldo = generarRespuestaRespaldoMolly(texto);
+        const respuestaRespaldo = generarRespuestaRespaldoMolly(texto, {
+          esAdmin,
+          historial: historialPrevio
+        });
         sincronizarLista([...conUsuario, { emisor: 'molly', texto: respuestaRespaldo }]);
         return true;
       } finally {
