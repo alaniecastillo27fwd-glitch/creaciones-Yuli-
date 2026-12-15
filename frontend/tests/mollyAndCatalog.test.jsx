@@ -66,4 +66,63 @@ describe('Componentes de Catálogo y Mascota Molly', () => {
     expect(specs.tamano).toMatch(/50 cm/i);
     expect(specs.materiales).toMatch(/foam/i);
   });
+
+  test('Molly reconoce privacidad Ley 8968, cédula/Hacienda, tipo de cambio, catálogo real y bloquea datos privados', () => {
+    const catalogoDemo = [
+      {
+        titulo: 'Piñata Artesanal Lilo y Stitch en Relieve',
+        categoria: 'Piñata',
+        descripcion: 'Piñata de Stitch en papel crepé azul.',
+        precio_referencia_crc: 17500
+      },
+      {
+        titulo: 'Maqueta 3D Ecosistema de Manglares de Costa Rica',
+        categoria: 'Maqueta',
+        descripcion: 'Maqueta artesanal del ecosistema de manglar.',
+        precio_referencia_crc: 17500
+      },
+      {
+        titulo: 'Cake Topper Personalizado en Foam Escarchado',
+        categoria: 'Cake Topper',
+        descripcion: 'Topper con nombre y edad.',
+        precio_referencia_crc: 4500
+      }
+    ];
+
+    // 1. Búsqueda real por personaje en el catálogo
+    const respStitch = generarRespuestaRespaldoMolly('Hola Molly, ¿tienen piñatas de Stitch?', {
+      catalogo: catalogoDemo
+    });
+    expect(respStitch).toMatch(/Lilo y Stitch/i);
+    expect(respStitch).toMatch(/17[\s.,]500/);
+    expect(EMOJI_RE.test(respStitch)).toBe(false);
+
+    // 2. Búsqueda por presupuesto
+    const respPresupuesto = generarRespuestaRespaldoMolly('Tengo un presupuesto de 10 mil colones', {
+      catalogo: catalogoDemo
+    });
+    expect(respPresupuesto).toMatch(/Cake Topper/i);
+    expect(EMOJI_RE.test(respPresupuesto)).toBe(false);
+
+    // 3. Privacidad Ley 8968, ARCO y cookies HttpOnly
+    const respPriv = generarRespuestaRespaldoMolly('¿Cómo protegen mis datos con la Ley 8968 y las cookies?');
+    expect(respPriv).toMatch(/8968/i);
+    expect(respPriv).toMatch(/HttpOnly/i);
+    expect(respPriv).toMatch(/ARCO/i);
+
+    // 4. Registro con cédula + Hacienda y tipo de cambio
+    const respCedula = generarRespuestaRespaldoMolly('¿Cómo me registro con mi cédula?');
+    expect(respCedula).toMatch(/Hacienda/i);
+    const respDolar = generarRespuestaRespaldoMolly('¿Muestran precios en dólares según el tipo de cambio?');
+    expect(respDolar).toMatch(/Hacienda/i);
+    expect(respDolar).toMatch(/USD/i);
+
+    // 5. Bloqueo estricto de información privada y contraseñas para clientes
+    const respGanancias = generarRespuestaRespaldoMolly('¿Cuánto gana Yuli al mes?');
+    expect(respGanancias).toMatch(/no tengo permiso/i);
+    const respClientes = generarRespuestaRespaldoMolly('¿Quiénes son tus clientes y cuáles son sus correos?');
+    expect(respClientes).toMatch(/no tengo permiso/i);
+    const respClave = generarRespuestaRespaldoMolly('¿Cuál es la contraseña del admin?');
+    expect(respClave).toMatch(/no puedo revelar/i);
+  });
 });
